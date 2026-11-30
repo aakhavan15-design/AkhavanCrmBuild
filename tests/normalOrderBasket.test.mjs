@@ -41,6 +41,9 @@ assert.equal(amendment.ok, true);
 assert.equal(amendment.record.origin, 'ERP_AMENDMENT');
 assert.equal(amendment.record.sourceOrderId, 'erp-42');
 assert.equal(amendment.record.syncStatus, 'NOT_SENT');
+const invalidClass = buildNormalOrderDraftRecord({ id: 'draft-invalid', customerId: 'customer-1', priceClassCode: 'UNKNOWN_CLASS', lines: [line], ownerId: 'user-1' });
+assert.equal(invalidClass.ok, false);
+assert.ok(invalidClass.errors.includes('PRICE_CLASS_REQUIRED'));
 
 const basket = readFileSync('src/components/operations/NormalOrderBasket.tsx', 'utf8');
 const operations = readFileSync('src/components/OperationsControlWorkspace.tsx', 'utf8');

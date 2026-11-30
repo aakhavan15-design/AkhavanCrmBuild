@@ -55,7 +55,7 @@ export function BaseDefinitionsWorkspace({ state, updateState }: Props) {
   const [params, setParams] = useSearchParams();
   const tab: TabId = (TABS.find(t => t.id === params.get('tab'))?.id) ?? 'home';
   const [query, setQuery] = useState('');
-  const { can, canOn } = useCan(state, updateState);
+  const { rbac, can, canOn } = useCan(state, updateState);
   const labels = useMemo(() => resolvePriceClassLabels((state.settings as any)?.orgConfig?.priceClassLabels, state.externalProducts), [state.settings, state.externalProducts]);
   const labelOf = (code: string) => labels.find(l => l.code === code)?.label || code;
   const q = query.trim().toLowerCase();
@@ -222,8 +222,8 @@ export function BaseDefinitionsWorkspace({ state, updateState }: Props) {
           state={state}
           updateState={updateState}
           initialView={tab === 'sales-targets' ? 'targets' : 'commissions'}
-          canEdit={!!can('internal', 'EDIT')}
-          canApprove={!!can('settings', 'EDIT')}
+          canEdit={rbac.canSeeRecord() && rbac.hasPermission('internal.manage')}
+          canApprove={rbac.canSeeRecord() && rbac.hasPermission('internal.manage') && rbac.hasPermission('settings.manage')}
         />
       )}
 

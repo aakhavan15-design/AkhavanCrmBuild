@@ -71,4 +71,3 @@ export function PriceClassDefinitionsPanel({ state, updateState, canEdit }: Prop
     </div>
   );
 }
-

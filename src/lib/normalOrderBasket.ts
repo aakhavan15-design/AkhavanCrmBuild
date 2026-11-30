@@ -1,3 +1,5 @@
+import { PRICE_CLASS_CODES } from './cpqEngine.ts';
+
 export type NormalOrderQuantityMode = 'CARTON' | 'BASE_UNIT';
 
 export interface NormalOrderLineDraft {
@@ -77,7 +79,7 @@ export function buildNormalOrderDraftRecord(input: {
 }) {
   const errors = validateNormalOrderLines(input.lines);
   if (!input.customerId) errors.push('CUSTOMER_REQUIRED');
-  if (!input.priceClassCode) errors.push('PRICE_CLASS_REQUIRED');
+  if (!(PRICE_CLASS_CODES as readonly string[]).includes(input.priceClassCode)) errors.push('PRICE_CLASS_REQUIRED');
   if (!input.ownerId) errors.push('ACTIVE_USER_REQUIRED');
   const totalAmount = input.lines.reduce((sum, line) => sum + line.lineTotal, 0);
   if (!Number.isSafeInteger(totalAmount) || totalAmount <= 0) errors.push('ORDER_TOTAL_INVALID');

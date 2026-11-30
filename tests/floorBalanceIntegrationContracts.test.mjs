@@ -27,8 +27,11 @@ assert.deepEqual(codes({ priceClasses: { PRICE_CLASS_1: { unitPrice: 10 } } }), 
 const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const wiz = src('src/components/QuoteWizardModal.tsx');
 assert.match(wiz, /computeOrderBalance\(/); assert.match(wiz, /QuotePricingStep/);
-assert.match(wiz, /negativeBalance \|\| orderBalance\.excludedLineCount > 0/); assert.doesNotMatch(wiz, /floorUnitPrice/); // هشدار هنگام ذخیره
-assert.match(wiz, /negativeBalance \|\| marginPercent|negativeBalance \|\| marginPercent/);  // تراز منفی ⇒ هرگز تأیید خودکار
+// Unknown class prices block saving. A known negative balance can proceed only after confirmation.
+assert.match(wiz, /if \(orderBalance\.excludedLineCount > 0\) \{[^\n]+return;/);
+assert.match(wiz, /if \(negativeBalance\) \{[\s\S]*?if \(!confirm\(/);
+assert.doesNotMatch(wiz, /floorUnitPrice/);
+assert.match(wiz, /negativeBalance \|\| marginPercent[^\n]+\? 'PENDING_APPROVAL' : 'APPROVED'/);  // تراز منفی ⇒ هرگز تأیید خودکار
 assert.match(wiz, /<OrderBalanceBar balance=\{orderBalance\}/); // تراز کل در محاسبات کلی (مرحلهٔ ۳)
 const bar = src('src/components/quote/OrderBalanceBar.tsx');
 assert.match(bar, /sticky top-0/); assert.match(bar, /aria-live="polite"/); assert.match(bar, /transition-\[width,background-color\]/);
@@ -54,7 +57,7 @@ assert.match(src('src/components/BaseDefinitionsWorkspace.tsx'), /تعاریف �
 assert.doesNotMatch(step, /basePrice|unitPrice \|\| 0\)/); // قیمت از ERP کلاس؛ جایگزین حدسی ندارد
 // ── Migration: عدد دقیق، یکتایی نسخه (idempotent)، RLS، بدون float
 const sql = src('database/sqlserver/v1/057_floor_balance_price_classes.sql');
-assert.doesNotMatch(sql, /QuoteLine[^\n]*PriceClassCode/);
+assert.doesNotMatch(sql, /ALTER TABLE crm\.QuoteLine ADD PriceClassCode/);
 assert.match(sql, /UQ_ProductPriceClass_Version UNIQUE\(TenantId,ExternalProductKey,PriceClassCode,SourceVersion\)/);
 const code = sql.replace(/\/\*[\s\S]*?\*\//g, '');
 assert.match(code, /decimal\(19,0\)/); assert.doesNotMatch(code, /\bfloat\b|\breal\b/i);

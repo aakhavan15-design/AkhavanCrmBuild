@@ -45,4 +45,18 @@ const nonRial = prefillQuoteLinesFromErpOrder({
 }, products, 'PRICE_CLASS_2');
 assert.equal(nonRial.lines.length, 0);
 assert.equal(nonRial.unmappedCount, 1);
+const duplicate = { ...products[0], id: 'other-erp-product', tenantId: 'other-tenant', sourceSystemCode: 'OTHER' };
+const current = { ...products[0], tenantId: 't1', sourceSystemCode: 'PRIMARY' };
+const duplicateCatalog = [duplicate, current];
+const ambiguous = prefillQuoteLinesFromErpOrder({ lines: [order.lines[0], { quantity: 1, unitPrice: 12 }] }, duplicateCatalog, 'PRICE_CLASS_2');
+assert.equal(ambiguous.unmappedCount, 2);
+assert.deepEqual(ambiguous.lines, []);
+const scoped = prefillQuoteLinesFromErpOrder({ tenantId: 't1', sourceSystemCode: 'PRIMARY', lines: [
+  { ...order.lines[0], cartonQuantity: '۲' },
+  { ...order.lines[0], quantityMode: 'PALLET' },
+  { ...order.lines[0], cartonQuantity: true },
+] }, duplicateCatalog, 'PRICE_CLASS_2');
+assert.equal(scoped.unmappedCount, 2);
+assert.equal(scoped.lines[0].productId, current.id);
+assert.equal(scoped.lines[0].quantity, 12);
 console.log('cpqOrderPrefill OK');

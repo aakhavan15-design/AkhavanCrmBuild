@@ -112,6 +112,7 @@ export const MODULE_LANDINGS: ModuleLandingDefinition[] = [
           tile('master-price-classes', 'نام کلاس‌های قیمت', 'تعریف نام پنج کلاس قیمت (در صورت ندادن نام از ERP)', '/definitions?tab=price-classes', 'settings', Tag),
           tile('master-product-prices', 'کالا، کف و قیمت‌ها', 'کف قیمت، تعداد در کارتن و ۵ کلاس قیمت از ERP', '/definitions?tab=products', 'accounts', Scale),
           tile('master-customers', 'مشتریان و کلاس قیمت', 'فهرست مشتریان و کلاس قیمت پیش‌فرض هر مشتری', '/definitions?tab=customers', 'accounts', Users),
+          tile('master-promotions', 'طرح پروموشن و بودجه', 'پیشنهادهای تشویقی و کمپین‌ها', '/marketing', 'marketing', Megaphone),
         ],
       },
       {
@@ -201,7 +202,7 @@ export const MODULE_LANDINGS: ModuleLandingDefinition[] = [
           tile('operations-quality', 'کیفیت چرخه سفارش', 'پوشش بهای تمام‌شده و سلامت چرخه', '/operations?tab=reports', 'ops.reports', ShieldCheck),
           tile('distribution-reports', 'گزارش توزیع و مسیرها', 'تحلیل تحویل به‌موقع و برگشتی‌ها', '/reports?tab=distribution', 'reports', BarChart3),
           tile('audit-commerce', 'پایش مغایرت بازرگانی', 'کنترل کیفیت کالا، مسیر و اسناد بازرگانی', '/audit?module=commerce', 'ops.orders', SearchCheck),
-          tile('dist-settlement-sales', 'هماهنگی تسویه و برگشتی با فروش', 'مشاهده برگشتی‌ها و وضعیت رسیدگی', '/operations?tab=returns', 'ops.dispatch', ArrowLeftRight),
+          tile('dist-settlement-sales', 'هماهنگی تسویه و برگشتی با فروش', 'مشاهده برگشتی‌ها و وضعیت رسیدگی', '/operations?tab=returns', 'ops.returns', ArrowLeftRight),
         ],
       },
     ],
@@ -216,13 +217,13 @@ export const MODULE_LANDINGS: ModuleLandingDefinition[] = [
         title: 'تأمین و سفارش خرید',
         tiles: [
           tile('purchasing', 'درخواست و سفارش خرید', 'ثبت و پیگیری درخواست تأمین و سفارش خرید', '/operations?tab=purchasing', 'ops.purchasing', ShoppingCart),
-          tile('proc-inventory', 'موجودی و نیاز تأمین', 'درخواست‌ها و چرخه خرید و تأمین', '/operations?tab=purchasing', 'ops.inventory', Package),
+          tile('proc-inventory', 'وضعیت موجودی کالاها', 'کالاهای زیر نقطه سفارش و نیاز تأمین', '/operations?tab=inventory', 'ops.inventory', Package),
         ],
       },
       {
         title: 'اسناد و پایش تأمین',
         tiles: [
-          
+
         ],
       },
     ],
@@ -253,6 +254,7 @@ export const MODULE_LANDINGS: ModuleLandingDefinition[] = [
         title: 'مطالبات و اعتبار',
         tiles: [
           tile('collection', 'مطالبات و وصول', 'مانده دفتری، سنی تخمینی و پیگیری وصول', '/finance?tab=collection', 'finance', ArrowDownLeft),
+          tile('credit-risk', 'ریسک اعتباری مشتریان', 'پایش اعتبار، چک برگشتی و نرخ تسویه', '/operations?tab=credit', 'ops.credit', ShieldCheck),
           tile('receivables-reports', 'گزارش‌های مطالبات', 'تحلیل سنی و تمرکز مطالبات', '/reports?tab=receivables', 'finance.reports', BarChart2),
         ],
       },
@@ -324,6 +326,9 @@ export const MODULE_LANDINGS: ModuleLandingDefinition[] = [
       {
         title: 'سازمان و دسترسی',
         tiles: [
+          tile('settings', 'تنظیمات سازمان', 'سیاست‌ها، عامل‌ها، یکپارچه‌سازی و تنظیمات نمایش', '/settings', 'settings', Settings2),
+          tile('permissions', 'پروفایل دسترسی و مجوزها', 'مدیریت مجموعه مجوزها و سطح دسترسی', '/definitions?tab=users&sub=permissions', 'users', Shield),
+          tile('teams', 'تیم‌ها و گروه‌های کاری', 'تنظیم ساختار تیمی و عضویت', '/definitions?tab=groups', 'settings', Building2),
         ],
       },
       {

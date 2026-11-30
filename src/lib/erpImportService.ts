@@ -87,8 +87,9 @@ export function planErpImport(state: Record<string, unknown>, entityType: ErpEnt
   const rawExisting = Array.isArray(state[collectionName]) ? state[collectionName] : [];
   const existing = rawExisting.map((record: Record<string, unknown>) => {
     const externalId = record?.externalId ?? record?.externalOrderId ?? record?.externalInvoiceId ?? record?.externalCreditNoteId;
-    if (!externalId || !record?.tenantId || !record?.sourceSystemCode) return record;
-    return normalizeRecord(entityType, { ...record, externalId, tenantId: record.tenantId, sourceSystemCode: record.sourceSystemCode });
+    const { tenantId, sourceSystemCode } = record ?? {};
+    if (typeof externalId !== 'string' || typeof tenantId !== 'string' || typeof sourceSystemCode !== 'string') return record;
+    return normalizeRecord(entityType, { ...record, externalId, tenantId, sourceSystemCode });
   }).map((record: unknown, index: number) => record ?? rawExisting[index]);
   const normalized = incoming.map(record => normalizeRecord(entityType, record));
   const invalid = normalized.filter(record => record === null).length;

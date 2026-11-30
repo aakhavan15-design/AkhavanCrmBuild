@@ -49,7 +49,8 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
   const draftCustomerId = draftState?.selectedCustomerId || state.activeContextAccountId || '';
   const defaultCustomerId = visibleAccounts.some(account => account.id === draftCustomerId) ? draftCustomerId : (visibleAccounts[0]?.id || '');
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4>((draftState?.step as Record<string, unknown>) || 1);
+  const draftStep = draftState?.step;
+  const [step, setStep] = useState(draftStep === 2 || draftStep === 3 || draftStep === 4 ? draftStep : 1);
   const [selectedCustomerId, setSelectedCustomerId] = useState<ID>(defaultCustomerId);
   useEffect(() => { const customerId = String(sourceOrder?.accountId ?? sourceOrder?.customerId ?? ''); if (isOpen && sourceOrder && visibleAccounts.some(account => account.id === customerId)) setSelectedCustomerId(customerId); }, [isOpen, sourceOrderId]);
   const [projectTitle, setProjectTitle] = useState(draftState?.projectTitle || '');
@@ -63,11 +64,11 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
   const priceClassLabels = resolvePriceClassLabels(orgConfig.priceClassLabels as Record<string, unknown> | undefined, state.externalProducts);
   const customerDefaultClass = (code: unknown) => (typeof code === 'string' && (PRICE_CLASS_CODES as readonly string[]).includes(code) ? code : undefined);
   const [priceClassCode, setPriceClassCode] = useState<string>(
-    draftState?.priceClassCode || customerDefaultClass(sourceOrder?.priceClassCode) || customerDefaultClass((visibleAccounts.find(a => a.id === defaultCustomerId) as Record<string, unknown> | undefined)?.priceClassCode) || PRICE_CLASS_CODES[0]
+    draftState?.priceClassCode || customerDefaultClass(sourceOrder?.priceClassCode) || customerDefaultClass(visibleAccounts.find(a => a.id === defaultCustomerId)?.priceClassCode) || PRICE_CLASS_CODES[0]
   );
   const handleCustomerChange = (id: ID) => {
     setSelectedCustomerId(id);
-    const cls = customerDefaultClass((visibleAccounts.find(a => a.id === id) as Record<string, unknown> | undefined)?.priceClassCode) || PRICE_CLASS_CODES[0];
+    const cls = customerDefaultClass(visibleAccounts.find(a => a.id === id)?.priceClassCode) || PRICE_CLASS_CODES[0];
     handlePriceClassChange(cls);
   };
   // کلاس قیمت در سطح کل پیش‌فاکتور است؛ تغییر آن مرجع ERP همه اقلام را هم‌زمان تازه می‌کند.
@@ -96,7 +97,7 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
     const customerId = String(sourceOrder.accountId ?? sourceOrder.customerId ?? '');
     const customer = visibleAccounts.find(a => a.id === customerId);
     if (customer) setSelectedCustomerId(customerId);
-    const customerClass = customerDefaultClass((customer as Record<string, unknown> | undefined)?.priceClassCode);
+    const customerClass = customerDefaultClass(customer?.priceClassCode);
     const sourceClass = customerDefaultClass(sourceOrder.priceClassCode) || customerClass || priceClassCode;
     if (sourceClass !== priceClassCode) setPriceClassCode(sourceClass);
     const mapped = prefillQuoteLinesFromErpOrder(sourceOrder, state.externalProducts || [], sourceClass);
@@ -321,8 +322,8 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
               <div className="flex gap-2"><Button variant="ghost" size="sm" onClick={handleClearDraft} className="text-danger hover:bg-danger-soft"><Trash2 size={16} className="ml-1" /> پاک کردن پیش‌نویس</Button></div>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={onClose} disabled={creating}>انصراف</Button>
-                {step > 1 && <Button variant="outline" size="sm" disabled={creating} onClick={() => setStep(s => (s - 1) as Record<string, unknown>)}><ChevronRight size={16} className="ml-1" /> مرحله قبل</Button>}
-                {step < 3 ? <Button variant="primary" size="sm" onClick={() => setStep(s => (s + 1) as Record<string, unknown>)}>مرحله بعد <ChevronLeft size={16} className="mr-1" /></Button> : <Button variant="primary" size="sm" loading={creating} onClick={handleFinishAndCreate} className="bg-primary hover:bg-primary-hover"><FileText size={16} className="ml-1" /> ذخیره پیشنهاد فروش</Button>}
+                {step > 1 && <Button variant="outline" size="sm" disabled={creating} onClick={() => setStep(s => Math.max(1, s - 1))}><ChevronRight size={16} className="ml-1" /> مرحله قبل</Button>}
+                {step < 3 ? <Button variant="primary" size="sm" onClick={() => setStep(s => Math.min(3, s + 1))}>مرحله بعد <ChevronLeft size={16} className="mr-1" /></Button> : <Button variant="primary" size="sm" loading={creating} onClick={handleFinishAndCreate} className="bg-primary hover:bg-primary-hover"><FileText size={16} className="ml-1" /> ذخیره پیشنهاد فروش</Button>}
               </div>
             </div>
           </div>

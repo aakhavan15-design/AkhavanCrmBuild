@@ -134,15 +134,16 @@ export function SalesTargetsCommissionsPanel({ state, updateState, initialView, 
     resetTarget();
   };
   const approveTarget = (id: string) => {
-    if (!canApprove || !state.currentUserId) return;
+    const actor = state.currentUserId;
+    if (!canApprove || !actor) return;
     const now = new Date().toISOString();
     updateState(draft => {
       const row = (draft.salesTargets || []).find(item => item.id === id);
       if (!row || row.approvalStatus === 'APPROVED') return;
-      row.approvalStatus = 'APPROVED'; row.approvedBy = draft.currentUserId; row.approvedAt = now; row.updatedAt = now;
+      row.approvalStatus = 'APPROVED'; row.approvedBy = actor; row.approvedAt = now; row.updatedAt = now;
       draft.auditLogs ||= [];
       draft.auditLogs.push({ id: generateSecureId('audit-target'), action: 'SALES_TARGET_APPROVED',
-        entityType: 'SALES_TARGET', entityId: id, actor: draft.currentUserId, createdAt: now,
+        entityType: 'SALES_TARGET', entityId: id, actor, createdAt: now,
         details: `هدف فروش ${row.periodMonth} تصویب شد.` });
     });
   };

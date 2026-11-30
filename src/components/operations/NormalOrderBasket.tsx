@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
-import { InputControl, Select } from '../ui/Input';
+import { InputControl } from '../ui/Input';
 import { SearchableSelect } from '../ui/SearchableSelect';
 import { NumericField } from '../quote/NumericField';
 import { PurchaseProductHints } from '../reports/PurchaseCycleFollowUp';
@@ -11,8 +11,9 @@ import { generateSecureId } from '../../lib/secureId';
 import { requireActiveUser } from '../../hooks/useCan';
 import { getActiveDataProvider } from '../../services/dataProvider';
 import { isNegotiableErpOrder } from '../../lib/phase2Flow';
-import { PRICE_CLASS_CODES, resolvePriceClassLabels } from '../../lib/cpqEngine';
+import { isRialCurrencyCode, normalizeErpPositiveInt, PRICE_CLASS_CODES, resolvePriceClassLabels } from '../../lib/cpqEngine';
 import { buildNormalOrderDraftRecord, calculateNormalOrderLine, validateNormalOrderLines, type NormalOrderLineDraft, type NormalOrderQuantityMode } from '../../lib/normalOrderBasket';
+import { matchErpOrderProduct } from '../../lib/cpqOrderPrefill';
 import type { AppState } from '../../types';
 
 type RecordRow = Record<string, any>;
@@ -29,16 +30,16 @@ interface Props {
   onOpenCpq: (orderId: string) => void;
 }
 
-const safePositiveInt = (value: unknown): number | null => {
-  const number = typeof value === 'number' ? value : Number(value);
-  return Number.isSafeInteger(number) && number > 0 ? number : null;
-};
+const safePositiveInt = normalizeErpPositiveInt;
 const validClass = (value: unknown): string => typeof value === 'string' && (PRICE_CLASS_CODES as readonly string[]).includes(value) ? value : '';
 
-function productForLine(products: RecordRow[], line: RecordRow) {
-  const externalId = String(line.externalProductId ?? line.productId ?? line.productCode ?? '').trim();
-  return products.find(product => [product.id, product.erpId, product.externalId, product.code, product.sku].some(value => String(value ?? '') === externalId));
+function orderMoney(value: unknown, currency: unknown) {
+  if (!isRialCurrencyCode(currency)) return 'مبلغ ریالی در دسترس نیست';
+  if (value === 0 || (typeof value === 'string' && /^[0۰٠]+$/.test(value.trim()))) return `${formatNumber(0)} ریال`;
+  const amount = safePositiveInt(value);
+  return amount === null ? 'مبلغ نامشخص' : `${formatNumber(amount)} ریال`;
 }
+
 function customerForOrder(customers: RecordRow[], order: RecordRow) {
   const id = String(order.accountId ?? order.customerId ?? '');
   return customers.find(customer => [customer.id, customer.externalId, customer.erpId, customer.code].some(value => String(value ?? '') === id));
@@ -46,33 +47,29 @@ function customerForOrder(customers: RecordRow[], order: RecordRow) {
 function classPrice(product: RecordRow | undefined, code: string): number | null {
   if (!product || !code) return null;
   const entry = product.priceClasses?.[code];
-  const currency = String(entry?.currencyCode ?? product.currencyCode ?? 'IRR').trim().toUpperCase();
-  if (!['IRR', 'RIAL', 'RIALS', 'ریال'].includes(currency)) return null;
+  if (!isRialCurrencyCode(entry?.currencyCode ?? product.currencyCode)) return null;
   return safePositiveInt(entry?.unitPrice);
 }
-function toEditableLine(source: RecordRow, products: RecordRow[], priceClassCode: string, index: number): EditableLine {
-  const product = productForLine(products, source);
+function toEditableLine(source: RecordRow, order: RecordRow, products: RecordRow[], priceClassCode: string): EditableLine {
+  const product = matchErpOrderProduct(products, source, order);
   const externalId = String(source.externalProductId ?? source.productId ?? source.productCode ?? '');
   const unitsPerCarton = safePositiveInt(source.unitsPerCarton ?? product?.unitsPerCarton);
   const explicitCartons = safePositiveInt(source.cartonQuantity);
   const sourceMode = String(source.quantityMode || '').toUpperCase();
-  const quantityMode: NormalOrderQuantityMode = sourceMode === 'CARTON' || (explicitCartons !== null && unitsPerCarton !== null) ? 'CARTON' : 'BASE_UNIT';
-  const enteredQuantity = quantityMode === 'CARTON' ? (explicitCartons ?? safePositiveInt(source.quantity)) : safePositiveInt(source.quantity);
-  const rawCurrency = String(source.currencyCode ?? source.currency ?? 'IRR').trim().toUpperCase();
-  const sourcePriceIsRial = ['IRR', 'RIAL', 'RIALS', 'ریال'].includes(rawCurrency);
-  const unitPrice = (sourcePriceIsRial ? safePositiveInt(source.unitPrice ?? source.netUnitPrice) : null) ?? classPrice(product, priceClassCode) ?? 0;
+  const quantityMode: NormalOrderQuantityMode = sourceMode === 'CARTON' || (!sourceMode && explicitCartons !== null && unitsPerCarton !== null) ? 'CARTON' : 'BASE_UNIT';
+  const enteredQuantity = sourceMode && sourceMode !== 'CARTON' && sourceMode !== 'BASE_UNIT'
+    ? null
+    : quantityMode === 'CARTON' ? (explicitCartons ?? safePositiveInt(source.quantity)) : safePositiveInt(source.quantity);
+  const unitPrice = classPrice(product, priceClassCode);
   const calculated = calculateNormalOrderLine({ enteredQuantity, quantityMode, unitsPerCarton, unitPrice });
-  const baseQuantity = calculated.baseQuantity ?? (quantityMode === 'BASE_UNIT' ? enteredQuantity ?? 0 : 0);
-  const lineTotalRaw = sourcePriceIsRial ? safePositiveInt(source.lineTotal ?? source.netLineAmount) : null;
-  const lineTotal = lineTotalRaw ?? (Number.isSafeInteger(baseQuantity * unitPrice) ? baseQuantity * unitPrice : 0);
   return {
     id: String(source.id ?? generateSecureId('order-line')),
     productId: product?.id ? String(product.id) : '',
     productName: String(product?.name ?? source.productName ?? source.name ?? 'کالای نامشخص'),
     productCode: String(product?.sku ?? product?.code ?? source.productCode ?? externalId),
-    quantity: baseQuantity,
-    unitPrice,
-    lineTotal,
+    quantity: calculated.baseQuantity ?? 0,
+    unitPrice: unitPrice ?? 0,
+    lineTotal: calculated.lineTotal ?? 0,
     quantityMode,
     cartonQuantity: quantityMode === 'CARTON' ? (calculated.cartonQuantity ?? enteredQuantity) : null,
     unitsPerCarton: unitsPerCarton,
@@ -167,7 +164,7 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
     setSourceOrderNumber(isDraft ? (String(order.sourceOrderNumber || '') || sourceNumber || null) : sourceNumber || null);
     setCustomerId(customerKey);
     setPriceClassCode(selectedClass);
-    setLines((Array.isArray(order.lines) ? order.lines : []).map((line: RecordRow, index: number) => toEditableLine(line, products, selectedClass, index)));
+    setLines((Array.isArray(order.lines) ? order.lines : []).map((line: RecordRow) => toEditableLine(line || {}, order, products, selectedClass)));
     setNotes(String(order.notes || ''));
     setSelectedProductId('');
     setAddQuantity(1);
@@ -280,7 +277,7 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
           </div>
           <span className="block text-mini text-text-secondary mt-0.5">{String(order.notes || order.sourceOrderNumber || 'سفارش ثبت شده')}</span>
         </div>
-        <span className="shrink-0 font-bold font-mono text-text-main">{order.totalAmount == null || order.totalAmount === '' ? 'مبلغ نامشخص' : `${formatNumber(Number(order.totalAmount))} ریال`}</span>
+        <span className="shrink-0 font-bold font-mono text-text-main">{orderMoney(order.totalAmount, order.currencyCode ?? order.currency)}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" onClick={() => setExpandedOrderId(expandedOrderId === String(order.id) ? null : String(order.id))}>{expandedOrderId === String(order.id) ? 'بستن جزئیات' : 'مشاهده اقلام'}</Button>
@@ -290,7 +287,7 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
       </div>
       {expandedOrderId === String(order.id) && <div className="rounded-lg bg-canvas p-2 space-y-1.5">
         <div className="text-micro text-text-secondary">مشتری: {String(account?.name || 'نامشخص')} · منبع: {source} · شناسه: {externalId || 'نامشخص'}</div>
-        {Array.isArray(order.lines) && order.lines.length ? order.lines.map((line: RecordRow, index: number) => <div key={String(line.id ?? index)} className="flex items-center justify-between gap-2 border-t border-border/60 py-1.5"><span className="text-caption text-text-main">{String(line.productName ?? line.name ?? line.externalProductId ?? 'کالای نامشخص')}</span><span className="text-caption font-mono text-text-secondary">{String(line.quantity ?? '—')} × {String(line.unitPrice ?? '—')} ریال</span></div>) : <p className="text-caption text-text-secondary">ردیف‌های سفارش از ERP دریافت نشده‌اند.</p>}
+        {Array.isArray(order.lines) && order.lines.length ? order.lines.map((line: RecordRow, index: number) => <div key={String(line.id ?? index)} className="flex items-center justify-between gap-2 border-t border-border/60 py-1.5"><span className="text-caption text-text-main">{String(line.productName ?? line.name ?? line.externalProductId ?? 'کالای نامشخص')}</span><span className="text-caption font-mono text-text-secondary">{String(line.quantity ?? '—')} × {orderMoney(line.unitPrice, line.currencyCode ?? line.currency ?? order.currencyCode ?? order.currency)}</span></div>) : <p className="text-caption text-text-secondary">ردیف‌های سفارش از ERP دریافت نشده‌اند.</p>}
       </div>}
       {relevant && <PurchaseProductHints key={`${state.currentUserId}:${accountId}:${source}`} account={accountId} source={source} excludeProductIds={existingProducts} />}
     </article>;
@@ -309,7 +306,7 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
       <div className="space-y-2"><div className="flex items-center justify-between gap-2"><span className="text-caption font-bold text-text-main">سفارش‌های رسمی ERP</span><span className="text-micro text-text-secondary">{formatCount(erpOrders.length)} سفارش</span></div>{erpOrders.map(order => renderOrder(order, false))}</div>
       {erpOrders.length === 0 && crmDrafts.length === 0 && <p className="py-6 text-center text-xs text-text-secondary">سفارشی برای نمایش وجود ندارد.</p>}
 
-      <Modal isOpen={editorOpen} onClose={resetEditor} title={editorMode === 'NEW' ? 'ثبت سفارش عادی' : editorMode === 'ERP_AMENDMENT' ? 'پیش‌نویس اصلاح سفارش ERP' : 'ویرایش پیش‌نویس سفارش'} subtitle="فی هر واحد پایه و همه مبالغ به ریال است؛ قیمت کالا از کلاس منتخب ERP خوانده می‌شود." size="2xl" hasUnsavedChanges footer={<div className="w-full space-y-2"><div className="grid grid-cols-2 sm:grid-cols-5 gap-2 rounded-lg bg-canvas p-2 text-center"><div><span className="block text-micro text-text-secondary">اقلام</span><b className="text-caption">{formatCount(lines.length)}</b></div><div><span className="block text-micro text-text-secondary">کارتن</span><b className="text-caption">{totalCartons === null ? '—' : formatCount(totalCartons)}</b></div><div><span className="block text-micro text-text-secondary">واحد پایه</span><b className="text-caption">{formatCount(totalUnits)}</b></div><div><span className="block text-micro text-text-secondary">وزن</span><b className="text-caption">{orderWeight}</b></div><div><span className="block text-micro text-text-secondary">قابل پرداخت</span><b className="text-caption font-mono">{formatNumber(totalAmount)} ریال</b></div></div><div className="flex items-center justify-between gap-2"><Button size="sm" variant="outline" onClick={resetEditor}>انصراف</Button><Button size="sm" onClick={saveDraft} disabled={!orderCanSave}>ذخیره پیش‌نویس CRM</Button></div></div>}>
+      <Modal isOpen={editorOpen} onClose={resetEditor} title={editorMode === 'NEW' ? 'ثبت سفارش عادی' : editorMode === 'ERP_AMENDMENT' ? 'پیش‌نویس اصلاح سفارش ERP' : 'ویرایش پیش‌نویس سفارش'} subtitle="فی هر واحد پایه و همه مبالغ به ریال است؛ قیمت کالا از کلاس منتخب ERP خوانده می‌شود." size="2xl" hasUnsavedChanges footer={<div className="w-full space-y-2"><div className="grid grid-cols-2 sm:grid-cols-5 gap-2 rounded-lg bg-canvas p-2 text-center"><div><span className="block text-micro text-text-secondary">اقلام</span><b className="text-caption">{formatCount(lines.length)}</b></div><div><span className="block text-micro text-text-secondary">کارتن</span><b className="text-caption">{totalCartons === null ? '—' : formatCount(totalCartons)}</b></div><div><span className="block text-micro text-text-secondary">واحد پایه</span><b className="text-caption">{formatCount(totalUnits)}</b></div><div><span className="block text-micro text-text-secondary">وزن</span><b className="text-caption">{orderWeight}</b></div><div><span className="block text-micro text-text-secondary">قابل پرداخت</span><b className="text-caption font-mono">{lineErrors.length === 0 ? orderMoney(totalAmount, 'IRR') : 'نامشخص'}</b></div></div><div className="flex items-center justify-between gap-2"><Button size="sm" variant="outline" onClick={resetEditor}>انصراف</Button><Button size="sm" onClick={saveDraft} disabled={!orderCanSave}>ذخیره پیش‌نویس CRM</Button></div></div>}>
         <div className="space-y-3 pb-3">
           {sourceOrderId && <div className="rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-caption text-warning">این یک پیش‌نویس CRM برای سفارش {sourceOrderNumber || sourceOrderId} است. سفارش رسمی ERP تغییر نمی‌کند و هنوز ارسال/تأیید نشده است.</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

@@ -110,7 +110,7 @@ export interface ErpPriceClassEntry { unitPrice: number; label?: string; currenc
 export type ErpPriceClassMap = Partial<Record<PriceClassCode, ErpPriceClassEntry>>;
 
 const positiveInt = (v: unknown): number | null => {
-  if (v === null || v === undefined || (typeof v === 'string' && v.trim() === '')) return null;
+  if (typeof v !== 'number' && (typeof v !== 'string' || v.trim() === '')) return null;
   const latin = (t: string) => t.replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0)).replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660));
   const n = typeof v === 'number' ? v : Number(latin(String(v)).replace(/[,٬\s]/g, ''));
   return Number.isSafeInteger(n) && n > 0 ? n : null;

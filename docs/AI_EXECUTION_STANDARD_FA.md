@@ -74,7 +74,7 @@
 
 ### ۵.۴ هویت بصری و کامپوننت‌های مشترک
 
-مرجع رنگ فقط Neo-Slate + Electric Indigo و Design Tokens موجود است. Jade، Solar Ember، palette موازی یا رنگ برند جایگزین ممنوع است. هیچ صفحه‌ای نباید Design System، header، navigation، typography، controls، table یا chart system موازی بسازد.
+مرجع رنگ فقط Neo-Slate + Electric Indigo و Design Tokens موجود است. پالت‌های بازنشسته، موازی و رنگ برند جایگزین ممنوع‌اند. هیچ صفحه‌ای نباید Design System، header، navigation، typography، controls، table یا chart system موازی بسازد.
 
 ## ۶) حفاظت از سورس و روش تغییر
 
