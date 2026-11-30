@@ -198,14 +198,14 @@ export function calculateCommissionForSeller(
 
 /** Resolve one unambiguous active commission plan by most-specific seller scope and effective month. */
 export function resolveCommissionPlanForSeller(plans: CommissionPlan[], user: UserAccount, periodMonth: string): CommissionPlan | undefined {
-  if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(periodMonth)) return undefined;
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(periodMonth)) return undefined;
   const periodStart = periodMonth + '-01';
   const eligible = plans.filter(plan => {
     if (!plan.isActive || (plan.effectiveFrom && plan.effectiveFrom > periodStart) || (plan.effectiveTo && plan.effectiveTo < periodStart)) return false;
     const scope = plan.scopeType || (plan.userIds?.length ? 'USER' : plan.teamId ? 'TEAM' : plan.branchId ? 'BRANCH' : 'COMPANY');
     if (scope === 'USER') return plan.scopeId === user.id || plan.userIds?.includes(user.id) === true;
-    if (scope === 'TEAM') return (plan.teamId || plan.scopeId) === user.teamId;
-    if (scope === 'BRANCH') return (plan.branchId || plan.scopeId) === user.branchId;
+    if (scope === 'TEAM') return Boolean(user.teamId && (plan.teamId || plan.scopeId) === user.teamId);
+    if (scope === 'BRANCH') return Boolean(user.branchId && (plan.branchId || plan.scopeId) === user.branchId);
     return scope === 'COMPANY' && !plan.userIds?.length && !plan.teamId && !plan.branchId;
   });
   const score = (plan: CommissionPlan) => {

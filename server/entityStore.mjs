@@ -31,7 +31,7 @@ const salesPolicyScopeSql = `(
     FROM core.AppUser AS subject
     CROSS APPLY security.fn_RecordReadScope(
       record.TenantId,N'internal.view',subject.UserId,subject.BranchId,subject.TerritoryId,subject.TeamId
-    ) AS scope
+    ) AS subject_access
     WHERE subject.TenantId=record.TenantId
       AND JSON_VALUE(record.JsonDoc,'$.scopeType')=N'USER'
       AND subject.UserId=TRY_CONVERT(uniqueidentifier,COALESCE(
