@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
-import { InputControl } from '../ui/Input';
+import { InputControl, Select } from '../ui/Input';
 import { SearchableSelect } from '../ui/SearchableSelect';
 import { NumericField } from '../quote/NumericField';
 import { PurchaseProductHints } from '../reports/PurchaseCycleFollowUp';
