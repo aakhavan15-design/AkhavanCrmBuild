@@ -1,18 +1,17 @@
 {
-  "generatedAt": "2026-11-18T16:02:21.281Z",
+  "generatedAt": "2026-11-30T15:03:11.179Z",
   "method": "static relative-import graph from src/main.tsx; dynamic/runtime registries, CSS references, tests and framework conventions may require manual review",
-  "sourceFiles": 245,
-  "reachableFiles": 236,
-  "unreachableCandidates": 9,
+  "sourceFiles": 320,
+  "reachableFiles": 312,
+  "unreachableCandidates": 8,
   "unreachableCandidatesFiles": [
-    "src/components/ReportEnginePanels.tsx",
     "src/components/auth/LightHighwayCanvas.tsx",
-    "src/components/charts/ProfitWaterfallChart.tsx",
+    "src/components/header/ContextualQuickActions.tsx",
     "src/components/shared/MotionListItem.tsx",
     "src/hooks/useDocumentAutoFill.ts",
+    "src/lib/cashDiscountMonitoring.ts",
     "src/lib/confetti.ts",
     "src/lib/metricRegistry.ts",
-    "src/lib/negotiationErpLifecycle.ts",
-    "src/lib/reportAnalytics.ts"
+    "src/services/aiAdvisorService.ts"
   ]
 }

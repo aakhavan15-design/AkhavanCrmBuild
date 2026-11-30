@@ -768,3 +768,36 @@
 - گیت آغازین محلی با lockfile: Build موفق، TypeScript با ۴۴۵ تشخیص در توسعه و ۴۷۱ در `main` ناموفق. اجرای `npm test` در توسعه ۱۴۵ PASS، ۳۷ FAIL، صفر خارج از manifest؛ `main` با ۱۲۳ PASS، ۳۷ FAIL و ۱۷ فایل خارج از manifest. `quality:ux:structure` موفق. نتیجهٔ آزمون‌های TypeScript و تست‌ها در شاخه توسعه به معنی مجوز ادغام نیست.
 - نقص عملیاتی قطعی: مقداردهی `recruitmentReview` پیش از `taskRequests` باعث شکست import سرور می‌شود. ممیز SQL بخشی از سیاست‌های پویا و نام‌های کروشه‌دار را تشخیص نمی‌دهد؛ این موارد باید مستقل از اجرای زنده بررسی شوند. مسیر SQL خواندن/ثبت تاریخچه `ProductPriceClass` و گیت ERP برای ثبت رسمی سفارش هنوز اثبات نشده‌اند.
 - ریسک P0 برای بررسی: اهداف فروش، طرح پورسانت و دادهٔ حساس کالا و قیمت باید در snapshot و عملیات sync همان دامنه و مجوزهای سمت سرور را داشته باشند. آزمون جداسازی نقش‌ها، حریم اطلاعات و اتصال واقعی ERP/SQL پیش‌نیاز تأیید عملیاتی است. گرافیک و فایل‌های Login و پیاده‌سازی هدر در diff اولیه تغییر نکرده‌اند؛ پذیرش بصری جداگانه است.
+
+### نتیجهٔ اصلاح و آزمون بازگشت — سورس `023b5e2c1723cc2540a7f6383102d1d44ffbc1eb`
+
+- Build تولیدی و بررسی ساختاری Design System موفق. TypeScript مستقل ناموفق با ۴۳۵ تشخیص؛ گیت مقایسه‌ای ۰ تشخیص افزوده نسبت به مبنای ثابت خود ثبت کرد. کل مجموعه ۱۶۳ PASS، ۱۹ FAIL و صفر فایل خارج از manifest؛ هر ۱۹ فایل روی `main` اولیه نیز شکست دارند. گیت کلی UX ناموفق است و baseline تغییر نکرد.
+- آزمون‌های سبد عادی، CPQ و نگاشت ERP، سقف ریال، Geo، ناوبری Landing، پورسانت، مالیات/Paya، مطالبات، گزارش مالی، طراحی و ایزوله‌سازی سمت سرویس موفق شدند. آزمون پورسانت مبلغ دقیق را از فروش خالص تطبیق‌یافته و هدف مصوب کنترل کرد.
+- آزمون HTTP محلی: راه‌اندازی سرور، `/health/live` موفق و `/health/ready` بدون SQL برابر ۵۰۳؛ HTML، PWA manifest و Service Worker بازاعتبارسنجی می‌شوند و دارایی نسخه‌دار cache immutable دارد.
+- Chromium در ۳۲۰، ۳۹۰ و ۱۴۴۰ پیکسل: RTL، تمرکز صفحه‌کلید و فرم پرداخت موفق. در ۳۹۰ و ۱۴۴۰: پنج کلاس تعاریف، مسیر مستقل CPQ، دو کارتن × شش واحد × هزار ریال، Login، هدر و چت تمام‌صفحه آزموده شدند. هر دو shader ورود در WebGL2 واقعی کامپایل و لینک شدند. اجرای مستقل CLI WebGL در این محیط کامل نشد؛ WebKit به کتابخانه‌های سیستم دسترسی ندارد. فایل‌های اجرایی Login، Layout، هدر، Chat، توکن‌ها و موتور فرم پویا در diff با `main` یکسان‌اند. تصویر مرجع مالک برای تطبیق نهایی Chat در دسترس نبود.
+- ممیزی ایستای ۵۸ Migration و ۲۸۴ ارجاع FK موفق؛ Migration 048 تغییر نکرد. Migration 058 هفت جدول HR را تحت سیاست Tenant/RLS موجود می‌گذارد. دامنه اهداف فروش و پورسانت در snapshot، sync و تأیید سمت سرویس بررسی شد؛ آزمون نقش‌ها روی SQL واقعی باز است.
+- ممیزی وابستگی تولیدی یک Advisory متوسط برای ECharts ثبت کرد (GHSA-fgmj-fm8m-jvvx). کنترل همهٔ فیلدهای قیمت تمام‌شده، حقوق، خروجی‌ها و همهٔ نقش‌ها در سطح production هنوز اثبات نشده است. محدودهٔ بررسی انجام‌شده فقط با شواهد فوق تأیید می‌شود.
+- `audit:source` هشت مورد نیازمند بررسی مصرف‌کننده پیدا کرد؛ از جمله `useDocumentAutoFill` و موتور تخفیف نقد. هیچ فایل یا موتور بر اساس برچسب این ممیز حذف نشد. گزارش تخفیف نقدی و تعدادی/ریالی واقعی به نگاشت ERP متکی است. پنج کلاس قیمت، تاریخچه و Provider SQL، پذیرش FIFO با گردش ERP، CRUD تعاریف و عملیات رسمی ایجاد/اصلاح سفارش به منبع و قرارداد زندهٔ تأییدشده نیاز دارند.
+- تصمیم Integration: **BLOCKED**. PR #2 تا عبور از گیت‌های CI، امنیت، SQL/ERP و پذیرش نهایی Draft می‌ماند. SHA `main` در زمان تصمیم: `2f7d22045258613e13c74e92c05187a7c2c6cbd5`.
+
+فایل‌های تست ناموفق و مشترک با مبنا:
+
+- `tests/taskTriageWorkspaceContracts.test.mjs`
+- `tests/internalWorkflowWorkspaceContracts.test.mjs`
+- `tests/b15_b18_truth_contracts.test.mjs`
+- `tests/mobileMinimalUiContracts.test.mjs`
+- `tests/designSystem2026Contracts.test.mjs`
+- `tests/workspaceRedesignContracts.test.mjs`
+- `tests/primaryWorkspaceRedesignContracts.test.mjs`
+- `tests/navigationHierarchyContracts.test.mjs`
+- `tests/experienceRegression.test.mjs`
+- `tests/wiredModulesContracts.test.mjs`
+- `tests/persianLocalizationContracts.test.mjs`
+- `tests/designTokenMigrationContracts.test.mjs`
+- `tests/designSystemControlsContracts.test.mjs`
+- `tests/reportsDashboardStyleContracts.test.mjs`
+- `tests/singleSyncEngine.test.mjs`
+- `tests/customerProposalContract.test.mjs`
+- `tests/auditLandingContracts.test.mjs`
+- `tests/ledgerProviderUiFailureContracts.test.mjs`
+- `tests/uxAuditPatchContracts.test.mjs`
