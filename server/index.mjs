@@ -479,8 +479,8 @@ app.get('/api/v1/accounts', typedAccountsOnly, authenticate, requirePermission('
 // ----------------- SQL-first data layer (entity store) -----------------
 // All UI collections persist through sync.EntityStore (migration 023). Dev without SQL Server: file driver (.data/).
 const stateRegistry = JSON.parse(fs.readFileSync(new URL('../src/config/stateCollections.json', import.meta.url), 'utf8'));
-async function userHasPermission(claims, permission) {
-  return allowDemoAuth || hasSqlPermission(claims, permission);
+async function userHasPermission(claims, permission, scope) {
+  return allowDemoAuth || hasSqlPermission(claims, permission, scope);
 }
 
 async function hasSqlPermission(claims, permission, { organizationWide = false } = {}) {
@@ -1018,6 +1018,7 @@ app.post('/api/v1/public/recruitment/applications', wrap(async (req, res) => {
   res.status(result.status).json(result.receipt);
 }));
 
+const taskRequests = createTaskRequests({sql,run:withTenantContext});
 const recruitmentReview=createRecruitmentReview({sql,run:withTenantContext,createTask:taskRequests.createInTransaction,
   eligibleInterviewer:taskRequests.eligibleInterviewer});
 app.get('/api/v1/recruitment/applications',authenticate,requireSignedSession,requirePermission('users.manage',{organizationWide:true}),
@@ -1143,7 +1144,6 @@ app.post('/api/v1/state/bootstrap', authenticate, guardEntityDriver, wrap(async 
   res.json(result);
 }));
 
-const taskRequests = createTaskRequests({sql,run:withTenantContext});
 const taskRequestRoute = handler => wrap(async (req,res) => {
   res.set('Cache-Control','private, no-store');
   if (entityDriverKind!=='mssql') return bad(req,res,503,'REQUEST_BACKEND_REQUIRED','ثبت و پیگیری درخواست به سرور SQL نیاز دارد.');
@@ -1614,13 +1614,20 @@ if (fs.existsSync(path.join(clientBuildDirectory, 'index.html'))) {
   app.use(express.static(clientBuildDirectory, {
     index: false,
     etag: true,
-    maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0,
     setHeaders(res, filePath) {
-      if (filePath.endsWith('index.html')) res.setHeader('cache-control', 'no-store');
+      const relative = path.relative(clientBuildDirectory, filePath).split(path.sep).join('/');
+      if (['index.html', 'sw.js', 'service-worker.js', 'serviceWorker.js', 'manifest.json', 'manifest.webmanifest'].includes(relative)) {
+        res.setHeader('cache-control', 'no-cache, must-revalidate');
+      } else if (/^assets\/.+-[\w-]{8,}\.[^/]+$/.test(relative)) {
+        res.setHeader('cache-control', process.env.NODE_ENV === 'production' ? 'public, max-age=31536000, immutable' : 'no-cache');
+      } else {
+        res.setHeader('cache-control', process.env.NODE_ENV === 'production' ? 'public, max-age=3600' : 'no-cache');
+      }
     }
   }));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/') || req.path.startsWith('/health/')) return next();
+    res.setHeader('cache-control', 'no-cache, must-revalidate');
     res.sendFile(path.join(clientBuildDirectory, 'index.html'));
   });
 }

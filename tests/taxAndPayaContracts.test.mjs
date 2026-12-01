@@ -32,7 +32,11 @@ test('Paya Banking Batch Generator - Generates standard CSV file for bank upload
     { id: 'u2', name: 'سارا رضایی', username: 's.rezaei', nationalId: '0499370888' }
   ];
 
-  const payaFile = generatePayaBankingBatchFile(dummyPayslips, dummyUsers);
+  assert.throws(() => generatePayaBankingBatchFile(dummyPayslips, dummyUsers), /PAYROLL_BANK_EVIDENCE_INVALID/);
+  const bankFixtures = dummyUsers.map((user, index) => ({
+    userId: user.id, bankAccount: { iban: 'IR11' + String(index + 1).padStart(22, '0') }, nationalCode: user.nationalId,
+  }));
+  const payaFile = generatePayaBankingBatchFile(dummyPayslips, dummyUsers, bankFixtures);
   assert.equal(payaFile.totalRecords, 2);
   assert.equal(payaFile.totalAmountRials, 420_000_000);
   assert.ok(payaFile.fileContent.includes('علی حسینی'));

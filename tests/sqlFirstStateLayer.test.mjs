@@ -97,7 +97,7 @@ test('entity service: permissions filter reads and block writes; limits enforced
   const snap = await svc.snapshot(auth);
   assert.ok(snap.collections.accounts);
   assert.equal(snap.collections.invoices, undefined);
-  assert.deepEqual(snap.hiddenCollections, ['invoices']);
+  assert.deepEqual(new Set(snap.hiddenCollections), new Set(['invoices', 'onboardingApplications', 'collectionPromises']));
   const evil = await full.sync(auth, { upserts: { 'bad name; DROP': [{ id: 'z' }] } });
   assert.equal(evil.rejected[0].reason, 'INVALID_COLLECTION');
   const noId = await full.sync(auth, { upserts: { accounts: [{ name: 'no id' }] } });
@@ -107,7 +107,9 @@ test('entity service: permissions filter reads and block writes; limits enforced
 test('tenant isolation: one tenant never sees another tenant rows', async () => {
   const svc = createEntityService({ driver: new MemoryEntityDriver(), registry, hasPermission: allow });
   await svc.sync({ tenantId: 'A', userId: 'u' }, { upserts: { accounts: [{ id: 'a1' }] } });
-  assert.equal(Object.keys((await svc.snapshot({ tenantId: 'B', userId: 'u' })).collections).length, 0);
+  const otherTenant = await svc.snapshot({ tenantId: 'B', userId: 'u' });
+  assert.ok(Object.values(otherTenant.collections).every(rows => rows.length === 0));
+  assert.deepEqual(otherTenant.singletons, {});
 });
 
 test('chat refresh returns only active conversation memberships and their messages', async () => {
@@ -146,7 +148,7 @@ test('collection counts distinguish granted empty, populated and denied partitio
   assert.equal(result.collections.externalProducts, 0);
   assert.equal(result.collections.invoices, undefined);
   assert.equal(result.collections.payments, undefined);
-  assert.deepEqual(new Set(result.hiddenCollections), new Set(['invoices', 'payments']));
+  assert.deepEqual(new Set(result.hiddenCollections), new Set(['invoices', 'payments', 'onboardingApplications', 'collectionPromises']));
   assert.equal((await viewer.counts(auth)).collections.externalProducts, undefined);
 });
 
@@ -673,4 +675,38 @@ test('a failing server never loses local data and recovers with backoff', async 
   assert.equal(await engine.flush(), true);
   assert.equal((await svc.snapshot(auth)).collections.accounts.length, 2);
   engine.stop();
+});
+
+test('sales targets and commission policies have independent row and approval scope', async () => {
+  const driver = new MemoryEntityDriver();
+  const seller = { ...auth, userId: 'seller' };
+  const manager = { ...auth, userId: 'manager' };
+  const approver = { ...auth, userId: 'approver' };
+  const service = createEntityService({
+    driver, registry,
+    hasPermission: async (actor, permission, scope) => {
+      if (permission === 'settings.manage') return actor.userId === approver.userId;
+      if (permission === 'internal.view') return !scope?.organizationWide || actor.userId !== seller.userId;
+      if (permission === 'internal.manage') return !scope?.organizationWide || actor.userId !== seller.userId;
+      return false;
+    },
+  });
+  const targets = [
+    { id: 'mine', scopeType: 'USER', scopeId: seller.userId, userId: seller.userId },
+    { id: 'other', scopeType: 'USER', scopeId: manager.userId, userId: manager.userId },
+    { id: 'company', scopeType: 'COMPANY' },
+    { id: 'conflict', scopeType: 'USER', scopeId: seller.userId, userId: manager.userId },
+  ];
+  const plans = [targets[0], targets[1]];
+  assert.equal((await service.sync(manager, { upserts: { salesTargets: targets, commissionPlans: plans } })).upserted, 6);
+  const own = await service.snapshot(seller);
+  assert.deepEqual(own.collections.salesTargets.map(row => row.id), ['mine']);
+  assert.deepEqual(own.collections.commissionPlans.map(row => row.id), ['mine']);
+  assert.equal((await service.snapshot(manager)).collections.salesTargets.length, 4);
+
+  const approved = { ...targets[0], approvalStatus: 'APPROVED', approvedBy: approver.userId };
+  assert.equal((await service.sync(manager, { upserts: { salesTargets: [approved] } })).rejected[0].reason, 'FORBIDDEN_APPROVAL');
+  assert.equal((await service.sync(approver, { upserts: { salesTargets: [approved] } })).upserted, 1);
+  assert.equal((await service.sync(seller, { deletes: { salesTargets: ['other'] } })).rejected[0].reason, 'FORBIDDEN');
+  assert.equal((await service.sync(manager, { singletons: { salesTargets: targets } })).rejected[0].reason, 'INVALID_SINGLETON');
 });

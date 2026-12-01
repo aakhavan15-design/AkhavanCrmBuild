@@ -44,7 +44,8 @@ export function neoBaseOption(): Record<string, unknown> {
       right: 8,
       top: 24,
       bottom: 28,
-      containLabel: true,
+      outerBoundsMode: 'same',
+      outerBoundsContain: 'axisLabel',
     },
     tooltip: {
       trigger: 'axis',
@@ -113,7 +114,7 @@ export function ledgerTrendOption(labels: string[], series: readonly {
   const ink = cssVar('--c-ink-main', 'currentColor');
   return {
     ...base,
-    grid: { left: 10, right: 10, top: 36, bottom: 26, containLabel: true },
+    grid: { left: 10, right: 10, top: 36, bottom: 26, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
     tooltip: {
       ...(base.tooltip as object), renderMode: 'richText',
       valueFormatter: (value: number | null) => formatMoney(value),
@@ -309,7 +310,7 @@ export function heatmapOption(
         return `${p.name || seriesName}: ${n}`;
       },
     },
-    grid: { left: 48, right: 12, top: 16, bottom: 40, containLabel: false },
+    grid: { left: 48, right: 12, top: 16, bottom: 40, outerBoundsMode: 'none' },
     xAxis: {
       type: 'category',
       data: xLabels,
