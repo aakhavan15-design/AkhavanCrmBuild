@@ -219,6 +219,7 @@ export function BaseDefinitionsWorkspace({ state, updateState }: Props) {
 
       {(tab === 'sales-targets' || tab === 'commissions') && (
         <SalesTargetsCommissionsPanel
+          key={tab}
           state={state}
           updateState={updateState}
           initialView={tab === 'sales-targets' ? 'targets' : 'commissions'}

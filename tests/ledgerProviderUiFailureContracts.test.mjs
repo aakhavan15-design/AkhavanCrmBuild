@@ -11,7 +11,7 @@ test('finance never treats provider errors as perpetual loading or real zero bal
 });
 test('order drawer does not query ledger while closed and does not reuse failed result', () => {
   const code = read('src/components/shared/OrderDetailsDrawer.tsx');
-  assert.match(code, /canSeeLedger && isOpen && quote \? provider\.getDetailSubsidiaryBalances\(\)/);
+  assert.match(code, /canSeeLedger && isOpen && quote \? provider\.getDetailSubsidiaryBalances\(\{\s*role:\s*'RECEIVABLE'\s*\}\)/);
   assert.match(code, /ledgerError \? \{ status: 'UNAVAILABLE'/);
   assert.match(code, /estimateInvoiceRemaining\(availableLedgerBalances,/);
 });
