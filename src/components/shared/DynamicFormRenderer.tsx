@@ -1,4 +1,5 @@
 import { getPersianEntityLabel, getPersianStatusLabel } from '../../lib/labels';
+import { formatNumber } from '../../lib/format';
 import React, { useState, useEffect, useRef } from 'react';
 import { Textarea, Checkbox } from '../ui/Input';
 import { 
@@ -204,7 +205,7 @@ export function DynamicFormRenderer({
   const formatCurrencyDisplay = (value: string | number) => {
     const normalized = normalizeDynamicNumber(String(value));
     const num = Number(normalized);
-    return normalized && Number.isFinite(num) ? num.toLocaleString('fa-IR') : String(value);
+    return normalized && Number.isFinite(num) ? formatNumber(num) : String(value);
   };
 
   return (

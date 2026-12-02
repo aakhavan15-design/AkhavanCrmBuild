@@ -1,6 +1,6 @@
-import { AppState, BusinessEvent, Job, CustomerTask } from '../types';
-import { generateId } from './utils';
-import { getSegmentMembers } from './segments';
+import type { AppState, BusinessEvent, Job, CustomerTask } from '../types';
+import { generateId } from './utils.ts';
+import { getSegmentMembers } from './segments.ts';
 
 let isProcessingJobs = false;
 
@@ -26,12 +26,12 @@ export const AUTOMATION_ACTION_TYPES: { value: string; label: string }[] = [
 ];
 
 export function evaluateAutomations(event: BusinessEvent, state: AppState, updateState: (fn: (draft: AppState) => void) => void) {
-  const activeRules = (state.automations || []).filter((a: Record<string, unknown>) => a.active && a.triggerEvent === event.type);
+  const activeRules = (state.automations || []).filter(rule => rule.active && rule.triggerEvent === event.type);
   
-  activeRules.forEach((rule: Record<string, unknown>) => {
+  activeRules.forEach(rule => {
     let conditionMet = true;
     if (rule.conditions && rule.conditions.length > 0) {
-      conditionMet = rule.conditions.every((cond: Record<string, unknown>) => {
+      conditionMet = rule.conditions.every(cond => {
         if (!event.payload) return true;
         const val = event.payload[cond.field];
         if (cond.operator === '=') return val == cond.value;
@@ -43,7 +43,7 @@ export function evaluateAutomations(event: BusinessEvent, state: AppState, updat
     }
 
     if (conditionMet) {
-      (rule.actions || []).forEach((action: Record<string, unknown>) => {
+      (rule.actions || []).forEach(action => {
         enqueueJob(action.type, { ...action.payload, sourceEvent: event }, state, updateState);
       });
     }
@@ -51,15 +51,21 @@ export function evaluateAutomations(event: BusinessEvent, state: AppState, updat
 }
 
 export function enqueueJob(type: string, payload: Record<string, unknown>, state: AppState, updateState: (fn: (draft: AppState) => void) => void) {
-  const idempotencyKey = payload?.idempotencyKey;
+  const idempotencyKey = typeof payload.idempotencyKey === 'string' ? payload.idempotencyKey : undefined;
+  const sourceEvent = payload.sourceEvent;
+  const correlationId = sourceEvent && typeof sourceEvent === 'object' && 'correlationId' in sourceEvent
+    && typeof sourceEvent.correlationId === 'string' ? sourceEvent.correlationId : undefined;
+  const duplicate = (job: Job) => Boolean(idempotencyKey && job.idempotencyKey === idempotencyKey
+    && ['COMPLETED', 'PENDING', 'RUNNING', 'RETRYING'].includes(job.status));
   
   if (idempotencyKey) {
-    const existing = (state.jobs || []).find((j: Record<string, unknown>) => j.idempotencyKey === idempotencyKey && (j.status === 'COMPLETED' || j.status === 'PENDING' || j.status === 'RUNNING'));
+    const existing = state.jobs?.some(duplicate);
     if (existing) return;
   }
 
   updateState((draft: AppState) => {
     if (!draft.jobs) draft.jobs = [];
+    if (draft.jobs.some(duplicate)) return;
     draft.jobs.push({
       id: generateId(),
       type,
@@ -68,7 +74,7 @@ export function enqueueJob(type: string, payload: Record<string, unknown>, state
       attempts: 0,
       maxAttempts: 3,
       idempotencyKey,
-      correlationId: payload?.sourceEvent?.correlationId,
+      correlationId,
       createdAt: new Date().toISOString()
     });
   });
@@ -80,7 +86,7 @@ export async function processPendingJobs(state: AppState, updateState: (fn: (dra
 
   try {
     const now = new Date();
-    const pendingJobs = (state.jobs || []).filter((j: Record<string, unknown>) => 
+    const pendingJobs = (state.jobs || []).filter(j =>
       (j.status === 'PENDING' || j.status === 'RETRYING') && 
       (!j.nextAttemptAt || new Date(j.nextAttemptAt) <= now)
     );
@@ -89,7 +95,7 @@ export async function processPendingJobs(state: AppState, updateState: (fn: (dra
 
     for (const job of pendingJobs) {
       updateState((draft: AppState) => {
-        const draftJob = (draft.jobs || []).find((x: unknown) => x.id === job.id);
+        const draftJob = draft.jobs?.find(x => x.id === job.id);
         if (draftJob) draftJob.status = 'RUNNING';
       });
 
@@ -97,30 +103,32 @@ export async function processPendingJobs(state: AppState, updateState: (fn: (dra
         await executeJobAction(job, state, updateState);
         
         updateState((draft: AppState) => {
-          const draftJob = (draft.jobs || []).find((x: unknown) => x.id === job.id);
+          const draftJob = draft.jobs?.find(x => x.id === job.id);
           if (draftJob) {
             draftJob.status = 'COMPLETED';
             draftJob.completedAt = new Date().toISOString();
           }
         });
-      } catch (error: unknown) {
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
         updateState((draft: AppState) => {
-          const draftJob = (draft.jobs || []).find((x: unknown) => x.id === job.id);
+          const draftJob = draft.jobs?.find(x => x.id === job.id);
           if (draftJob) {
             draftJob.attempts += 1;
-            draftJob.error = error.message;
+            draftJob.error = message;
             // Missing integration is a configuration failure, not a transient error worth retrying.
-            if (String(error?.message || '').includes('NOT_CONFIGURED') || draftJob.attempts >= draftJob.maxAttempts) {
+            const notConfigured = message.includes('NOT_CONFIGURED');
+            if (notConfigured || draftJob.attempts >= draftJob.maxAttempts) {
               draftJob.status = 'FAILED';
               // شکست قطعی (Dead-letter): از صف خارج می‌شود و به مدیر اعلان می‌دهد؛ ضدتکرار با dedupeKey
               if (!draft.notifications) draft.notifications = [];
               const dlKey = `job-failed:${draftJob.id}`;
-              if (!draft.notifications.some((n: Record<string, unknown>) => n.dedupeKey === dlKey)) {
+              if (draft.currentUserId && !draft.notifications.some(n => n.dedupeKey === dlKey)) {
                 draft.notifications.push({
                   id: generateId(), title: 'شکست قطعی عملیات پس‌زمینه',
-                  message: `عملیات «${draftJob.type}» پس از ${draftJob.attempts} تلاش ناموفق ماند${String(error?.message || '').includes('NOT_CONFIGURED') ? ' (درگاه پیکربندی نشده است)' : ''}.`,
-                  type: 'ERROR', read: false, createdAt: new Date().toISOString(), dedupeKey: dlKey, entityId: draftJob.id
-                } as Record<string, unknown>);
+                  message: `عملیات «${draftJob.type}» پس از ${draftJob.attempts} تلاش ناموفق ماند${notConfigured ? ' (درگاه پیکربندی نشده است)' : ''}.`,
+                  type: 'ERROR', read: false, createdAt: new Date().toISOString(), recipientId: draft.currentUserId, dedupeKey: dlKey, entityId: draftJob.id
+                });
               }
             } else {
               draftJob.status = 'RETRYING';
@@ -158,35 +166,47 @@ async function executeJobAction(job: Job, state: AppState, updateState: (fn: (dr
       break;
 
     case 'NOTIFY_USER':
-    case 'NOTIFY_ROLE':
+    case 'NOTIFY_ROLE': {
+      const recipientId = job.payload?.recipientId;
+      const roleId = job.payload?.roleId;
+      const useRole = job.type === 'NOTIFY_ROLE' && typeof roleId === 'string' && roleId.length > 0;
+      if (!useRole && (typeof recipientId !== 'string' || recipientId.length === 0)) {
+        throw new Error('NOT_CONFIGURED: گیرندهٔ اعلان مشخص نشده است.');
+      }
       updateState((draft: AppState) => {
         if (!draft.notifications) draft.notifications = [];
-        const dedupeKey = job.payload?.dedupeKey || `job-notify:${job.id}`;
-        if (draft.notifications.some((n: Record<string, unknown>) => n.dedupeKey === dedupeKey)) return;
-        draft.notifications.push({
-          id: generateId(),
-          title: job.payload?.title || 'اعلان سیستمی',
-          message: job.payload?.message || '',
-          type: job.payload?.type || 'INFO',
-          read: false,
-          createdAt: new Date().toISOString(),
-          linkTab: job.payload?.linkTab || 'home',
-          recipientId: job.payload?.recipientId,
-          dedupeKey,
-          entityId: job.payload?.entityId,
-        } as Record<string, unknown>);
+        const recipients = (draft.users || []).filter(user => (user.isActive ?? user.active) !== false
+          && (useRole ? user.roleId === roleId : user.id === recipientId));
+        for (const recipient of recipients) {
+          const dedupeKey = `${job.payload?.dedupeKey || `job-notify:${job.id}`}:${recipient.id}`;
+          if (draft.notifications.some(n => n.dedupeKey === dedupeKey
+            || (n.recipientId === recipient.id && n.dedupeKey === job.payload?.dedupeKey && n.dedupeKey !== undefined))) continue;
+          draft.notifications.push({
+            id: generateId(),
+            title: job.payload?.title || 'اعلان سیستمی',
+            message: job.payload?.message || '',
+            type: job.payload?.type || 'INFO',
+            read: false,
+            createdAt: new Date().toISOString(),
+            linkTab: job.payload?.linkTab || 'home',
+            recipientId: recipient.id,
+            dedupeKey,
+            entityId: job.payload?.entityId,
+          });
+        }
       });
       break;
+    }
 
     case 'ESCALATE_MANAGER':
       updateState((draft: AppState) => {
         if (!draft.notifications) draft.notifications = [];
         const assigneeId = job.payload?.assigneeId;
-        const user = (draft.users || []).find((u: Record<string, unknown>) => u.id === assigneeId);
+        const user = draft.users?.find(u => u.id === assigneeId);
         const managerId = user?.managerId || user?.parentId;
         if (!managerId) return;
         const dedupeKey = job.payload?.dedupeKey || `escalate:${job.payload?.entityId || job.id}`;
-        if (draft.notifications.some((n: Record<string, unknown>) => n.dedupeKey === dedupeKey)) return;
+        if (draft.notifications.some(n => n.dedupeKey === dedupeKey)) return;
         draft.notifications.push({
           id: generateId(),
           title: job.payload?.title || 'ارجاع هشدار به مدیر',
@@ -198,7 +218,7 @@ async function executeJobAction(job: Job, state: AppState, updateState: (fn: (dr
           recipientId: managerId,
           dedupeKey,
           entityId: job.payload?.entityId,
-        } as Record<string, unknown>);
+        });
       });
       break;
 
@@ -207,7 +227,7 @@ async function executeJobAction(job: Job, state: AppState, updateState: (fn: (dr
       throw new Error('NOT_CONFIGURED: no verified server-side messaging adapter is available.');
 
     case 'EVALUATE_DYNAMIC_CAMPAIGN':
-      const campaign = (state.campaigns || []).find((c: Record<string, unknown>) => c.id === job.payload.campaignId);
+      const campaign = state.campaigns?.find(c => c.id === job.payload.campaignId);
       if (!campaign || campaign.mode !== 'DYNAMIC' || !campaign.segmentId) break;
       
       const accountIds = getSegmentMembers(campaign.segmentId, state);

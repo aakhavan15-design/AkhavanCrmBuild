@@ -920,6 +920,12 @@
     "flags": []
   },
   {
+    "file": "tests/automationNotifications.test.mjs",
+    "flags": [
+      "--experimental-strip-types"
+    ]
+  },
+  {
     "file": "tests/routeMapClusters.test.mjs",
     "flags": [
       "--experimental-strip-types"

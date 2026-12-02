@@ -1015,6 +1015,8 @@ export interface AppState {
   notifications?: Notification[];
   businessEvents?: BusinessEvent[];
   automations?: WorkflowRule[];
+  jobs?: Job[];
+  campaigns?: Campaign[];
   timelineEvents?: TimelineEvent[];
   auditLogs?: AuditLog[];
   reminderLog?: Record<string, string>;

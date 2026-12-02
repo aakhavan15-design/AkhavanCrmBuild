@@ -1,4 +1,4 @@
-import { AppState, Segment, ID, Account } from '../types';
+import type { AppState, Segment, ID, Account } from '../types';
 
 export function getSegmentMembers(segmentId: ID, state: AppState): ID[] {
   const segment = (state.segments || []).find((s: Record<string, unknown>) => s.id === segmentId);
