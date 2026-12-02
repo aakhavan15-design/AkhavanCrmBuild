@@ -10,5 +10,8 @@ assert.match(source, /حذف فیلتر مهلت تعهد/, 'active SLA filter c
 assert.match(source, /const visibleTasks = useMemo/, 'all task lists begin from a scoped visible-task collection');
 assert.match(source, /canOn\('tasks', 'VIEW'/, 'task list visibility enforces record-level RBAC');
 assert.match(source, /visibleTasks\.find\(item => item\.id === taskId\)/, 'status actions can only target visible tasks');
-assert.match(source, /Completion\/reopen must pass through the workflow form/, 'checkbox cannot bypass workflow outcome evidence');
+const toggle = source.slice(source.indexOf('const handleToggleTaskStatus'), source.indexOf('const applyWorkflowAction'));
+assert.match(toggle, /setWorkflowTaskId\(task\.id\)[\s\S]*?getTaskWorkflow\(task\.id\)/, 'the status toggle opens the workflow with the current server version');
+assert.doesNotMatch(toggle, /updateState\(|syncNow\(|\.status\s*=(?!=)/, 'the toggle cannot close or reopen the task before workflow submission');
+for (const action of ['COMPLETE', 'REOPEN']) assert.ok(source.includes(`applyWorkflowAction('${action}')`), `${action} must use workflow submission`);
 console.log('taskTriageWorkspaceContracts.test.mjs: PASS (10 assertions)');

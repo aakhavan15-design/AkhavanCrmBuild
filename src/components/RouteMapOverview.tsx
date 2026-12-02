@@ -5,6 +5,7 @@ import {GeoZoneMapEditor} from './GeoZoneMapEditor';
 import type {GeoMapPin} from './GeoZoneMapEditor';
 import {Card} from './ui/Card';
 import {SearchableSelect} from './ui/SearchableSelect';
+import {Checkbox, Select} from './ui/Input';
 import {formatNumber,formatMoneyCompact} from '../lib/format';
 import {assessRouteMetric} from '../lib/routeMetricHealth';
 import {aggregatePointMetric, CUSTOMER_PIN_ZOOM, groupMapPoints, ROUTE_CLUSTER_ZOOM} from '../lib/routeMapClusters';
@@ -78,7 +79,7 @@ function MultiFilter({title,options,selected,onChange}:{
    <button type="button" onClick={()=>onChange([])} className="mb-2 text-xs font-bold text-primary">پاک‌کردن انتخاب</button>
    {options.length===0?<p className="p-2 text-xs text-text-secondary">گزینه‌ای در منبع مجاز وجود ندارد.</p>:
      options.map(option=><label key={option.id} className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-xs hover:bg-canvas">
-      <input type="checkbox" checked={selected.includes(option.id)}
+      <Checkbox checked={selected.includes(option.id)}
         onChange={e=>onChange(e.target.checked?[...selected,option.id]:selected.filter(id=>id!==option.id))}/>
       <span className="min-w-0 flex-1 truncate">{option.name}</span>
      </label>)}
@@ -299,12 +300,12 @@ export function RouteMapOverview(){
      setMapZoom(ROUTE_CLUSTER_ZOOM-1);
     }}>بازگشت به نمای مسیرها</button>
     {detailError&&<button type="button" className="min-h-10 px-2 text-primary" onClick={()=>setDetailAttempt(attempt=>attempt+1)}>تلاش دوباره برای مشتریان</button>}
-    {detail&&<select aria-label="وضعیت خرید و ویزیت روی نقشه" value={segment} onChange={event=>{
+    {detail&&<Select aria-label="وضعیت خرید و ویزیت روی نقشه" value={segment} onChange={event=>{
      const next=Object.keys(statusLabels).find(id=>id===event.target.value);
      setSegment(next ? next as DetailCustomer['status'] : 'ALL');
     }} className="min-h-10 rounded-lg border border-border bg-surface px-2">
      <option value="ALL">همهٔ مشتریان</option>{Object.entries(statusLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}
-    </select>}
+    </Select>}
    </div>}
    <div className="overflow-hidden rounded-2xl border border-border">
     <GeoZoneMapEditor key="all-erp-routes" coordinateText="" disabled
@@ -370,7 +371,7 @@ export function RouteMapOverview(){
        </button>)}
      </div>
      {detail.coverage?.hasVisitFeed&&<label className="mt-2 flex items-center gap-2 rounded-xl border border-border p-2 text-xs text-text-secondary">
-      <input type="checkbox" checked={noVisitHistoryOnly} onChange={e=>setNoVisitHistoryOnly(e.target.checked)}/>
+      <Checkbox checked={noVisitHistoryOnly} onChange={e=>setNoVisitHistoryOnly(e.target.checked)}/>
       فقط مشتریان فاقد سابقهٔ ویزیت ثبت‌شده در این مسیر ({fa(detail.customers.filter(c=>c.noVisitRecordedEver===true).length)})
      </label>}
      <label className="mt-3 block text-xs text-text-secondary">جست‌وجوی مشتری در همین مسیر
