@@ -23,7 +23,7 @@ import { FinancialContextPanel, ContextToggle } from './shared/FinancialContextP
 import { checkFinanceRequest, buildFinanceRequest, type FinanceRequestInput, FINANCE_KIND_LABEL, FINANCE_STATUS_LABEL, FinanceRequestKind, type FinanceRequestRecord } from '../lib/financeRequests';
 
 interface FinanceScopeSource { accountId?: string; customerId?: string; ownerId?: string; requestedBy?: string; createdByUserId?: string; branchId?: string; territoryId?: string; teamId?: string; tenantId?: string }
-interface ExpenseRecord extends FinanceScopeSource { id?: string; category?: string; amount?: number | string; deletedAt?: string | null }
+interface ExpenseRecord extends FinanceScopeSource { id?: string; title?: string; category?: string; status?: string; amount?: number | string; deletedAt?: string | null }
 interface FinanceSettingsView { orgConfig?: { allowManualFinanceEntry?: boolean; requireReceiptEvidence?: boolean; allowedCreditDays?: number | string | null }; agingBucketBounds?: unknown }
 import { toLatinDigits } from '../lib/digits';
 import { FINANCE_REQUEST_SCHEMA } from '../services/dynamicFormEngine';
@@ -633,7 +633,7 @@ export function FinanceWorkspace({ state, updateState }: FinanceWorkspaceProps) 
                   <div className="text-xs font-bold text-text-main">{exp.title || exp.category || exp.id}</div>
                   <div className="text-mini text-text-secondary mt-0.5">وضعیت: {getPersianStatusLabel(exp.status)}</div>
                 </div>
-                <div className="text-xs font-bold text-text-main font-mono">{Number(exp.amount || 0).toLocaleString('fa-IR')} ریال</div>
+                <div className="text-xs font-bold text-text-main font-mono">{exp.amount == null || String(exp.amount).trim() === '' || !Number.isFinite(Number(exp.amount)) ? 'نامشخص' : formatMoney(Number(exp.amount))}</div>
               </div>
             ))}
             {expenses.length === 0 && <div className="text-center text-xs text-text-secondary py-8 bg-surface rounded-xl border border-border">هیچ سندی ثبت نشده است.</div>}

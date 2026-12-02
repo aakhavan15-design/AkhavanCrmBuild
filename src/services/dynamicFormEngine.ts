@@ -3,6 +3,9 @@
  * معماری موتور فرم‌های پویا در لایه سرویس‌های مرکزی CRM
  * بدون هاردکد، پشتیبانی از اعتبارسنجی‌های استاندارد ایران و قوانین نمایش شرطی
  */
+import { toLatinDigits } from '../lib/digits.ts';
+
+export const normalizeDynamicNumber = (value: string): string => toLatinDigits(value).trim().replace(/[,٬]/g, '').replace(/٫/g, '.');
 
 export type FormFieldType = 
   | 'text' 
@@ -57,6 +60,7 @@ export interface DynamicFormField {
   dependsOn?: ConditionalVisibilityRule[];
   colSpan?: 1 | 2; // Grid columns: 1 or full width (2)
   readOnly?: boolean;
+  enableMentions?: boolean;
   unit?: string; // e.g. 'ریال', 'تومان', 'کیلوگرم', 'روز'
 }
 
@@ -180,8 +184,9 @@ export function validateSingleField(
   }
 
   if (field.type === 'number' || field.type === 'currency') {
-    const num = Number(String(value).replace(/,/g, ''));
-    if (isNaN(num)) {
+    const normalized = normalizeDynamicNumber(String(value));
+    const num = Number(normalized);
+    if (!normalized || !Number.isFinite(num)) {
       return 'مقدار وارد شده باید عدد باشد';
     }
     if (v.min !== undefined && num < v.min) {

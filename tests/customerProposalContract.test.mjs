@@ -46,7 +46,9 @@ function generateLong() { return 'z'.repeat(300); }
 
 // سیم‌کشی UI + سرور
 const ui = readFileSync('src/components/CustomersWorkspace.tsx', 'utf8');
-assert.ok(/matchExistingCustomers\(/.test(ui) && /hard\.reason/.test(ui), 'تطبیق تکراری قبل از ثبت');
+const duplicateGuard = ui.slice(ui.indexOf('const matches = matchExistingCustomers('), ui.indexOf('const newAccount: Account'));
+assert.match(duplicateGuard, /matches\.find\(m => m\.hard\)[\s\S]*?if \(hard\)[\s\S]*?return false;/, 'تطبیق تکراری قطعی قبل از ثبت متوقف می‌شود');
+assert.match(duplicateGuard, /visibleAccounts\.find\(account => account\.id === hard\.account\.id\)[\s\S]*?visibleMatch\.name/, 'نام پروندهٔ تکراری فقط در دامنهٔ قابل مشاهده نمایش داده می‌شود');
 assert.ok(/erpProposalStatus: 'LOCAL_DRAFT'/.test(ui));
 assert.ok(!/با موفقیت در سامانه ایجاد شد/.test(ui), 'ادعای ساخت مشتری رسمی نباید بماند');
 assert.ok(/proposalStatusOf\(a\)/.test(ui), 'نشان پیش‌نویس در فهرست');

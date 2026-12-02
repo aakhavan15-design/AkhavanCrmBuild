@@ -1,6 +1,7 @@
 // اجرا: node tests/receipt.test.mjs
 import assert from 'node:assert/strict';
 const { checkReceipt, buildReceiptPayment, approveAndAllocate, markNeedsFix, transferToErp } = await import('../src/lib/receiptFlow.ts');
+const { validateSingleField } = await import('../src/services/dynamicFormEngine.ts');
 let n = 0; const eq = (a, b, m) => { assert.deepEqual(a, b, m); n++; }; const T = new Date('2026-10-22T10:00:00Z'); let c = 0; const id = () => `id${++c}`;
 const mk = () => ({ accounts: [{ id: 'a1', balance: 1000 }], payments: [], paymentAllocations: [], invoices: [
   { id: 'i1', accountId: 'a1', customerId: 'a1', totalAmount: 300, paidAmount: 0, balance: 300, status: 'UNPAID', date: '2026-08-01', dueDate: '2026-09-01' },
@@ -11,6 +12,9 @@ eq(checkReceipt(mk(), { accountId: 'a1', amount: 0 }).ok, false, 'مبلغ صف�
 for (const amount of [-100, 100.5, Number.MAX_SAFE_INTEGER + 1]) {
   eq(checkReceipt(mk(), { accountId: 'a1', amount }).ok, false, `مبلغ ریالی نامعتبر: ${amount}`);
 }
+const amountField = { id: 'amount', name: 'amount', label: 'مبلغ', type: 'currency', validation: { min: 1000 } };
+eq(validateSingleField(amountField, '۱٬۲۵۰', {}), null, 'مبلغ فارسی با جداکننده معتبر است');
+eq(validateSingleField(amountField, 'Infinity', {}) !== null, true, 'عدد نامتناهی رد می‌شود');
 // ضدتکرار
 const s = mk(); s.payments.push(buildReceiptPayment({ accountId: 'a1', amount: 100, reference: 'TRK-1', method: 'TRANSFER' }, 'p0', T));
 eq(checkReceipt(s, { accountId: 'a1', amount: 100, reference: ' trk-1 ' }).duplicateOf, 'p0', 'مرجع یکسان (حساس به فاصله/حروف) = تکراری قطعی'); eq(checkReceipt(s, { accountId: 'a1', amount: 999, reference: 'TRK-2' }).ok, true, 'مرجع متفاوت');

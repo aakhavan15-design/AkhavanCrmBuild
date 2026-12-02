@@ -79,7 +79,7 @@ export function DesignSystemWorkspace() {
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           <Card><LoadingState label="دریافت فهرست" /></Card>
-          <Card><EmptyState title="نتیجه‌ای یافت نشد" description="جست‌وجو را تغییر دهید." /></Card>
+          <Card><EmptyState surface="design_system_example" title="نتیجه‌ای یافت نشد" description="جست‌وجو را تغییر دهید." /></Card>
           <Card>{retried ? <p role="status" className="text-sm text-text-secondary">تلاش مجدد انجام شد.</p> :
             <ErrorState title="دریافت اطلاعات ناموفق بود" description="دوباره تلاش کنید." onRetry={() => setRetried(true)} />}</Card>
         </div>

@@ -4,6 +4,7 @@ import { Textarea, Checkbox } from '../ui/Input';
 import { 
   DynamicFormSchema, 
   DynamicFormField, 
+  normalizeDynamicNumber,
   shouldFieldDisplay, 
   validateSingleField, 
   validateEntireForm 
@@ -102,7 +103,7 @@ export function DynamicFormRenderer({
 
   const handleFieldChange = (field: DynamicFormField, rawValue: unknown) => {
     let value = rawValue;
-    if (((field as Record<string, unknown>).enableMentions || field.type === 'text' || field.type === 'textarea') && typeof rawValue === 'string') {
+    if ((field.enableMentions || field.type === 'text' || field.type === 'textarea') && typeof rawValue === 'string') {
       const token = findMentionToken(rawValue);
       if (token) setMentionMenu({ fieldName: field.name, tokenStart: token.start, tokenEnd: token.end, query: token.query, results: searchMentions(appState, token.query) });
       else setMentionMenu(current => current?.fieldName === field.name ? null : current);
@@ -111,7 +112,7 @@ export function DynamicFormRenderer({
     // پاکسازی برای فیلدهای عددی و ریالی
     if (field.type === 'currency' || field.type === 'number') {
       if (typeof rawValue === 'string') {
-        value = rawValue.replace(/,/g, '');
+        value = normalizeDynamicNumber(rawValue);
       }
     }
 
@@ -200,10 +201,10 @@ export function DynamicFormRenderer({
   };
 
   // فرمت سه‌رقم سه‌رقم برای مبالغ ریالی
-  const formatCurrencyDisplay = (val: Record<string, unknown>) => {
-    if (val === undefined || val === null || val === '') return '';
-    const num = Number(String(val).replace(/,/g, ''));
-    return isNaN(num) ? val : num.toLocaleString('fa-IR');
+  const formatCurrencyDisplay = (value: string | number) => {
+    const normalized = normalizeDynamicNumber(String(value));
+    const num = Number(normalized);
+    return normalized && Number.isFinite(num) ? num.toLocaleString('fa-IR') : String(value);
   };
 
   return (
@@ -226,6 +227,7 @@ export function DynamicFormRenderer({
           const isFullWidth = field.colSpan === 2 || field.type === 'textarea';
           const fieldError = touched[field.name] ? errors[field.name] : null;
           const val = formValues[field.name];
+          const inputValue = typeof val === 'string' || typeof val === 'number' ? val : '';
 
           return (
             <div 
@@ -258,7 +260,7 @@ export function DynamicFormRenderer({
                   aria-invalid={Boolean(fieldError)}
                   aria-describedby={fieldError ? `dynamic-error-${schema.id}-${field.id}` : undefined}
                   type={field.type === 'email' ? 'email' : 'text'}
-                  value={val ?? ''}
+                  value={inputValue}
                   onChange={e => handleFieldChange(field, e.target.value)}
                   onBlur={() => handleBlur(field)}
                   placeholder={field.placeholder}
@@ -277,7 +279,7 @@ export function DynamicFormRenderer({
                     aria-invalid={Boolean(fieldError)}
                     aria-describedby={fieldError ? `dynamic-error-${schema.id}-${field.id}` : undefined}
                     type="text"
-                    value={formatCurrencyDisplay(val)}
+                    value={formatCurrencyDisplay(inputValue)}
                     onChange={e => handleFieldChange(field, e.target.value)}
                     onBlur={() => handleBlur(field)}
                     placeholder={field.placeholder}
@@ -298,7 +300,7 @@ export function DynamicFormRenderer({
                   aria-invalid={Boolean(fieldError)}
                   aria-describedby={fieldError ? `dynamic-error-${schema.id}-${field.id}` : undefined}
                   type="number"
-                  value={val ?? ''}
+                  value={inputValue}
                   onChange={e => handleFieldChange(field, e.target.value)}
                   onBlur={() => handleBlur(field)}
                   placeholder={field.placeholder}
@@ -312,7 +314,7 @@ export function DynamicFormRenderer({
                   id={`dynamic-${schema.id}-${field.id}`}
                   aria-invalid={Boolean(fieldError)}
                   aria-describedby={fieldError ? `dynamic-error-${schema.id}-${field.id}` : undefined}
-                  value={val ?? ''}
+                  value={inputValue}
                   onChange={e => handleFieldChange(field, e.target.value)}
                   onBlur={() => handleBlur(field)}
                   placeholder={field.placeholder}
@@ -333,7 +335,7 @@ export function DynamicFormRenderer({
                 />
               ) : field.type === 'jalaliDate' ? (
                 <CustomDatePicker
-                  value={val ?? ''}
+                  value={typeof val === 'string' ? val : ''}
                   onChange={dateStr => handleFieldChange(field, dateStr)}
                   placeholder={field.placeholder || 'انتخاب تاریخ شمسی'}
                 />
@@ -352,7 +354,7 @@ export function DynamicFormRenderer({
                 </label>
               ) : null}
 
-              {((field as Record<string, unknown>).enableMentions || field.type === 'text' || field.type === 'textarea') && mentionMenu?.fieldName === field.name && mentionMenu.results.length > 0 && (
+              {(field.enableMentions || field.type === 'text' || field.type === 'textarea') && mentionMenu?.fieldName === field.name && mentionMenu.results.length > 0 && (
                 <div role="listbox" aria-label="نتایج منشن" className="mt-1 max-h-48 overflow-y-auto rounded-xl border border-border bg-surface shadow-lg">
                   {mentionMenu.results.map(entity => <button type="button" role="option" aria-selected="false" key={`${entity.entityType}:${entity.entityId}`} className="flex w-full items-center justify-between gap-3 border-b border-border/50 px-3 py-2 text-right last:border-b-0 hover:bg-primary/5" onMouseDown={event => event.preventDefault()} onClick={() => {
                     const current = String(formValues[field.name] ?? '');
