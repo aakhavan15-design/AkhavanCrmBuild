@@ -331,7 +331,22 @@ export interface Payment {
   chequeDueDate?: string;
   status: 'PENDING' | 'CLEARED';
   notes?: string;
+  receiptStatus?: ReceiptStatus;
+  erpStatus?: 'NOT_CONFIGURED';
+  idempotencyKey?: string;
+  submittedBy?: string;
+  submittedAt?: string;
+  evidence?: boolean;
+  probableDuplicateOf?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  unallocatedAmount?: number;
+  needsFixReason?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
 }
+
+export type ReceiptStatus = 'RECEIVED' | 'PENDING_REVIEW' | 'NEEDS_FIX' | 'PENDING_ERP' | 'ERP_CONFIRMED' | 'MISMATCH';
 
 export interface Cheque {
   id: string;
@@ -342,6 +357,8 @@ export interface Cheque {
   chequeNumber?: string;
   direction?: 'RECEIVABLE' | 'PAYABLE';
   isGuarantee?: boolean;
+  accountId?: string;
+  customerId?: string;
   [key: string]: any;
 }
 
@@ -395,6 +412,9 @@ export interface TimelineEvent {
   title: string;
   description?: string;
   dateTime: string;
+  createdAt?: string;
+  entityName?: string;
+  actorName?: string;
   relatedEntityId?: string;
 }
 

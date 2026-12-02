@@ -16,10 +16,11 @@ import { DecisionBriefPanel } from './shared/DecisionBriefPanel';
 import { MyWorkPanel } from './shared/MyWorkPanel';
 
 interface Props { state: AppState; updateState: (u: (d: AppState) => AppState | void) => void }
+const animationOrder = (order: number): React.CSSProperties & { '--i': number } => ({ '--i': order });
 const money = (n: number) => `${fCompact(Math.abs(n))} ریال`;
 
 const Panel = ({ i = 0, title, aside, className, children }: { i?: number; title: string; aside?: React.ReactNode; className?: string; children: React.ReactNode }) => (
-  <section className={cn('bg-surface border border-border rounded-3xl p-6 shadow-sm', className)} style={{ ['--i' as Record<string, unknown>]: i }}>
+  <section className={cn('bg-surface border border-border rounded-3xl p-6 shadow-sm', className)} style={animationOrder(i)}>
     <div className="mb-5 flex items-center justify-between gap-4 border-b border-border/60 pb-3">
       <h2 className="text-base font-extrabold text-text-main">{title}</h2>
       {aside}
@@ -42,7 +43,7 @@ const Pill = ({ tone, children }: { tone: 'good' | 'bad' | 'warn' | 'mute'; chil
 function Kpi({ i, label, value, delta, hot, good }: { i: number; label: string; value: number; delta?: number | null; hot?: boolean; good?: boolean }) {
   const v = useCountUp(Math.abs(value));
   return (
-    <div className="bg-surface border border-border rounded-2xl p-5 shadow-sm transition-all hover:shadow-card hover:border-primary/30" style={{ ['--i' as Record<string, unknown>]: i }}>
+    <div className="bg-surface border border-border rounded-2xl p-5 shadow-sm transition-all hover:shadow-card hover:border-primary/30" style={animationOrder(i)}>
       <div className="text-xs font-bold text-text-secondary">{label}</div>
       <div className={cn('mt-2 text-2xl font-black leading-tight tabular-nums', hot ? 'text-danger' : good ? 'text-primary' : 'text-text-main')}>
         {value < 0 ? '−' : ''}{fCompact(v)}<span className="ms-1 text-caption font-medium text-text-secondary">ریال</span>
@@ -225,7 +226,7 @@ export function CommandCenterWorkspace({ state, updateState }: Props) {
             {plRows.map((r, k) => (
               <div key={r.l}>
                 <div className="mb-1.5 flex justify-between text-xs font-bold"><span className="text-text-secondary">{r.l}</span><b className="font-mono text-text-main">{money(r.v)}</b></div>
-                <div className="h-2.5 overflow-hidden rounded-full bg-canvas border border-border/50"><i className="block h-full rounded-full" style={{ width: `${Math.max((r.v / plMax) * 100, r.v ? 3 : 0)}%`, background: r.c, ['--i' as Record<string, unknown>]: k }} /></div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-canvas border border-border/50"><i className="block h-full rounded-full" style={{ width: `${Math.max((r.v / plMax) * 100, r.v ? 3 : 0)}%`, background: r.c, ...animationOrder(k) }} /></div>
               </div>))}
           </div>
           <div className="mt-6 border-t border-border pt-4">
@@ -241,7 +242,7 @@ export function CommandCenterWorkspace({ state, updateState }: Props) {
         {ins.people.length === 0 ? <p className="py-8 text-center text-sm text-text-secondary bg-canvas rounded-2xl border border-dashed border-border">فعالیتی از پرسنل ثبت نشده است.</p> : (
           <div id="command-people" className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {ins.people.map((p, k) => (
-              <div key={p.id} className="rounded-2xl bg-canvas border border-border p-5 shadow-sm" style={{ ['--i' as Record<string, unknown>]: k }}>
+              <div key={p.id} className="rounded-2xl bg-canvas border border-border p-5 shadow-sm" style={animationOrder(k)}>
                 <div className="flex items-center gap-3">
                   <Avatar name={p.name} src={avatarOf(p.id)} size="lg" />
                   <div className="min-w-0 flex-1">
@@ -273,7 +274,7 @@ export function CommandCenterWorkspace({ state, updateState }: Props) {
           <ol className="relative space-y-4 border-s-2 border-border ps-5 ms-2">
             {ins.recent.length === 0 && <li className="text-sm text-text-secondary py-4">رویدادی ثبت نشده است.</li>}
             {ins.recent.map((f, k) => (
-              <li key={k} className="relative flex items-start gap-3" style={{ ['--i' as Record<string, unknown>]: k }}>
+              <li key={k} className="relative flex items-start gap-3" style={animationOrder(k)}>
                 <span className="absolute -start-(--size-29) top-1.5 h-3 w-3 rounded-full bg-primary ring-4 ring-surface" />
                 {f.actorId ? <Avatar name={ins.userName(f.actorId)} src={avatarOf(f.actorId)} size="sm" /> : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-canvas border border-border text-text-secondary"><ArrowDownLeft size={14} /></span>}
                 <div className="min-w-0 text-sm">
@@ -287,7 +288,7 @@ export function CommandCenterWorkspace({ state, updateState }: Props) {
         <Panel i={9} title="نیازها و موانع امروز">
           <ul className="grid gap-3">
             {needs.map((n, k) => (
-              <li key={n.l} style={{ ['--i' as Record<string, unknown>]: k }}>
+              <li key={n.l} style={animationOrder(k)}>
                 <button onClick={() => navigate(n.route)} className="flex w-full cursor-pointer items-center gap-4 rounded-2xl bg-canvas border border-border p-3 text-start hover:border-primary/40 hover:shadow-sm transition-all active:scale-(--scale-press-soft)">
                   <span className={cn('grid h-12 w-12 shrink-0 place-items-center rounded-xl font-mono text-base font-black', n.v > 0 ? 'bg-danger-soft text-danger border border-danger-border' : 'bg-success-soft text-success border border-success-border')}>{n.v > 0 ? fNum(n.v) : '✓'}</span>
                   <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-text-main">{n.l}</span><span className="block text-xs text-text-secondary mt-0.5">{n.v > 0 ? n.hint : 'مشکلی وجود ندارد'}</span></span>
