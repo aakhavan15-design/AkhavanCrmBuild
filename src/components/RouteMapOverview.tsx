@@ -5,7 +5,7 @@ import {GeoZoneMapEditor} from './GeoZoneMapEditor';
 import type {GeoMapPin} from './GeoZoneMapEditor';
 import {Card} from './ui/Card';
 import {SearchableSelect} from './ui/SearchableSelect';
-import {Checkbox, Select} from './ui/Input';
+import {Checkbox} from './ui/Input';
 import {formatNumber,formatMoneyCompact} from '../lib/format';
 import {assessRouteMetric} from '../lib/routeMetricHealth';
 import {aggregatePointMetric, CUSTOMER_PIN_ZOOM, groupMapPoints, ROUTE_CLUSTER_ZOOM} from '../lib/routeMapClusters';
@@ -90,6 +90,15 @@ const statusLabels={
  BOUGHT:'خریده',VISITED_NO_ORDER:'ویزیت شده، بدون سفارش',NOT_BOUGHT:'بدون خرید در بازه',
  UNVISITED:'در بازه بدون ویزیت',VISITED:'ویزیت ثبت‌شده',UNKNOWN:'وضعیت خرید نامشخص'
 };
+const statusOptions: Array<{value: 'ALL' | DetailCustomer['status']; label: string}> = [
+ {value:'ALL',label:'همهٔ مشتریان'},
+ {value:'BOUGHT',label:statusLabels.BOUGHT},
+ {value:'VISITED_NO_ORDER',label:statusLabels.VISITED_NO_ORDER},
+ {value:'NOT_BOUGHT',label:statusLabels.NOT_BOUGHT},
+ {value:'UNVISITED',label:statusLabels.UNVISITED},
+ {value:'VISITED',label:statusLabels.VISITED},
+ {value:'UNKNOWN',label:statusLabels.UNKNOWN},
+];
 function detailColor(s:DetailCustomer['status']){
  if(s==='BOUGHT')return 'bg-emerald-100 text-emerald-900';
  if(s==='VISITED_NO_ORDER')return 'bg-amber-100 text-amber-900';
@@ -300,12 +309,8 @@ export function RouteMapOverview(){
      setMapZoom(ROUTE_CLUSTER_ZOOM-1);
     }}>بازگشت به نمای مسیرها</button>
     {detailError&&<button type="button" className="min-h-10 px-2 text-primary" onClick={()=>setDetailAttempt(attempt=>attempt+1)}>تلاش دوباره برای مشتریان</button>}
-    {detail&&<Select aria-label="وضعیت خرید و ویزیت روی نقشه" value={segment} onChange={event=>{
-     const next=Object.keys(statusLabels).find(id=>id===event.target.value);
-     setSegment(next ? next as DetailCustomer['status'] : 'ALL');
-    }} className="min-h-10 rounded-lg border border-border bg-surface px-2">
-     <option value="ALL">همهٔ مشتریان</option>{Object.entries(statusLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}
-    </Select>}
+    {detail&&<SearchableSelect ariaLabel="وضعیت خرید و ویزیت روی نقشه" value={segment}
+     options={statusOptions} onChange={value=>setSegment(statusOptions.find(option=>option.value===value)?.value ?? 'ALL')}/>}
    </div>}
    <div className="overflow-hidden rounded-2xl border border-border">
     <GeoZoneMapEditor key="all-erp-routes" coordinateText="" disabled
@@ -364,10 +369,10 @@ export function RouteMapOverview(){
      </div>
      <h4 className="mt-4 text-sm font-black text-text-main">تقسیم‌بندی مشتریان</h4>
      <div className="mt-2 flex flex-wrap gap-1.5">
-      {(['ALL','BOUGHT','VISITED_NO_ORDER','UNVISITED','UNKNOWN'] as const).map(id=>
+      {statusOptions.map(({value:id,label})=>
        <button type="button" key={id} onClick={()=>setSegment(id)}
         className={`min-h-9 rounded-full border px-3 text-xs ${segment===id?'border-primary bg-primary/10 text-primary':'border-border'}`}>
-        {id==='ALL'?'همه':statusLabels[id]} · {fa(id==='ALL'?detail.customers.length:groupedCounts[id]||0)}
+        {label} · {fa(id==='ALL'?detail.customers.length:groupedCounts[id]||0)}
        </button>)}
      </div>
      {detail.coverage?.hasVisitFeed&&<label className="mt-2 flex items-center gap-2 rounded-xl border border-border p-2 text-xs text-text-secondary">
