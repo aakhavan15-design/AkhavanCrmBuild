@@ -16,6 +16,8 @@ import { Card } from './ui/Card';
 import { InputControl } from './ui/Input';
 import { cn } from '../lib/utils';
 import { formatNumber } from '../lib/format';
+import { makeCanAccess } from '../lib/navigation';
+import { EmptyState } from './ui/EmptyState';
 
 interface Props { state: AppState; updateState: (u: (d: AppState) => AppState | void) => void }
 type TabId = 'home' | 'org' | 'users' | 'groups' | 'personnel' | 'price-classes' | 'products' | 'customers' | 'finance-codes' | 'routes' | 'geo' | 'suppliers' | 'sellers' | 'distributors' | 'drivers' | 'product-groups' | 'sales-targets' | 'commissions' | 'payment-mappings' | 'detail-groups' | 'expense-budgets' | 'salary-definitions' | 'credit-policies';
@@ -50,12 +52,14 @@ const DEFINITION_GROUPS = [
 ];
 const fa = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? formatNumber(n) : 'نامعلوم');
 const LIMIT = 100;
+const isSalesDefinition = (tab: TabId) => tab === 'sales-targets' || tab === 'commissions';
 
 export function BaseDefinitionsWorkspace({ state, updateState }: Props) {
   const [params, setParams] = useSearchParams();
   const tab: TabId = (TABS.find(t => t.id === params.get('tab'))?.id) ?? 'home';
   const [query, setQuery] = useState('');
   const { rbac, can, canOn } = useCan(state, updateState);
+  const canViewSalesDefinitions = makeCanAccess(rbac)('sales.definitions');
   const labels = useMemo(() => resolvePriceClassLabels((state.settings as any)?.orgConfig?.priceClassLabels, state.externalProducts), [state.settings, state.externalProducts]);
   const labelOf = (code: string) => labels.find(l => l.code === code)?.label || code;
   const q = query.trim().toLowerCase();
@@ -102,6 +106,11 @@ export function BaseDefinitionsWorkspace({ state, updateState }: Props) {
   const genericLabel = (row: any) => String(row.name ?? row.title ?? row.label ?? row.fullName ?? row.zoneName ?? row.routeName ?? row.accountName ?? row.code ?? row.id ?? '—');
   const genericCode = (row: any) => String(row.code ?? row.erpCode ?? row.externalId ?? row.status ?? '—');
 
+  if (isSalesDefinition(tab) && !canViewSalesDefinitions) {
+    return <EmptyState surface="sales_definitions_access" title="دسترسی به این بخش مجاز نیست"
+      actionLabel="بازگشت به تعاریف" onAction={() => setParams({}, { replace: true })} />;
+  }
+
   return (
     <div className="space-y-3" dir="rtl">
       {tab === 'home' ? (
@@ -110,7 +119,7 @@ export function BaseDefinitionsWorkspace({ state, updateState }: Props) {
             <section key={group.title} className="space-y-2">
               <h2 className="text-caption font-extrabold text-ink">{group.title}</h2>
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                {group.items.map(id => {
+                {group.items.filter(id => canViewSalesDefinitions || !isSalesDefinition(id)).map(id => {
                   const item = TABS.find(t => t.id === id)!;
                   const Icon = item.icon;
                   return <button key={id} type="button" onClick={() => setParams({ tab: id })}
@@ -217,7 +226,7 @@ export function BaseDefinitionsWorkspace({ state, updateState }: Props) {
         </div>
       )}
 
-      {(tab === 'sales-targets' || tab === 'commissions') && (
+      {isSalesDefinition(tab) && (
         <SalesTargetsCommissionsPanel
           key={tab}
           state={state}
