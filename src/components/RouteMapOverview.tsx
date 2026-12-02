@@ -7,6 +7,8 @@ import {Card} from './ui/Card';
 import {SearchableSelect} from './ui/SearchableSelect';
 import {formatNumber,formatMoneyCompact} from '../lib/format';
 import {assessRouteMetric} from '../lib/routeMetricHealth';
+import {aggregatePointMetric, CUSTOMER_PIN_ZOOM, groupMapPoints, ROUTE_CLUSTER_ZOOM} from '../lib/routeMapClusters';
+import type {GeoPoint} from '../types';
 
 type MetricId='customerCount'|'activeCustomerCount'|'invoiceCount'|'invoicedSales'|'netSales'|'visitCount'|'attentionPercent'|'returnAmount'|'receivableAmount'|'profitAmount'|'targetAchievedPercent';
 type Tone='good'|'warn'|'bad'|'unknown';
@@ -95,6 +97,15 @@ function detailColor(s:DetailCustomer['status']){
  return 'bg-slate-100 text-slate-700';
 }
 const metricIds=Object.keys(metricCatalog) as MetricId[];
+function customerMetric(customer: DetailCustomer, metric: MetricId): number | null {
+ switch (metric) {
+  case 'customerCount': return 1;
+  case 'activeCustomerCount': return customer.invoiceCount == null ? null : Number(customer.invoiceCount > 0);
+  case 'attentionPercent': return customer.visitCount == null ? null : customer.visitCount > 0 ? 100 : 0;
+  case 'profitAmount': case 'targetAchievedPercent': return null;
+  default: return customer[metric] ?? null;
+ }
+}
 export function RouteMapOverview(){
  const [dateTo,setDateTo]=useState(defaultDate);
  const [dateFrom,setDateFrom]=useState(()=>monthAgo(defaultDate()));
@@ -111,8 +122,12 @@ export function RouteMapOverview(){
  const [report,setReport]=useState<MapResult|null>(null);
  const [choices,setChoices]=useState<FilterOptions>({salesReps:[],supervisors:[],products:[],suppliers:[],brands:[],categories:[],unavailable:[]});
  const [selectedRoute,setSelectedRoute]=useState<string|null>(null);
- const [detail,setDetail]=useState<Detail|null>(null);
+ const [detailResult,setDetailResult]=useState<{key:string;data:Detail}|null>(null);
  const [detailOpen,setDetailOpen]=useState(false);
+ const [mapZoom,setMapZoom]=useState(12);
+ const [mapFocus,setMapFocus]=useState<{point:GeoPoint;zoom:number}>();
+ const [summaryAttempt,setSummaryAttempt]=useState(0);
+ const [detailAttempt,setDetailAttempt]=useState(0);
  const [customerSearch,setCustomerSearch]=useState('');
  const [segment,setSegment]=useState<'ALL'|DetailCustomer['status']>('ALL');
  const [noVisitHistoryOnly,setNoVisitHistoryOnly]=useState(false);
@@ -138,23 +153,28 @@ export function RouteMapOverview(){
    .then(setReport).catch(e=>{if(!ctrl.signal.aborted){setReport(null);setError(e.message||String(e));}})
    .finally(()=>{if(!ctrl.signal.aborted)setLoading(false);});
   return ()=>ctrl.abort();
- },[filterQuery]);
+ },[filterQuery,summaryAttempt]);
  useEffect(()=>{
   const ctrl=new AbortController();
   void getJson<FilterOptions>('/api/v1/erp/route-map/filter-options?date='+dateTo,ctrl.signal)
     .then(setChoices).catch(()=>{if(!ctrl.signal.aborted)setChoices({salesReps:[],supervisors:[],products:[],suppliers:[],brands:[],categories:[],unavailable:[]});});
   return ()=>ctrl.abort();
  },[dateTo]);
+ const rows=report?.rows||[];
+ const allowedSelection=rows.some(row=>row.routeId===selectedRoute) ? selectedRoute : null;
+ const mapRouteId=allowedSelection ?? (mapZoom>=ROUTE_CLUSTER_ZOOM && rows.length===1 ? rows[0].routeId : null);
+ const detailKey=mapRouteId ? `${mapRouteId}?${filterQuery}` : null;
+ const detail=detailResult?.key===detailKey ? detailResult.data : null;
  useEffect(()=>{
   const ctrl=new AbortController();
-  if(!selectedRoute){setDetail(null);return ()=>ctrl.abort();}
+  if(!mapRouteId || !detailKey){setLoadingDetail(false);setDetailError('');return ()=>ctrl.abort();}
   setLoadingDetail(true);setDetailError('');
-  void getJson<Detail>('/api/v1/erp/route-map/'+encodeURIComponent(selectedRoute)+'/detail?'+filterQuery,ctrl.signal)
-   .then(setDetail).catch(e=>{if(!ctrl.signal.aborted){setDetail(null);setDetailError(e.message||String(e));}})
+  void getJson<Detail>('/api/v1/erp/route-map/'+encodeURIComponent(mapRouteId)+'/detail?'+filterQuery,ctrl.signal)
+   .then(data=>{if(!ctrl.signal.aborted)setDetailResult({key:detailKey,data});})
+   .catch(e=>{if(!ctrl.signal.aborted)setDetailError(e.message||String(e));})
    .finally(()=>{if(!ctrl.signal.aborted)setLoadingDetail(false);});
   return ()=>ctrl.abort();
- },[selectedRoute,filterQuery]);
- const rows=report?.rows||[];
+ },[mapRouteId,detailKey,filterQuery,detailAttempt]);
  const routeChoices=rows.map(r=>({id:r.routeId,name:r.routeCode+' · '+r.routeName}));
  const permitted=new Set<MetricId>(report?.permittedMetrics||['customerCount','visitCount','attentionPercent']);
  const currentPrimary=permitted.has(primary)?primary:'customerCount';
@@ -176,6 +196,26 @@ export function RouteMapOverview(){
  const visibleCustomers=(detail?.customers||[]).filter(c=>
   (segment==='ALL'||c.status===segment) && (!noVisitHistoryOnly||c.noVisitRecordedEver===true) &&
   (!customerSearch||[c.name,c.code||'',c.subRouteCode||''].join(' ').includes(customerSearch.trim())));
+ const customerPoints=visibleCustomers.flatMap(customer=>customer.latitude==null||customer.longitude==null
+  || !Number.isFinite(customer.latitude) || !Number.isFinite(customer.longitude)
+  || Math.abs(customer.latitude)>90 || Math.abs(customer.longitude)>180 ? [] : [{
+  customer, point:{latitude:customer.latitude,longitude:customer.longitude},
+ }]);
+ const customerLayer=mapZoom>=ROUTE_CLUSTER_ZOOM && !!mapRouteId && !detailOpen;
+ const customerMarkers:GeoMapPin[]=mapZoom>=CUSTOMER_PIN_ZOOM
+  ? customerPoints.map(({customer,point})=>({id:customer.id,name:customer.name,point,kind:'CUSTOMER',
+    detailPath:'/accounts/'+encodeURIComponent(customer.id),
+    description:`${statusLabels[customer.status]} · ${metricCatalog[currentPrimary].name}: ${displayMetric(currentPrimary,customerMetric(customer,currentPrimary))}`}))
+  : groupMapPoints(customerPoints,mapZoom).map(({id,point,members})=>{
+    const count=fa(members.length)+' مشتری';
+    const value=aggregatePointMetric(members,({customer})=>customerMetric(customer,currentPrimary),currentPrimary==='attentionPercent');
+    return {id,point,kind:'CLUSTER',name:`خوشهٔ ${count}`,
+      bubbleLabel:currentPrimary==='customerCount' ? count : displayMetric(currentPrimary,value)+'\n'+count};
+   });
+ const mapMarkers=customerLayer && detail ? customerMarkers
+  : mapZoom===ROUTE_CLUSTER_ZOOM && !mapRouteId ? groupMapPoints(markers,mapZoom).map(({id,point,members})=>members.length===1 ? members[0] : {
+    id,point,kind:'CLUSTER' as const,name:`خوشهٔ ${fa(members.length)} مسیر`,bubbleLabel:fa(members.length)+' مسیر',
+   }) : markers;
  const groupedCounts=(detail?.customers||[]).reduce((map,c)=>{
   map[c.status]=(map[c.status]||0)+1;return map;
  },{} as Record<string,number>);
@@ -185,8 +225,14 @@ export function RouteMapOverview(){
   }}else {setMetrics([...metrics,id]);}
  };
  const openRoute=(id:string)=>{setSelectedRoute(id);setDetailOpen(true);setSegment('ALL');setOpenedCustomer(null);setCustomerSearch('');setNoVisitHistoryOnly(false);};
+ const focusRoute=()=>{
+  const marker=markers.find(item=>item.id===selectedRoute);
+  if(!marker)return;
+  setDetailOpen(false);
+  setMapFocus({point:marker.point,zoom:ROUTE_CLUSTER_ZOOM});
+ };
  return <section className="space-y-3" dir="rtl" aria-label="اطلس تحلیلی مسیرهای فروش">
-  <Card padding="lg" className="space-y-3">
+  <Card padding="lg" className="relative z-(--z-popover) space-y-3">
    <div className="flex flex-wrap items-start justify-between gap-2">
     <div><h2 className="text-base font-black text-text-main">اطلس هوشمند مسیرهای فروش</h2>
      <p className="mt-1 text-xs text-text-secondary">هر حباب یک مسیر رسمی ERP است؛ مشتری بدون مختصات در آمار می‌ماند.</p></div>
@@ -236,7 +282,7 @@ export function RouteMapOverview(){
     </label>
    </div>
   </Card>
-  {error&&<p role="alert" className="rounded-xl border border-warning/30 bg-warning-soft p-3 text-xs text-warning">{error}</p>}
+  {error&&<div role="alert" className="rounded-xl border border-warning/30 bg-warning-soft p-3 text-xs text-warning">{error} <button type="button" className="min-h-10 px-2 font-bold" onClick={()=>setSummaryAttempt(attempt=>attempt+1)}>تلاش دوباره</button></div>}
   {loading&&<p role="status" className="text-xs text-text-secondary">در حال واکشی گزارش مجاز مسیرها از SQL...</p>}
   {report&&<div className="space-y-3">
    <div className="flex flex-wrap gap-2 text-xs">
@@ -244,10 +290,29 @@ export function RouteMapOverview(){
     <span className="rounded-lg border border-border px-2 py-1">با مختصات نقشه: {fa(markers.length)}</span>
     <span className="rounded-lg border border-border px-2 py-1">بی‌مختصات: {fa(rows.length-markers.length)}</span>
    </div>
+   {customerLayer&&<div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+    <span role="status">{loadingDetail ? 'در حال دریافت مشتریان مسیر…' : detail ? `${mapZoom>=CUSTOMER_PIN_ZOOM?'پین مشتریان':'خوشهٔ مشتریان'} · ${fa(customerPoints.length)} مختصات · ${fa(visibleCustomers.length-customerPoints.length)} فاقد مختصات` : 'جزئیات مکانی مسیر در دسترس نیست'}</span>
+    <button type="button" className="min-h-10 px-2 text-primary" onClick={()=>{
+     const marker=markers.find(item=>item.id===mapRouteId);
+     if(marker)setMapFocus({point:marker.point,zoom:ROUTE_CLUSTER_ZOOM-1});
+     setSelectedRoute(null);
+     setMapZoom(ROUTE_CLUSTER_ZOOM-1);
+    }}>بازگشت به نمای مسیرها</button>
+    {detailError&&<button type="button" className="min-h-10 px-2 text-primary" onClick={()=>setDetailAttempt(attempt=>attempt+1)}>تلاش دوباره برای مشتریان</button>}
+    {detail&&<select aria-label="وضعیت خرید و ویزیت روی نقشه" value={segment} onChange={event=>{
+     const next=Object.keys(statusLabels).find(id=>id===event.target.value);
+     setSegment(next ? next as DetailCustomer['status'] : 'ALL');
+    }} className="min-h-10 rounded-lg border border-border bg-surface px-2">
+     <option value="ALL">همهٔ مشتریان</option>{Object.entries(statusLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+    </select>}
+   </div>}
    <div className="overflow-hidden rounded-2xl border border-border">
     <GeoZoneMapEditor key="all-erp-routes" coordinateText="" disabled
-      onChange={()=>{}} markers={markers}
-      onMarkerSelect={marker=>openRoute(marker.id)}/>
+      onChange={()=>{}} markers={mapMarkers} onZoomChange={setMapZoom} focus={mapFocus}
+      onMarkerSelect={marker=>{
+       if(marker.kind==='ROUTE')openRoute(marker.id);
+       if(marker.kind==='CLUSTER')setMapFocus({point:marker.point,zoom:customerLayer?CUSTOMER_PIN_ZOOM:mapZoom+1});
+      }}/>
    </div>
    <div className="flex flex-wrap gap-2 text-micro text-text-secondary">
     <span className="rounded-md bg-emerald-100 px-2 py-1">سبز: عملکرد قوی در شاخص انتخابی</span>
@@ -284,7 +349,8 @@ export function RouteMapOverview(){
      <button type="button" onClick={()=>setDetailOpen(false)} className="min-h-10 rounded-xl border border-border px-3 text-xs font-bold">بستن</button>
     </div>
     {loadingDetail&&<p role="status" className="text-xs text-text-secondary">در حال دریافت مشتریان مجاز مسیر...</p>}
-    {detailError&&<p role="alert" className="text-xs text-warning">{detailError}</p>}
+    {detailError&&<div role="alert" className="text-xs text-warning">{detailError} <button type="button" onClick={()=>setDetailAttempt(attempt=>attempt+1)} className="min-h-10 px-2 font-bold">تلاش دوباره</button></div>}
+    {markers.some(marker=>marker.id===selectedRoute)&&<button type="button" onClick={focusRoute} className="mb-2 min-h-10 rounded-xl border border-border px-3 text-xs font-bold text-primary">نمایش مشتریان روی نقشه</button>}
     {detail&&<>
      <div className="grid grid-cols-2 gap-2">
       {[['کل مشتری',detail.customers.length],['دارای ویزیت',detail.coverage?.hasVisitFeed?detail.customers.filter(c=>(c.visitCount||0)>0).length:null],
