@@ -607,6 +607,9 @@ test('partial server rejections remain pending and do not report a successful pu
   assert.equal(status.lastSyncedAt, null);
   assert.deepEqual(store.getState().state.invoices, [{ id: 'i1' }]);
   assert.equal((await service.snapshot(auth)).collections.accounts.length, 1);
+  assert.equal(engine.isRecordAcknowledged('accounts', 'a1', { id: 'a1' }), true);
+  assert.equal(engine.isRecordAcknowledged('accounts', 'a1', { id: 'a1', name: 'unsaved edit' }), false);
+  assert.equal(engine.isRecordAcknowledged('invoices', 'i1', { id: 'i1' }), false);
   engine.stop();
 });
 
