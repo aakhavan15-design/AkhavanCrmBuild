@@ -1002,6 +1002,7 @@ export interface AppState {
   messages?: GroupMessage[];
   customers?: Customer[];
   accounts: Account[];
+  leads?: Lead[];
   invoices?: Invoice[];
   payments?: Payment[];
   cheques?: Cheque[];

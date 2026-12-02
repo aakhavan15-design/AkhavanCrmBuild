@@ -1109,7 +1109,8 @@ export function createChequeFormSchema(accounts: AccountOpt[]): DynamicFormSchem
 
 /** فرم تعریف قانون اتوماسیون (Settings → قوانین اتوماسیون)؛ گزینه‌ها از کاتالوگ واحد automation.ts می‌آید. */
 export function createAutomationRuleFormSchema(
-  events: FormFieldOption[], actions: FormFieldOption[], priorities: FormFieldOption[]
+  events: FormFieldOption[], actions: FormFieldOption[], priorities: FormFieldOption[],
+  recipients: { users: FormFieldOption[]; roles: FormFieldOption[] } = { users: [], roles: [] },
 ): DynamicFormSchema {
   return {
     id: 'automation_rule_schema',
@@ -1126,6 +1127,10 @@ export function createAutomationRuleFormSchema(
       },
       { id: 'condValue', name: 'condValue', label: 'مقدار شرط', type: 'text', dependsOn: [{ field: 'condField', operator: 'truthy' }], validation: { required: true }, colSpan: 2 },
       { id: 'actionType', name: 'actionType', label: 'آنگاه این اقدام انجام شود', type: 'select', options: actions, defaultValue: actions[0]?.value, validation: { required: true }, colSpan: 2 },
+      { id: 'recipientId', name: 'recipientId', label: 'کاربر گیرنده', type: 'select', options: recipients.users, validation: { required: true }, dependsOn: [{ field: 'actionType', operator: 'equals', value: 'NOTIFY_USER' }], colSpan: 2 },
+      { id: 'roleId', name: 'roleId', label: 'نقش گیرندگان', type: 'select', options: recipients.roles, validation: { required: true }, dependsOn: [{ field: 'actionType', operator: 'equals', value: 'NOTIFY_ROLE' }], colSpan: 2 },
+      { id: 'assigneeId', name: 'assigneeId', label: 'کاربر برای ارجاع به مدیر مستقیمش', type: 'select', options: recipients.users, validation: { required: true }, dependsOn: [{ field: 'actionType', operator: 'equals', value: 'ESCALATE_MANAGER' }], colSpan: 2 },
+      { id: 'notificationMessage', name: 'notificationMessage', label: 'متن اعلان', type: 'textarea', validation: { required: true }, dependsOn: [{ field: 'actionType', operator: 'in', value: ['NOTIFY_USER', 'NOTIFY_ROLE', 'ESCALATE_MANAGER'] }], colSpan: 2 },
       { id: 'taskTitle', name: 'taskTitle', label: 'عنوان وظیفه‌ی ایجادشده', type: 'text', validation: { required: true }, dependsOn: [{ field: 'actionType', operator: 'equals', value: 'CREATE_TASK' }], colSpan: 2 },
       { id: 'taskDescription', name: 'taskDescription', label: 'توضیح وظیفه', type: 'textarea', dependsOn: [{ field: 'actionType', operator: 'equals', value: 'CREATE_TASK' }], colSpan: 2 },
       { id: 'taskPriority', name: 'taskPriority', label: 'اولویت', type: 'select', options: priorities, defaultValue: 'NORMAL', dependsOn: [{ field: 'actionType', operator: 'equals', value: 'CREATE_TASK' }], colSpan: 1 }

@@ -12,7 +12,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { subscribeWebPush, unsubscribeWebPush, isPushSupported, isPushEnabledLocally } from '../lib/webPush';
 import { 
   AppState, IndustryProfile, UserGroup, DevicePermissionType, VisibilityScope, CapabilityPermission,
-  AIAgent, MessagingChannel, MessagingLog, AIAgentLog 
+  AIAgent, MessagingChannel, MessagingLog, AIAgentLog, NavigationTab, WorkflowRule
 } from '../types';
 import { Card } from './ui/Card';
 import { Modal } from './ui/Modal';
@@ -75,7 +75,7 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [newRoleName, setNewRoleName] = useState('');
   const [newRoleScope, setNewRoleScope] = useState<VisibilityScope>('OWNER');
-  const [newRoleWorkspace, setNewRoleWorkspace] = useState('dashboard');
+  const [newRoleWorkspace, setNewRoleWorkspace] = useState<NavigationTab>('dashboard');
   const [selectedDevicePerms, setSelectedDevicePerms] = useState<DevicePermissionType[]>([]);
   const [selectedPermissionSetId, setSelectedPermissionSetId] = useState<string>('');
 
@@ -181,7 +181,7 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
       if (patch.parentId === roleId) return;
       Object.assign(role, patch);
       if (!draft.auditLogs) draft.auditLogs = [];
-      draft.auditLogs.push({ id: generateId(), action: 'ROLE_CONFIGURATION_UPDATED', entityType: 'ROLE', entityId: roleId, details: `پیکربندی نقش «${role.name}» تغییر کرد`, actor: draft.users?.find(u => u.id === draft.currentUserId)?.name || 'System', createdAt: new Date().toISOString() } as Record<string, unknown>);
+      draft.auditLogs.push({ id: generateId(), action: 'ROLE_CONFIGURATION_UPDATED', entityType: 'ROLE', entityId: roleId, details: `پیکربندی نقش «${role.name}» تغییر کرد`, actor: draft.users?.find(u => u.id === draft.currentUserId)?.name || 'System', createdAt: new Date().toISOString() });
     });
   };
 
@@ -200,7 +200,7 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
       if (!user) return;
       user.managerId = managerId || undefined;
       if (!draft.auditLogs) draft.auditLogs = [];
-      draft.auditLogs.push({ id: generateId(), action: 'USER_MANAGER_UPDATED', entityType: 'USER', entityId: userId, details: `سرپرست مستقیم کاربر «${user.name}» تغییر کرد`, actor: draft.users?.find(item => item.id === draft.currentUserId)?.name || 'System', createdAt: new Date().toISOString() } as Record<string, unknown>);
+      draft.auditLogs.push({ id: generateId(), action: 'USER_MANAGER_UPDATED', entityType: 'USER', entityId: userId, details: `سرپرست مستقیم کاربر «${user.name}» تغییر کرد`, actor: draft.users?.find(item => item.id === draft.currentUserId)?.name || 'System', createdAt: new Date().toISOString() });
     });
   };
 
@@ -213,7 +213,7 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
       if (checked) current.add(permission); else current.delete(permission);
       set.permissions = Array.from(current);
       if (!draft.auditLogs) draft.auditLogs = [];
-      draft.auditLogs.push({ id: generateId(), action: 'PERMISSION_SET_UPDATED', entityType: 'PERMISSION_SET', entityId: permissionSetId, details: `مجوز «${permission}» در پروفایل «${set.name}» ${checked ? 'فعال' : 'غیرفعال'} شد`, actor: draft.users?.find(u => u.id === draft.currentUserId)?.name || 'System', createdAt: new Date().toISOString() } as Record<string, unknown>);
+      draft.auditLogs.push({ id: generateId(), action: 'PERMISSION_SET_UPDATED', entityType: 'PERMISSION_SET', entityId: permissionSetId, details: `مجوز «${permission}» در پروفایل «${set.name}» ${checked ? 'فعال' : 'غیرفعال'} شد`, actor: draft.users?.find(u => u.id === draft.currentUserId)?.name || 'System', createdAt: new Date().toISOString() });
     });
   };
 
@@ -226,7 +226,7 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
         id: generateId(),
         name: newRoleName.trim(),
         visibilityScope: newRoleScope,
-        defaultWorkspace: newRoleWorkspace as Record<string, unknown>,
+        defaultWorkspace: newRoleWorkspace,
         requiredDevicePermissions: selectedDevicePerms
       });
     });
@@ -239,9 +239,7 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
     if (!can('settings', 'EDIT')) return denied('تغییر سیاست‌های سازمان');
     const n = Number(toLatinDigits(raw).replace(/[^\d]/g, ''));
     updateState(draft => {
-      if (!draft.settings) draft.settings = {} as Record<string, unknown>;
-      if (!(draft.settings as Record<string, unknown>).orgConfig) (draft.settings as Record<string, unknown>).orgConfig = {};
-      (draft.settings as Record<string, unknown>).orgConfig[key] = n > 0 ? n : undefined;
+      ((draft.settings ??= {}).orgConfig ??= {})[key] = n > 0 ? n : undefined;
     });
   };
 
@@ -283,38 +281,35 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
     });
   };
 
-  const handleOrgPolicyNumber = (key: 'taxRatePercent' | 'quoteValidityDays' | 'allowedCreditDays', raw: string) => {
+  const handleOrgPolicyNumber = (key: 'taxRatePercent' | 'quoteMarginFloorPercent' | 'quoteValidityDays' | 'allowedCreditDays', raw: string) => {
     if (!can('settings', 'EDIT')) return denied('تغییر سیاست‌های فروش');
     const trimmed = raw.trim();
     const parsed = trimmed === '' ? undefined : Number(trimmed);
-    const valid = parsed === undefined || (Number.isFinite(parsed) && (key === 'taxRatePercent' ? parsed >= 0 && parsed <= 100 : key === 'allowedCreditDays' ? Number.isInteger(parsed) && parsed >= 0 : Number.isInteger(parsed) && parsed > 0));
+    const percent = key === 'taxRatePercent' || key === 'quoteMarginFloorPercent';
+    const valid = parsed === undefined || (Number.isFinite(parsed) && (percent ? parsed >= 0 && parsed <= 100 : key === 'allowedCreditDays' ? Number.isInteger(parsed) && parsed >= 0 : Number.isInteger(parsed) && parsed > 0));
     if (!valid) {
       updateState(draft => {
         if (!draft.notifications) draft.notifications = [];
-        draft.notifications.push({ id: generateId(), title: 'مقدار سیاست نامعتبر است', message: key === 'taxRatePercent' ? 'نرخ مالیات باید عددی بین صفر تا صد باشد.' : 'مدت اعتبار باید عدد صحیح بزرگ‌تر از صفر باشد.', type: 'WARNING', read: false, createdAt: new Date().toISOString(), linkTab: 'settings' });
+        draft.notifications.push({ id: generateId(), title: 'مقدار سیاست نامعتبر است', message: percent ? 'درصد باید عددی بین صفر تا صد باشد.' : 'مدت اعتبار باید عدد صحیح بزرگ‌تر از صفر باشد.', type: 'WARNING', read: false, createdAt: new Date().toISOString(), linkTab: 'settings' });
       });
       return;
     }
     updateState(draft => {
-      if (!draft.settings) draft.settings = {} as Record<string, unknown>;
-      if (!(draft.settings as Record<string, unknown>).orgConfig) (draft.settings as Record<string, unknown>).orgConfig = {};
-      (draft.settings as Record<string, unknown>).orgConfig[key] = parsed;
+      ((draft.settings ??= {}).orgConfig ??= {})[key] = parsed;
     });
   };
 
   const handleOrgPolicyText = (key: 'defaultQuotePaymentTerms' | 'defaultQuoteDeliveryTerms', value: string) => {
     if (!can('settings', 'EDIT')) return denied('تغییر شرایط پیش‌فرض فروش');
     updateState(draft => {
-      if (!draft.settings) draft.settings = {} as Record<string, unknown>;
-      if (!(draft.settings as Record<string, unknown>).orgConfig) (draft.settings as Record<string, unknown>).orgConfig = {};
-      (draft.settings as Record<string, unknown>).orgConfig[key] = value;
+      ((draft.settings ??= {}).orgConfig ??= {})[key] = value;
     });
   };
 
   const recordOrgPolicyAudit = (key: string, value: string | number) => {
     if (!can('settings', 'EDIT')) return denied('ثبت تاریخچه سیاست سازمانی');
     const raw = String(value).trim();
-    if (raw !== '' && key === 'taxRatePercent' && (!Number.isFinite(Number(raw)) || Number(raw) < 0 || Number(raw) > 100)) return;
+    if (raw !== '' && (key === 'taxRatePercent' || key === 'quoteMarginFloorPercent') && (!Number.isFinite(Number(raw)) || Number(raw) < 0 || Number(raw) > 100)) return;
     if (raw !== '' && key === 'quoteValidityDays' && (!Number.isInteger(Number(raw)) || Number(raw) <= 0)) return;
     if (raw !== '' && key === 'allowedCreditDays' && (!Number.isInteger(Number(raw)) || Number(raw) < 0)) return;
     updateState(draft => {
@@ -323,32 +318,50 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
         id: generateId(), action: 'ORG_SALES_POLICY_UPDATED', entityType: 'ORG_CONFIG', entityId: key,
         details: `سیاست سازمانی ${key} ذخیره شد: ${String(value).trim() || 'بدون مقدار'}.`,
         actor: draft.users?.find(user => user.id === draft.currentUserId)?.name || 'System', createdAt: new Date().toISOString()
-      } as Record<string, unknown>);
+      });
     });
   };
 
   const handleTenantName = (value: string) => {
     if (!can('settings', 'EDIT')) return denied('تغییر نام سازمان');
     updateState(draft => {
-      if (!draft.settings) draft.settings = {} as Record<string, unknown>;
-      if (!(draft.settings as Record<string, unknown>).orgConfig) (draft.settings as Record<string, unknown>).orgConfig = {};
-      (draft.settings as Record<string, unknown>).orgConfig.tenantName = value;
+      ((draft.settings ??= {}).orgConfig ??= {}).tenantName = value;
     });
   };
 
-  const handleSaveAutomationRule = (values: Record<string, any>) => {
-    if (!can('settings', 'EDIT')) return denied('تعریف قانون اتوماسیون');
-    const rule = {
-      id: generateId(), name: String(values.name).trim(), active: true, triggerEvent: values.triggerEvent,
-      conditions: values.condField ? [{ field: String(values.condField).trim(), operator: values.condOperator || '>', value: values.condValue }] : [],
-      actions: [{ type: values.actionType, payload: { title: String(values.taskTitle || '').trim(), description: String(values.taskDescription || '').trim(), priority: values.taskPriority || 'NORMAL' } }],
+  const automationRecipients = {
+    users: state.users.filter(user => (user.isActive ?? user.active) !== false
+      && rbac.canSeeRecord(user.id, user.branchId, user.territoryId, user.teamId))
+      .map(user => ({ value: user.id, label: user.name })),
+    roles: (state.roles || []).map(role => ({ value: role.id, label: role.name })),
+  };
+  const handleSaveAutomationRule = (values: Record<string, unknown>) => {
+    if (!can('settings', 'EDIT')) { denied('تعریف قانون اتوماسیون'); return false; }
+    const action = AUTOMATION_ACTION_TYPES.find(item => item.value === values.actionType);
+    const event = AUTOMATION_EVENT_TYPES.find(item => item.value === values.triggerEvent);
+    const name = typeof values.name === 'string' ? values.name.trim() : '';
+    if (!action || !event || !name) return false;
+    const message = typeof values.notificationMessage === 'string' ? values.notificationMessage.trim() : '';
+    const recipient = action.value === 'NOTIFY_USER' ? values.recipientId : values.assigneeId;
+    if (action.value === 'NOTIFY_ROLE' && !automationRecipients.roles.some(role => role.value === values.roleId)) return false;
+    if ((action.value === 'NOTIFY_USER' || action.value === 'ESCALATE_MANAGER')
+      && !automationRecipients.users.some(user => user.value === recipient)) return false;
+    if (action.value !== 'CREATE_TASK' && !message) return false;
+    const payload = action.value === 'CREATE_TASK'
+      ? { title: String(values.taskTitle || '').trim(), description: String(values.taskDescription || '').trim(), priority: values.taskPriority || 'NORMAL' }
+      : { message, recipientId: values.recipientId, roleId: values.roleId, assigneeId: values.assigneeId };
+    const rule: WorkflowRule = {
+      id: generateId(), name, active: true, triggerEvent: event.value,
+      conditions: typeof values.condField === 'string' && values.condField.trim()
+        ? [{ field: values.condField.trim(), operator: typeof values.condOperator === 'string' ? values.condOperator : '>', value: values.condValue }] : [],
+      actions: [{ type: action.value, payload }],
       createdAt: new Date().toISOString()
     };
     updateState(draft => {
       if (!draft.automations) draft.automations = [];
-      draft.automations.push(rule as Record<string, unknown>);
+      draft.automations.push(rule);
       if (!draft.auditLogs) draft.auditLogs = [];
-      draft.auditLogs.push({ id: generateId(), action: 'AUTOMATION_RULE_CREATED', entityType: 'SETTINGS', entityId: rule.id, details: `قانون اتوماسیون «${rule.name}» تعریف شد`, actor: draft.users?.find(u => u.id === draft.currentUserId)?.name || 'System', createdAt: new Date().toISOString() } as Record<string, unknown>);
+      draft.auditLogs.push({ id: generateId(), action: 'AUTOMATION_RULE_CREATED', entityType: 'SETTINGS', entityId: rule.id, details: `قانون اتوماسیون «${rule.name}» تعریف شد`, actor: draft.users?.find(u => u.id === draft.currentUserId)?.name || 'System', createdAt: new Date().toISOString() });
     });
     setRuleModalOpen(false);
   };
@@ -360,7 +373,7 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
       if (!r) return;
       r.active = !r.active;
       if (!draft.auditLogs) draft.auditLogs = [];
-      draft.auditLogs.push({ id: generateId(), action: r.active ? 'AUTOMATION_RULE_ENABLED' : 'AUTOMATION_RULE_DISABLED', entityType: 'SETTINGS', entityId: r.id, details: `قانون «${r.name}» ${r.active ? 'فعال' : 'غیرفعال'} شد`, actor: draft.users?.find(u => u.id === draft.currentUserId)?.name || 'System', createdAt: new Date().toISOString() } as Record<string, unknown>);
+      draft.auditLogs.push({ id: generateId(), action: r.active ? 'AUTOMATION_RULE_ENABLED' : 'AUTOMATION_RULE_DISABLED', entityType: 'SETTINGS', entityId: r.id, details: `قانون «${r.name}» ${r.active ? 'فعال' : 'غیرفعال'} شد`, actor: draft.users?.find(u => u.id === draft.currentUserId)?.name || 'System', createdAt: new Date().toISOString() });
     });
   };
 
@@ -1222,11 +1235,11 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
               <p className="text-caption text-text-secondary sm:col-span-2">سیاست هشدار ریزش مشتری: تا هر دو مقدار تعریف نشود، پیشنهاد هوشمند ریزش تولید نمی‌شود.</p>
               <div>
                 <label className="mb-1 block text-xs font-bold text-text-main" htmlFor="churn-days">حداقل روزهای بدون خرید</label>
-                <InputControl id="churn-days" inputMode="numeric" value={(state.settings as Record<string, unknown>)?.orgConfig?.churnRiskDays ?? ''} onChange={e => handleOrgNumber('churnRiskDays', e.target.value)}  />
+                <InputControl id="churn-days" inputMode="numeric" value={state.settings?.orgConfig?.churnRiskDays ?? ''} onChange={e => handleOrgNumber('churnRiskDays', e.target.value)}  />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-text-main" htmlFor="churn-sales">حداقل ارزش تاریخی خرید (ریال)</label>
-                <InputControl id="churn-sales" inputMode="numeric" value={(state.settings as Record<string, unknown>)?.orgConfig?.churnRiskMinSales ?? ''} onChange={e => handleOrgNumber('churnRiskMinSales', e.target.value)}  />
+                <InputControl id="churn-sales" inputMode="numeric" value={state.settings?.orgConfig?.churnRiskMinSales ?? ''} onChange={e => handleOrgNumber('churnRiskMinSales', e.target.value)}  />
               </div>
             </div>
 
@@ -1277,23 +1290,23 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
               <p className="text-caption text-text-secondary sm:col-span-2">سیاست‌های فروش برای جلوگیری از نرخ مالیات، مدت اعتبار یا شرایط پرداخت فرضی. مقدار خالی به معنی تعریف‌نشدن سیاست است.</p>
               <div>
                 <label className="mb-1 block text-xs font-bold text-text-main" htmlFor="quote-tax-rate">نرخ مالیات جایگزین (فقط کالای بدون نرخ ERP، درصد)</label>
-                <InputControl id="quote-tax-rate" type="number" min="0" max="100" step="0.01" value={(state.settings as Record<string, unknown>)?.orgConfig?.taxRatePercent ?? ''} onChange={e => handleOrgPolicyNumber('taxRatePercent', e.target.value)} onBlur={e => recordOrgPolicyAudit('taxRatePercent', e.target.value)}  />
+                <InputControl id="quote-tax-rate" type="number" min="0" max="100" step="0.01" value={state.settings?.orgConfig?.taxRatePercent ?? ''} onChange={e => handleOrgPolicyNumber('taxRatePercent', e.target.value)} onBlur={e => recordOrgPolicyAudit('taxRatePercent', e.target.value)}  />
                 <label className="mb-1 mt-3 block text-xs font-bold text-text-main" htmlFor="quote-margin-floor">کف مارجین ناخالص سفارش (درصد)</label>
-                <InputControl id="quote-margin-floor" type="number" min="0" max="100" step="0.1" value={(state.settings as Record<string, unknown>)?.orgConfig?.quoteMarginFloorPercent ?? ''} onChange={e => handleOrgPolicyNumber('quoteMarginFloorPercent', e.target.value)} onBlur={e => recordOrgPolicyAudit('quoteMarginFloorPercent', e.target.value)}  placeholder="پیش‌فرض ۱۵" />
+                <InputControl id="quote-margin-floor" type="number" min="0" max="100" step="0.1" value={state.settings?.orgConfig?.quoteMarginFloorPercent ?? ''} onChange={e => handleOrgPolicyNumber('quoteMarginFloorPercent', e.target.value)} onBlur={e => recordOrgPolicyAudit('quoteMarginFloorPercent', e.target.value)}  placeholder="پیش‌فرض ۱۵" />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-text-main" htmlFor="quote-validity-days">اعتبار پیش‌فرض پیش‌فاکتور (روز)</label>
-                <InputControl id="quote-validity-days" type="number" min="1" step="1" value={(state.settings as Record<string, unknown>)?.orgConfig?.quoteValidityDays ?? ''} onChange={e => handleOrgPolicyNumber('quoteValidityDays', e.target.value)} onBlur={e => recordOrgPolicyAudit('quoteValidityDays', e.target.value)}  />
+                <InputControl id="quote-validity-days" type="number" min="1" step="1" value={state.settings?.orgConfig?.quoteValidityDays ?? ''} onChange={e => handleOrgPolicyNumber('quoteValidityDays', e.target.value)} onBlur={e => recordOrgPolicyAudit('quoteValidityDays', e.target.value)}  />
                 <label className="mb-1 mt-3 block text-xs font-bold text-text-main" htmlFor="allowed-credit-days">مهلت مجاز وصول فاکتور (روز از تاریخ فاکتور)</label>
-                <InputControl id="allowed-credit-days" type="number" min="0" step="1" value={(state.settings as Record<string, unknown>)?.orgConfig?.allowedCreditDays ?? ''} onChange={e => handleOrgPolicyNumber('allowedCreditDays', e.target.value)} onBlur={e => recordOrgPolicyAudit('allowedCreditDays', e.target.value)}  />
+                <InputControl id="allowed-credit-days" type="number" min="0" step="1" value={state.settings?.orgConfig?.allowedCreditDays ?? ''} onChange={e => handleOrgPolicyNumber('allowedCreditDays', e.target.value)} onBlur={e => recordOrgPolicyAudit('allowedCreditDays', e.target.value)}  />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-text-main" htmlFor="quote-payment-terms">شرایط پرداخت پیش‌فرض</label>
-                <InputControl id="quote-payment-terms" type="text" value={(state.settings as Record<string, unknown>)?.orgConfig?.defaultQuotePaymentTerms ?? ''} onChange={e => handleOrgPolicyText('defaultQuotePaymentTerms', e.target.value)} onBlur={e => recordOrgPolicyAudit('defaultQuotePaymentTerms', e.target.value)}  />
+                <InputControl id="quote-payment-terms" type="text" value={state.settings?.orgConfig?.defaultQuotePaymentTerms ?? ''} onChange={e => handleOrgPolicyText('defaultQuotePaymentTerms', e.target.value)} onBlur={e => recordOrgPolicyAudit('defaultQuotePaymentTerms', e.target.value)}  />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-text-main" htmlFor="quote-delivery-terms">شرایط تحویل پیش‌فرض</label>
-                <InputControl id="quote-delivery-terms" type="text" value={(state.settings as Record<string, unknown>)?.orgConfig?.defaultQuoteDeliveryTerms ?? ''} onChange={e => handleOrgPolicyText('defaultQuoteDeliveryTerms', e.target.value)} onBlur={e => recordOrgPolicyAudit('defaultQuoteDeliveryTerms', e.target.value)}  />
+                <InputControl id="quote-delivery-terms" type="text" value={state.settings?.orgConfig?.defaultQuoteDeliveryTerms ?? ''} onChange={e => handleOrgPolicyText('defaultQuoteDeliveryTerms', e.target.value)} onBlur={e => recordOrgPolicyAudit('defaultQuoteDeliveryTerms', e.target.value)}  />
               </div>
             </div>
 
@@ -1385,16 +1398,16 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
           </div>
           
           <div className="flex gap-2 border-b border-border pb-2 mb-4">
-            {[
+            {([
               { id: 'LIST', label: 'کاربران سیستم' },
               { id: 'ROLES', label: 'نقش‌ها' },
               { id: 'PERMISSIONS', label: 'پروفایل مجوز' }
-            ].map(t => {
+            ] as const).map(t => {
               const isActive = userSubTab === t.id;
               return (
                 <button 
                   key={t.id}
-                  onClick={() => setUserSubTab(t.id as Record<string, unknown>)} 
+                  onClick={() => setUserSubTab(t.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`px-4 py-1.5 text-xs rounded-lg cursor-pointer border ${isActive ? 'bg-primary/10 text-primary border-primary/20 font-extrabold' : 'bg-canvas text-text-secondary border-transparent hover:bg-white font-medium'}`}
                 >
@@ -1578,7 +1591,7 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
           {ruleModalOpen && (
             <Modal isOpen onClose={() => setRuleModalOpen(false)} title="تعریف قانون اتوماسیون">
               <DynamicFormRenderer
-                schema={createAutomationRuleFormSchema(AUTOMATION_EVENT_TYPES, AUTOMATION_ACTION_TYPES, [{ value: 'LOW', label: 'کم' }, { value: 'NORMAL', label: 'عادی' }, { value: 'HIGH', label: 'بالا' }])}
+                schema={createAutomationRuleFormSchema(AUTOMATION_EVENT_TYPES, AUTOMATION_ACTION_TYPES, [{ value: 'LOW', label: 'کم' }, { value: 'NORMAL', label: 'عادی' }, { value: 'HIGH', label: 'بالا' }], automationRecipients)}
                 onSubmit={handleSaveAutomationRule}
                 onCancel={() => setRuleModalOpen(false)}
                 submitLabel="ذخیره قانون"
@@ -1651,7 +1664,7 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
             </div>
             <div>
               <label className="block font-bold mb-1 text-text-main">فضای کاری پیش‌فرض *</label>
-              <Select aria-label="فضای کاری پیش‌فرض *" value={newRoleWorkspace} onChange={e => setNewRoleWorkspace(e.target.value)} >
+              <Select aria-label="فضای کاری پیش‌فرض *" value={newRoleWorkspace} onChange={e => setNewRoleWorkspace((['dashboard', 'accounts', 'tasks', 'quotes', 'leads'] as const).find(tab => tab === e.target.value) ?? 'dashboard')} >
                 <option value="dashboard">داشبورد مدیریتی</option>
                 <option value="accounts">حساب‌ها و مشتریان</option>
                 <option value="tasks">وظایف و پیگیری‌ها</option>
