@@ -29,12 +29,12 @@ assert.equal(make('other', looped).canActOnRecord('tasks', 'VIEW', { ownerId: 'v
 const tasks = read('src/components/TasksWorkspace.tsx');
 assert.ok(/canCreateCrossDepartmentTask\(/.test(tasks) && tasks.includes("from '../services/taskAccessEngine'"), 'task save uses canCreateCrossDepartmentTask');
 const geo = read('src/components/GeoIntelligenceWorkspace.tsx');
-assert.ok(geo.includes("from '../lib/geoRoutingEngine'") && geo.includes('optimizeRouteStops(origin, stops)') && geo.includes('routePlan&&'), 'zone operations show the suggested visit route');
+assert.ok(geo.includes("from '../lib/geoRoutingEngine'") && geo.includes('optimizeRouteStops(origin, stops)') && /routePlan\s*&&/.test(geo) && geo.includes('routePlan.orderedStops.map'), 'zone operations show the suggested visit route and its ordered stops');
 assert.ok(/get provider\(\): DataProvider/.test(read('src/services/repository.ts')) && !/provider: getActiveDataProvider\(\)/.test(read('src/services/repository.ts')), 'repositories resolve the provider lazily');
 
 // 3) Demo authentication can never ship in a production build by accident.
 const auth = read('src/services/AuthService.ts');
-assert.ok(/DEMO_AUTH_ENABLED\s*=\s*import\.meta\.env\?\.DEV === true \|\| import\.meta\.env\?\.VITE_ENABLE_DEMO_DATA === 'true'/.test(auth), 'demo auth flag derives from DEV or explicit env');
+assert.match(auth, /const DEMO_AUTH_ENABLED\s*=\s*import\.meta\.env\?\.DEV === true;/, 'local demo fallback is confined to the development build');
 assert.ok(auth.indexOf('if (!DEMO_AUTH_ENABLED)') > 0 && auth.indexOf('if (!DEMO_AUTH_ENABLED)') < auth.indexOf("'123456'"), 'demo fallback is guarded before any default password');
 
 // 4) Tour anchor kept in sync with the Finance workspace.

@@ -84,7 +84,9 @@ function attemptRecruitment(ip) {
 const requiredEnv = ['SQLSERVER_HOST', 'SQLSERVER_DATABASE', 'SQLSERVER_USER', 'SQLSERVER_PASSWORD', 'AUTH_TOKEN_SECRET'];
 const missingEnv = requiredEnv.filter((key) => !process.env[key]);
 const isProduction = process.env.NODE_ENV === 'production';
-const allowDemoAuth = !isProduction && missingEnv.length > 0 && process.env.DEMO_AUTH !== 'false';
+const demoEntityDriver = process.env.ENTITY_STORE_DRIVER;
+const allowDemoAuth = !isProduction && process.env.DEMO_AUTH === 'true' && missingEnv.length > 0
+  && (!demoEntityDriver || demoEntityDriver === 'file' || demoEntityDriver === 'memory');
 const authTokenSecret = process.env.AUTH_TOKEN_SECRET || (allowDemoAuth ? crypto.randomBytes(32) : null);
 const configuredEntityDriver = process.env.ENTITY_STORE_DRIVER || (allowDemoAuth ? 'file' : 'mssql');
 const invalidProductionDriver = isProduction && configuredEntityDriver !== 'mssql';
@@ -511,7 +513,7 @@ const entityDriver = entityDriverKind === 'mssql'
   : entityDriverKind === 'memory'
     ? new MemoryEntityDriver()
     : new FileEntityDriver(process.env.ENTITY_STORE_FILE || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.data/entity-store.json'));
-const entities = createEntityService({ driver: entityDriver, registry: stateRegistry, hasPermission: userHasPermission, excludeFixtures: isProduction });
+const entities = createEntityService({ driver: entityDriver, registry: stateRegistry, hasPermission: userHasPermission, excludeFixtures: !allowDemoAuth });
 
 async function autoSeedEntitiesIfEmpty() {
   if (process.env.NODE_ENV === 'test' || !allowDemoAuth || entityDriverKind === 'mssql') return;
@@ -1043,7 +1045,7 @@ app.post('/api/v1/recruitment/applications/:id/actions',authenticate,requireSign
     }
   }));
 
-const searchAccountDirectory = createAccountDirectory({ sql, run: withTenantContext, excludeFixtures: isProduction });
+const searchAccountDirectory = createAccountDirectory({ sql, run: withTenantContext, excludeFixtures: !allowDemoAuth });
 app.post('/api/v1/accounts/search', authenticate, requirePermission('accounts.VIEW'), wrap(async (req, res) => {
   res.json(await searchAccountDirectory(req.auth, req.body?.query, req.body?.page));
 }));
@@ -1175,7 +1177,7 @@ app.get('/api/v1/tasks/requests/:id/files/:file',authenticate,taskRequestRoute(r
 app.post('/api/v1/tasks/requests/:id/files',authenticate,express.raw({type:'application/octet-stream',limit:'5mb'}),
   taskRequestRoute(req => taskRequests.attach(req.auth,req.params.id,req.query,req.body)));
 
-const taskWorkflowStore = createTaskWorkflowStore({ sql, run: withTenantContext, excludeFixtures: isProduction });
+const taskWorkflowStore = createTaskWorkflowStore({ sql, run: withTenantContext, excludeFixtures: !allowDemoAuth });
 app.route('/api/v1/tasks/:id/workflow').all(authenticate).get(wrap(taskWorkflowEndpoint(false))).post(wrap(taskWorkflowEndpoint(true)));
 
 function taskWorkflowEndpoint(change) {
