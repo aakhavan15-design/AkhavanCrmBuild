@@ -298,6 +298,12 @@ export type Account = Customer;
 
 export interface Invoice {
   deletedAt?: string | null;
+  ownerId?: string;
+  createdBy?: string;
+  branchId?: string;
+  territoryId?: string;
+  teamId?: string;
+  tenantId?: string;
   id: string;
   invoiceNumber?: string;
   accountId?: string;
@@ -320,6 +326,12 @@ export interface Invoice {
 
 export interface Payment {
   deletedAt?: string | null;
+  ownerId?: string;
+  createdBy?: string;
+  branchId?: string;
+  territoryId?: string;
+  teamId?: string;
+  tenantId?: string;
   id: string;
   accountId: string;
   customerId: string;

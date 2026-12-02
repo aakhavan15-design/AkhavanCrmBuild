@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TrendingUp, TrendingDown, AlertTriangle, CheckCircle2, ArrowDownLeft, ArrowUpRight, ShieldAlert } from 'lucide-react';
 import { AppState } from '../types';
-import { RBACService } from '../lib/rbac';
+import { RBACService, type RecordScope } from '../lib/rbac';
 import { computeInsights } from '../lib/insights';
 import { useCountUp } from '../hooks/useCountUp';
 import { cn, formatAppDate } from '../lib/utils';
@@ -16,6 +16,14 @@ import { DecisionBriefPanel } from './shared/DecisionBriefPanel';
 import { MyWorkPanel } from './shared/MyWorkPanel';
 
 interface Props { state: AppState; updateState: (u: (d: AppState) => AppState | void) => void }
+interface RelatedRecord extends RecordScope {
+  accountId?: string;
+  customerId?: string;
+  createdBy?: string;
+  assigneeId?: string;
+  assignedTo?: string;
+  repId?: string;
+}
 const animationOrder = (order: number): React.CSSProperties & { '--i': number } => ({ '--i': order });
 const money = (n: number) => `${fCompact(Math.abs(n))} ریال`;
 
@@ -70,15 +78,15 @@ export function CommandCenterWorkspace({ state, updateState }: Props) {
     teamId: account.teamId, tenantId: account.tenantId, deletedAt: account.deletedAt, isDeleted: account.isDeleted,
   }));
   const visibleAccountIds = new Set(visibleAccounts.map(account => account.id));
-  const inScopeByOwner = (record: Record<string, unknown>) => rbac.canSeeRecord(record.ownerId || record.createdBy || record.assigneeId || record.assignedTo || record.repId, record.branchId, record.territoryId, record.teamId);
-  const belongsToVisibleAccount = (record: Record<string, unknown>) => {
+  const inScopeByOwner = (record: RelatedRecord) => rbac.canSeeRecord(record.ownerId || record.createdBy || record.assigneeId || record.assignedTo || record.repId, record.branchId, record.territoryId, record.teamId);
+  const belongsToVisibleAccount = (record: RelatedRecord) => {
     const accountId = record.accountId || record.customerId;
     if (!accountId) return inScopeByOwner(record);
     if (visibleAccountIds.has(accountId)) return true;
     const linkedAccount = (state.accounts || []).find(account => account.id === accountId);
     return showFinance && !!linkedAccount && rbac.canSeeRecord(linkedAccount.ownerId, linkedAccount.branchId, linkedAccount.territoryId, linkedAccount.teamId);
   };
-  const scopedState = useMemo(() => ({
+  const scopedState = useMemo<AppState>(() => ({
     ...state,
     accounts: visibleAccounts,
     users: (state.users || []).filter(user => rbac.canSeeRecord(user.id, user.branchId, user.territoryId, user.teamId)),
@@ -96,7 +104,7 @@ export function CommandCenterWorkspace({ state, updateState }: Props) {
       ownerId: opportunity.ownerId, branchId: opportunity.branchId, territoryId: opportunity.territoryId,
       teamId: opportunity.teamId, tenantId: opportunity.tenantId, deletedAt: opportunity.deletedAt, isDeleted: opportunity.isDeleted,
     })),
-    leads: (((state as Record<string, unknown>).leads || []) as Record<string, unknown>[]).filter(lead => rbac.canActOnRecord('leads', 'VIEW', {
+    leads: (state.leads || []).filter(lead => rbac.canActOnRecord('leads', 'VIEW', {
       ownerId: lead.ownerId, branchId: lead.branchId, territoryId: lead.territoryId, teamId: lead.teamId,
       tenantId: lead.tenantId, deletedAt: lead.deletedAt, isDeleted: lead.isDeleted,
     })),
@@ -104,12 +112,12 @@ export function CommandCenterWorkspace({ state, updateState }: Props) {
     invoices: showFinance ? (state.invoices || []).filter(invoice => belongsToVisibleAccount(invoice) && !['CANCELLED', 'CANCELED', 'VOID', 'VOIDED', 'DRAFT'].includes(String(invoice.status || '').toUpperCase())) : [],
     payments: showFinance ? (state.payments || []).filter(payment => belongsToVisibleAccount(payment)) : [],
     cheques: showFinance ? (state.cheques || []).filter(cheque => belongsToVisibleAccount(cheque)) : [],
-    expenses: showFinance ? (((state as Record<string, unknown>).expenses || []) as Record<string, unknown>[]).filter(expense => inScopeByOwner(expense)) : [],
-    supplierBills: showFinance ? (((state as Record<string, unknown>).supplierBills || []) as Record<string, unknown>[]).filter((bill: Record<string, unknown>) => inScopeByOwner(bill)) : [],
+    expenses: showFinance && Array.isArray(state.expenses) ? state.expenses.filter(inScopeByOwner) : [],
+    supplierBills: showFinance && Array.isArray(state.supplierBills) ? state.supplierBills.filter(inScopeByOwner) : [],
     externalProducts: [],
     suppliers: [],
   }), [state, showFinance, visibleAccounts.length]);
-  const ins = useMemo(() => computeInsights(scopedState as AppState), [scopedState]);
+  const ins = useMemo(() => computeInsights(scopedState), [scopedState]);
   const locale = state.settings?.locale;
   const avatarOf = (id?: string) => scopedState.users?.find(u => u.id === id)?.avatar;
   const pct = (a: number, b: number) => (b > 0 ? ((a - b) / b) * 100 : null);
@@ -334,7 +342,7 @@ export function CommandCenterWorkspace({ state, updateState }: Props) {
           <div className="mt-6 mb-3 text-xs font-bold text-text-secondary">نزدیک‌ترین سررسیدها</div>
           <ul className="grid gap-2">
             {ins.chequeStats.nextDue.length === 0 && <li className="text-sm text-text-secondary bg-canvas p-4 rounded-xl border border-dashed border-border text-center">چک سررسیدنشده‌ای ثبت نشده است.</li>}
-            {ins.chequeStats.nextDue.map((c: Record<string, unknown>) => (
+            {ins.chequeStats.nextDue.map(c => (
               <li key={c.id} className="flex items-center gap-3 rounded-xl bg-canvas border border-border px-3 py-2.5 text-sm shadow-sm">
                 <span className={cn('grid h-8 w-8 place-items-center rounded-lg text-white shadow-sm shrink-0', c.dir === 'IN' ? 'bg-success' : 'bg-warning')}>
                   {c.dir === 'IN' ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}

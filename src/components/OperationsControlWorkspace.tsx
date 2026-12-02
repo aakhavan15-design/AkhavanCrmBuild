@@ -25,7 +25,8 @@ import { VerdictStrip } from './shared/VerdictStrip';
 import { DonutChart } from './charts/DonutChart';
 import { LineChart } from './charts/LineChart';
 import { useNavigate } from 'react-router-dom';
-import type { AppState } from '../types';
+import type { AppState, Task } from '../types';
+import type { RecordScope } from '../lib/rbac';
 
 interface Props { state: AppState; updateState: (updater: (draft: AppState) => void | Partial<AppState>) => void }
 type Tab = 'overview' | 'orders' | 'dispatch' | 'returns' | 'policies' | 'inventory' | 'purchasing' | 'credit' | 'profitability' | 'reports' | 'reconciliation';
@@ -45,7 +46,13 @@ export function OperationsControlWorkspace({ state, updateState }: Props) {
   const [search, setSearch] = useState('');
 
   const { can, canOn } = useCan(state, updateState);
-  const scopeOf = (record: Record<string, unknown>) => ({ ownerId: record?.ownerId || record?.createdBy, branchId: record?.branchId, territoryId: record?.territoryId, teamId: record?.teamId, tenantId: record?.tenantId });
+  const recordId = (value: unknown) => typeof value === 'string' && value ? value : undefined;
+  const scopeOf = (record: Record<string, unknown>): RecordScope => ({
+    ownerId: recordId(record?.ownerId) ?? recordId(record?.createdBy),
+    branchId: recordId(record?.branchId), territoryId: recordId(record?.territoryId),
+    teamId: recordId(record?.teamId), tenantId: recordId(record?.tenantId),
+    deletedAt: recordId(record?.deletedAt), isDeleted: record?.isDeleted === true,
+  });
   const customersAll: Array<Record<string, unknown>> = state.accounts || state.customers || [];
   const customers: Array<Record<string, unknown>> = customersAll.filter(c => {
     const scope = scopeOf(c);
@@ -78,17 +85,17 @@ export function OperationsControlWorkspace({ state, updateState }: Props) {
     const scope = customer ? scopeOf(customer) : scopeOf(c);
     return Boolean((canOn('cases', 'VIEW', scope) || canOn('finance', 'VIEW', scope)) && (customer || c.assignedTo === state.currentUserId));
   });
-  const invoicesAll: Array<Record<string, unknown>> = state.invoices || [];
-  const invoices: Array<Record<string, unknown>> = can('finance', 'VIEW') ? invoicesAll.filter(i => {
+  const invoices: Array<Record<string, unknown>> = can('finance', 'VIEW') ? (state.invoices || []).filter(i => {
     const customer = customersAll.find(c => c.id === (i.customerId || i.accountId));
     return Boolean(customer && canOn('finance', 'VIEW', scopeOf(customer)));
-  }) : [];
+  }).map(invoice => ({ ...invoice })) : [];
   const payments: Array<Record<string, unknown>> = can('finance', 'VIEW') ? (state.payments || []).filter(p => {
     const customer = customersAll.find(c => c.id === (p.customerId || p.accountId));
     return Boolean(customer && canOn('finance', 'VIEW', scopeOf(customer)));
-  }) : [];
-  const expenses: Array<Record<string, unknown>> = can('finance', 'VIEW') ? (state.expenses || []).filter(e => canOn('finance', 'VIEW', scopeOf(e))) : [];
-  const currentUser = state.users?.find((u: Record<string, unknown>) => u.id === state.currentUserId);
+  }).map(payment => ({ ...payment })) : [];
+  const expenses: Array<Record<string, unknown>> = can('finance', 'VIEW') && Array.isArray(state.expenses)
+    ? state.expenses.filter(expense => canOn('finance', 'VIEW', scopeOf(expense))) : [];
+  const currentUser = state.users?.find(user => user.id === state.currentUserId);
   const visibleTabs = TABS.filter(t => {
     if (t.id === 'policies') return can('settings', 'VIEW');
     if (t.id === 'purchasing') return can('internal', 'EDIT');
@@ -112,13 +119,13 @@ export function OperationsControlWorkspace({ state, updateState }: Props) {
   const activeOrders = orders.filter(o => o.status !== 'CANCELLED');
   const costCoverage = activeOrders.length ? activeOrders.filter(o => o.costKnown === true).length / activeOrders.length : 0;
   const openCases = cases.filter(c => c.status !== 'RESOLVED').length;
-  const activeDispatch = dispatchPlans.filter(p => !['DELIVERED','CANCELLED'].includes(p.status)).length;
+  const activeDispatch = dispatchPlans.filter(plan => plan.status !== 'DELIVERED' && plan.status !== 'CANCELLED').length;
 
   const [createdTaskNotice, setCreatedTaskNotice] = useState<string | null>(null);
 
   const handleCreateInsightTask = (title: string, description: string) => {
     if (!guard(state, updateState, 'tasks', 'CREATE', 'ایجاد وظیفه') || !requireActiveUser(state, updateState, 'ایجاد وظیفه')) return;
-    const newTask = {
+    const newTask: Task = {
       id: nextId('tsk'),
       title,
       description,
@@ -143,7 +150,7 @@ export function OperationsControlWorkspace({ state, updateState }: Props) {
         createdAt: new Date().toISOString()
       });
     });
-    setCreatedTaskNotice(`وظیفه «${title}» با موفقیت در سامانه ایجاد شد.`);
+    setCreatedTaskNotice(`وظیفه «${title}» به فهرست محلی اضافه شد و در انتظار همگام‌سازی است.`);
     setTimeout(() => setCreatedTaskNotice(null), 4000);
   };
 
@@ -477,7 +484,7 @@ export function OperationsControlWorkspace({ state, updateState }: Props) {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    {c.severity && (
+                    {typeof c.severity === 'string' && c.severity && (
                       <span className="text-mini text-text-muted">
                         سطح اهمیت: <strong className="text-text-main">{c.severity === 'HIGH' ? 'بالا' : c.severity === 'CRITICAL' ? 'بحرانی' : 'عادی'}</strong>
                       </span>
