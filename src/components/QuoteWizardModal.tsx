@@ -240,6 +240,8 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
       orderBalance: orderBalance.state === 'UNKNOWN' ? null : orderBalance.total,
       orderBalanceState: orderBalance.state,
       totalAmount: grandTotal,
+      discountAmount: discountVal,
+      taxAmount: taxVal,
       marginPercent,
       marginCompleteness: costsComplete ? 'KNOWN' : knownCostLines.length ? 'PARTIAL' : 'UNKNOWN',
       validUntil: validUntilDays.trim() ? new Date(Date.now() + Number(validUntilDays) * 86400000).toISOString().slice(0, 10) : undefined,
@@ -249,7 +251,7 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
     };
 
     if (remote) {
-      const key=JSON.stringify([state.currentUserId,selectedCustomerId,priceClassCode,lines,projectTitle,paymentTerms,deliveryTerms,quoteNotes,validUntilDays,grandTotal]);
+      const key=JSON.stringify([state.currentUserId,selectedCustomerId,priceClassCode,lines,projectTitle,paymentTerms,deliveryTerms,quoteNotes,validUntilDays,discountVal,applyTax,taxVal,grandTotal]);
       const pending=creationAttempt.current?.key===key ? creationAttempt.current.quote : finalQuote;
       creationAttempt.current={key,quote:pending};
       creationBusy.current=true;

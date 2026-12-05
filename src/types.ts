@@ -297,6 +297,11 @@ export interface Customer {
 export type Account = Customer;
 
 export interface Invoice {
+  quoteId?: string;
+  quoteNumber?: string;
+  createdAt?: string;
+  amount?: number;
+  lines?: Array<{ productId?: string; lineTotal?: number; unitPrice?: number; quantity?: number }>;
   deletedAt?: string | null;
   ownerId?: string;
   createdBy?: string;
@@ -483,6 +488,8 @@ export interface PriceWaterfallBreakdown {
 }
 
 export interface Quote {
+  discountAmount?: number;
+  taxAmount?: number;
   id: string;
   quoteNumber: string;
   customerId?: string;
