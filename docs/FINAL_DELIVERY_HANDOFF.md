@@ -20,3 +20,5 @@
 | `b15_b18_truth_contracts`، `reportsDashboardStyleContracts`، `auditLandingContracts` | تطبیق شواهد صفحه و گزارش، بررسی موارد متصل‌نشده پیش از تغییر انتظار آزمون |
 | `navigationHierarchyContracts`، `designSystem2026Contracts` | تطبیق هشت لندینگ جدید، alias و رفتار اعتبارسنجی CPQ با مرجع مصوب |
 | `persianLocalizationContracts`، `designTokenMigrationContracts`، `designSystemControlsContracts` | اصلاح موارد واقعی متن فنی، توکن و استفاده از کنترل مشترک |
+
+- بستهٔ بعد از f8ff393، اصلاح فایل پایای دوره در موتور حقوق و صفحه مدیریت است. پذیرش واقعی فایل بانکی و تأیید دوره با نقش عملیاتی باز است. آزمون محلی قرارداد پایا و onboarding عبور کرد.

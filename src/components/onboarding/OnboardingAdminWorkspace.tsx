@@ -25,10 +25,12 @@ import {
 } from '../../lib/onboarding';
 import { generateId, formatCurrency } from '../../lib/utils';
 import { formatAppDate } from '../../lib/utils';
+import { getTenantName } from '../../lib/orgPolicy';
+import { downloadCsv } from '../../lib/browserExport';
 import { PayrollRepository } from '../../services/repository';
 import { 
   simulatePerformanceAdjustment,
-  generatePayaBankingBatchFile
+  preparePayrollRunBankFile
 } from '../../services/payrollEngine';
 import { AdvanceDecisionPanel } from '../shared/AdvanceDecisionPanel';
 import { ContextToggle } from '../shared/FinancialContextPanel';
@@ -228,18 +230,6 @@ export function OnboardingAdminWorkspace({ state, updateState }: { state: AppSta
                 اجرا و صدور فیش‌های دوره
               </Button>
 
-              {payrollRuns.length > 0 && (
-                <Button size="sm" variant="success" onClick={() => {
-                  const { fileContent, fileName } = generatePayaBankingBatchFile(
-                    state.payslips || [], state.users || [], state.personnelFiles || [], cfg.tenantName
-                  );
-                  const blob = new Blob([fileContent], { type: 'text/csv;charset=utf-8;' });
-                  const url = URL.createObjectURL(blob);
-                  const link = document.createElement('a');
-                  link.href = url; link.download = fileName;
-                  document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
-                }} icon={<Download size={13} />}>خروجی فایل بانک (پایا)</Button>
-              )}
             </div>
           </div>
 
@@ -323,6 +313,21 @@ export function OnboardingAdminWorkspace({ state, updateState }: { state: AppSta
                     <strong className="block text-text-main font-mono">دوره {run.periodMonth}</strong>
                     <span className="text-micro text-text-secondary mt-0.5 block">{run.totalEmployees} پرسنل</span>
                   </div>
+                  {rbac.hasPermission('payroll.manage') && (
+                    <Button size="sm" variant="outline" icon={<Download size={13} />} onClick={() => {
+                      if (!rbac.hasPermission('payroll.manage')) return denied('خروجی بانکی حقوق');
+                      try {
+                        const batch = preparePayrollRunBankFile(run, state, getTenantName(state));
+                        downloadCsv(batch.fileContent, batch.fileName.slice(0, -4));
+                        flash('فایل بانکی دوره آماده شد.');
+                      } catch (error) {
+                        const code = error instanceof Error ? error.message : '';
+                        flash(code === 'PAYROLL_BANK_APPROVAL_REQUIRED' ? 'فیش‌های این دوره به تأیید مالی نیاز دارند.'
+                          : code === 'PAYROLL_BANK_EVIDENCE_INVALID' ? 'شبا، هویت یا مبلغ یکی از پرسنل معتبر نیست.'
+                          : 'فیش‌های قابل مشاهده با تعداد یا مبلغ کل دوره تطبیق ندارند.');
+                      }
+                    }}>خروجی پایا برای دوره {run.periodMonth}</Button>
+                  )}
                   <div className="text-left font-mono">
                     <span className="font-bold text-primary block">{formatCurrency(run.totalNetRials)} ریال</span>
                     <span className="text-tiny text-text-secondary">خالص پرداختی کل</span>

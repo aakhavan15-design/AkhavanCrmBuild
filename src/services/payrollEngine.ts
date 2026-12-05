@@ -12,6 +12,8 @@ import type {
   EmployeePerformanceAssessment 
 } from '../types.ts';
 import { generateId } from '../lib/utils.ts';
+import { isValidIranIban, isValidNationalCode, toLatinDigits } from '../lib/onboarding.ts';
+import { csvRows } from '../lib/tableEngine.ts';
 
 /**
  * جدول پله‌های تصاعدی مالیات بر درآمد حقوق (ماده ۸۴ قانون مالیات‌های مستقیم)
@@ -60,45 +62,52 @@ export function calculateSalaryTaxRials(
 export function generatePayaBankingBatchFile(
   payslips: Payslip[],
   users: UserAccount[],
-  personnelFiles: Array<Record<string, unknown>> = [],
-  companyName = 'گروه صنعتی اخوان'
-): {
-  fileName: string;
-  fileContent: string;
-  totalRecords: number;
-  totalAmountRials: number;
-} {
-  const userMap = new Map(users.map(u => [u.id, u]));
-  const pfMap = new Map(personnelFiles.map(pf => [pf.userId, pf]));
-
-  let totalAmount = 0;
-  let lines = 'ردیف,شماره شبا,مبلغ (ریال),نام صاحب حساب,بابت / شرح واریز,کد ملی\n';
-
-  payslips.forEach((p, idx) => {
-    const user = userMap.get(p.userId);
-    const pf = pfMap.get(p.userId);
-    const bank = pf?.bankAccount;
-    const iban = bank && typeof bank === 'object' && 'iban' in bank && typeof bank.iban === 'string' ? bank.iban.replace(/\s/g,'').toUpperCase() : '';
-    const nationalCode = String(pf?.nationalCode || user?.nationalId || '').trim();
-    const amount = p.netPayableRials;
-    if (!user?.name || !/^IR\d{24}$/.test(iban) || /^IR0+$/.test(iban) || !/^\d{10}$/.test(nationalCode) || /^(\d)\1{9}$/.test(nationalCode) || !Number.isSafeInteger(amount) || amount <= 0) {
-      throw new Error(`PAYROLL_BANK_EVIDENCE_INVALID:${p.userId}`);
-    }
-
-    totalAmount += amount;
-    lines += `${idx + 1},"${iban}",${amount},"${user?.name || 'پرسنل'}","تسویه حقوق دوره ${p.month} ${companyName}","${nationalCode}"\n`;
-  });
-
+  personnelFiles: Array<{
+    userId: string;
+    bank?: { iban?: string; accountHolder?: string };
+    identity?: { nationalId?: string };
+    bankAccount?: { iban?: string; accountHolder?: string };
+    nationalCode?: string;
+  }> = [],
+  companyName = ''
+) {
   const periodMonth = payslips[0]?.month;
-  if (!periodMonth || payslips.some(p => p.month !== periodMonth) || new Set(payslips.map(p=>p.userId)).size !== payslips.length) throw new Error('PAYROLL_BANK_BATCH_INVALID');
-  const fileName = `PAYA_BATCH_SALARY_${periodMonth}.csv`;
+  if (!periodMonth || !/^\d{4}-(0[1-9]|1[0-2])$/.test(periodMonth)
+    || payslips.some(p => p.month !== periodMonth || p.runId !== payslips[0].runId)
+    || new Set(payslips.map(p => p.userId)).size !== payslips.length) {
+    throw new Error('PAYROLL_BANK_BATCH_INVALID');
+  }
+  const userMap = new Map(users.map(user => [user.id, user]));
+  const fileMap = new Map(personnelFiles.map(file => [file.userId, file]));
+  const rows: (string | number)[][] = [['ردیف', 'شماره شبا', 'مبلغ (ریال)', 'نام صاحب حساب', 'بابت / شرح واریز', 'کد ملی']];
+  let totalAmountRials = 0;
+  for (const slip of payslips) {
+    const user = userMap.get(slip.userId);
+    const file = fileMap.get(slip.userId);
+    const bank = file?.bank ?? file?.bankAccount;
+    const iban = toLatinDigits(bank?.iban).replace(/\s/g, '').toUpperCase();
+    const nationalCode = toLatinDigits(file?.identity?.nationalId ?? file?.nationalCode ?? user?.nationalId).trim();
+    const holder = (bank?.accountHolder ?? user?.name)?.trim();
+    const amount = slip.netPayableRials;
+    if (!user || !holder || !isValidIranIban(iban) || !isValidNationalCode(nationalCode)
+      || !Number.isSafeInteger(amount) || amount <= 0 || !Number.isSafeInteger(totalAmountRials + amount)) {
+      throw new Error('PAYROLL_BANK_EVIDENCE_INVALID');
+    }
+    if (!['APPROVED', 'DISPATCHED_TO_FINANCE'].includes(slip.status)) throw new Error('PAYROLL_BANK_APPROVAL_REQUIRED');
+    totalAmountRials += amount;
+    rows.push([rows.length, iban, amount, holder, `تسویه حقوق دوره ${periodMonth} ${companyName}`.trim(), nationalCode]);
+  }
+  return { fileName: `PAYA_BATCH_SALARY_${periodMonth}.csv`, fileContent: csvRows(rows), totalRecords: payslips.length, totalAmountRials };
+}
 
-  return {
-    fileName,
-    fileContent: '\uFEFF' + lines,
-    totalRecords: payslips.length,
-    totalAmountRials: totalAmount
-  };
+export function preparePayrollRunBankFile(run: PayrollRun, state: Pick<AppState, 'payslips' | 'users' | 'personnelFiles'>, company: string) {
+  const slips = (state.payslips ?? []).filter(slip => slip.runId === run.id);
+  if (!run.id || slips.length !== run.totalEmployees || slips.some(slip => slip.month !== run.periodMonth)) {
+    throw new Error('PAYROLL_BANK_BATCH_INVALID');
+  }
+  const batch = generatePayaBankingBatchFile(slips, state.users, state.personnelFiles, company);
+  if (batch.totalAmountRials !== run.totalNetRials) throw new Error('PAYROLL_BANK_BATCH_INVALID');
+  return batch;
 }
 
 /**
