@@ -24,7 +24,7 @@ interface RouteSummary {
 }
 interface MapResult {rows:RouteSummary[];source:string;period:{dateFrom:string;dateTo:string};caveats:string[];permittedMetrics:MetricId[]}
 interface Choice{id:string;name:string}
-interface FilterOptions{salesReps:Choice[];supervisors:Choice[];products:Choice[];suppliers:Choice[];brands:Choice[];categories:Choice[];unavailable:string[]}
+interface FilterOptions{routes?:Choice[];salesReps:Choice[];supervisors:Choice[];products:Choice[];suppliers:Choice[];brands:Choice[];categories:Choice[];unavailable:string[]}
 interface DetailCustomer {
  id:string;name:string;code?:string;statusCode?:string;subRouteCode?:string;
  latitude:number|null;longitude:number|null;visitCount:number|null;lastVisitAt:string|null;
@@ -139,6 +139,7 @@ export function RouteMapOverview(){
  const [summaryAttempt,setSummaryAttempt]=useState(0);
  const [detailAttempt,setDetailAttempt]=useState(0);
  const [customerSearch,setCustomerSearch]=useState('');
+ const [visibleLimit,setVisibleLimit]=useState(200);
  const [segment,setSegment]=useState<'ALL'|DetailCustomer['status']>('ALL');
  const [noVisitHistoryOnly,setNoVisitHistoryOnly]=useState(false);
  const [openedCustomer,setOpenedCustomer]=useState<string|null>(null);
@@ -185,7 +186,7 @@ export function RouteMapOverview(){
    .finally(()=>{if(!ctrl.signal.aborted)setLoadingDetail(false);});
   return ()=>ctrl.abort();
  },[mapRouteId,detailKey,filterQuery,detailAttempt]);
- const routeChoices=rows.map(r=>({id:r.routeId,name:r.routeCode+' · '+r.routeName}));
+ const routeChoices=choices.routes ?? rows.map(r=>({id:r.routeId,name:r.routeCode+' · '+r.routeName}));
  const permitted=new Set<MetricId>(report?.permittedMetrics||['customerCount','visitCount','attentionPercent']);
  const currentPrimary=permitted.has(primary)?primary:'customerCount';
  const visibleMetricIds=metrics.filter(id=>id==='customerCount'||permitted.has(id));
@@ -203,8 +204,10 @@ export function RouteMapOverview(){
   }];
  });
  const selectedSummary=rows.find(r=>r.routeId===selectedRoute);
+ const matchesSegment=(c:DetailCustomer,id:typeof segment)=>id==='ALL' || (id==='NOT_BOUGHT' ? c.invoiceCount===0
+   : id==='VISITED' ? c.visitCount!=null && c.visitCount>0 : id==='UNVISITED' ? c.visitCount===0 : c.status===id);
  const visibleCustomers=(detail?.customers||[]).filter(c=>
-  (segment==='ALL'||c.status===segment) && (!noVisitHistoryOnly||c.noVisitRecordedEver===true) &&
+  matchesSegment(c,segment) && (!noVisitHistoryOnly||c.noVisitRecordedEver===true) &&
   (!customerSearch||[c.name,c.code||'',c.subRouteCode||''].join(' ').includes(customerSearch.trim())));
  const customerPoints=visibleCustomers.flatMap(customer=>customer.latitude==null||customer.longitude==null
   || !Number.isFinite(customer.latitude) || !Number.isFinite(customer.longitude)
@@ -226,15 +229,12 @@ export function RouteMapOverview(){
   : mapZoom===ROUTE_CLUSTER_ZOOM && !mapRouteId ? groupMapPoints(markers,mapZoom).map(({id,point,members})=>members.length===1 ? members[0] : {
     id,point,kind:'CLUSTER' as const,name:`خوشهٔ ${fa(members.length)} مسیر`,bubbleLabel:fa(members.length)+' مسیر',
    }) : markers;
- const groupedCounts=(detail?.customers||[]).reduce((map,c)=>{
-  map[c.status]=(map[c.status]||0)+1;return map;
- },{} as Record<string,number>);
  const chooseMetric=(id:MetricId)=>{
   if(metrics.includes(id)){if(metrics.length>1)setMetrics(metrics.filter(x=>x!==id));if(primary===id){
    const next=metrics.find(x=>x!==id);if(next)setPrimary(next);
   }}else {setMetrics([...metrics,id]);}
  };
- const openRoute=(id:string)=>{setSelectedRoute(id);setDetailOpen(true);setSegment('ALL');setOpenedCustomer(null);setCustomerSearch('');setNoVisitHistoryOnly(false);};
+ const openRoute=(id:string)=>{setSelectedRoute(id);setDetailOpen(true);setVisibleLimit(200);setOpenedCustomer(null);setCustomerSearch('');setNoVisitHistoryOnly(false);};
  const focusRoute=()=>{
   const marker=markers.find(item=>item.id===selectedRoute);
   if(!marker)return;
@@ -372,7 +372,7 @@ export function RouteMapOverview(){
       {statusOptions.map(({value:id,label})=>
        <button type="button" key={id} onClick={()=>setSegment(id)}
         className={`min-h-9 rounded-full border px-3 text-xs ${segment===id?'border-primary bg-primary/10 text-primary':'border-border'}`}>
-        {label} · {fa(id==='ALL'?detail.customers.length:groupedCounts[id]||0)}
+        {label} · {fa(id==='ALL'?detail.customers.length:detail.customers.filter(c=>matchesSegment(c,id)).length)}
        </button>)}
      </div>
      {detail.coverage?.hasVisitFeed&&<label className="mt-2 flex items-center gap-2 rounded-xl border border-border p-2 text-xs text-text-secondary">
@@ -385,7 +385,7 @@ export function RouteMapOverview(){
      </label>
      <div className="mt-2 space-y-2">
       {visibleCustomers.length===0&&<p className="rounded-xl border border-dashed border-border p-4 text-xs text-text-secondary">مشتری منطبق با فیلتر فعلی وجود ندارد.</p>}
-      {visibleCustomers.slice(0,200).map(c=><div key={c.id} className="rounded-xl border border-border p-3">
+      {visibleCustomers.slice(0,visibleLimit).map(c=><div key={c.id} className="rounded-xl border border-border p-3">
        <div className="flex items-center justify-between gap-2">
         <div className="min-w-0"><strong className="block truncate text-sm text-text-main">{c.name}</strong>
          {c.noVisitRecordedEver===true&&<span className="mt-1 block text-micro text-orange-700">فاقد سابقه ویزیت ثبت‌شده در داده مجاز ERP</span>}
@@ -415,7 +415,7 @@ export function RouteMapOverview(){
         </p>)}
        </div>}
       </div>)}
-      {visibleCustomers.length>200&&<p className="text-xs text-warning">۲۰۰ مشتری نخست نمایش داده شده‌اند؛ برای محدودکردن نتایج جست‌وجو کنید.</p>}
+      {visibleCustomers.length>visibleLimit&&<button type="button" className="min-h-11 rounded-xl border border-border px-3 text-xs" onClick={()=>setVisibleLimit(limit=>limit+200)}>نمایش مشتریان بیشتر ({fa(visibleLimit)} از {fa(visibleCustomers.length)})</button>}
      </div>
      {detail.topProducts.length>0&&<div className="mt-4 rounded-xl border border-border p-3">
       <h4 className="text-sm font-black text-text-main">کالاهای پرفروش براساس مبلغ فاکتور پیش از برگشت</h4>
