@@ -12,11 +12,11 @@ export function ActivitiesWorkspace({ state, setActiveTab }: { state: AppState; 
   const events = state.timelineEvents || [];
   const [query, setQuery] = useState('');
   const [type, setType] = useState('ALL');
-  const types = useMemo(() => [...new Set(events.map((event: Record<string, unknown>) => String(event.type || 'OTHER').toUpperCase()))].sort(), [events]);
+  const types = useMemo(() => [...new Set(events.map(event => String(event.type || 'OTHER').toUpperCase()))].sort(), [events]);
   const visibleEvents = useMemo(() => events
-    .filter((event: Record<string, unknown>) => type === 'ALL' || String(event.type || 'OTHER').toUpperCase() === type)
-    .filter((event: Record<string, unknown>) => !query.trim() || matchesSearch(`${event.title || ''} ${event.description || ''} ${event.entityName || ''} ${event.actorName || ''}`, query))
-    .sort((a: unknown, b: unknown) => Date.parse(b.dateTime || b.createdAt || '') - Date.parse(a.dateTime || a.createdAt || '')),
+    .filter(event => type === 'ALL' || String(event.type || 'OTHER').toUpperCase() === type)
+    .filter(event => !query.trim() || matchesSearch(`${event.title || ''} ${event.description || ''} ${event.entityName || ''} ${event.actorName || ''}`, query))
+    .sort((a, b) => Date.parse(b.dateTime || b.createdAt || '') - Date.parse(a.dateTime || a.createdAt || '')),
   [events, type, query]);
   const iconFor = (kind: string) => kind === 'CALL' ? PhoneCall : kind === 'MEETING' ? CalendarDays : kind === 'MESSAGE' ? MessageSquare : kind === 'QUOTE' || kind === 'ORDER' ? FileText : Activity;
   return (
@@ -29,7 +29,7 @@ export function ActivitiesWorkspace({ state, setActiveTab }: { state: AppState; 
         </Select>
       </div>
       {visibleEvents.length ? <ol id="activities-timeline" data-tour-primary className="relative space-y-2 before:absolute before:inset-y-3 before:right-(--size-17) before:w-px before:bg-border">
-        {visibleEvents.map((event: Record<string, unknown>) => { const Icon = iconFor(String(event.type || '').toUpperCase()); return <li key={event.id} className="relative flex gap-3 rounded-xl border border-border bg-surface p-3 transition-colors hover:border-border-strong">
+        {visibleEvents.map(event => { const Icon = iconFor(String(event.type || '').toUpperCase()); return <li key={event.id} className="relative flex gap-3 rounded-xl border border-border bg-surface p-3 transition-colors hover:border-border-strong">
           <span className="relative z-(--z-raised) grid h-9 w-9 shrink-0 place-items-center rounded-full border border-primary/15 bg-primary-soft text-primary"><Icon size={16}/></span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1"><h3 className="text-sm font-semibold text-text-main">{event.title || 'فعالیت بدون عنوان'}</h3><time className="shrink-0 text-micro text-text-secondary">{formatAppDate(event.dateTime || event.createdAt, state.settings?.locale, 'full')}</time></div>

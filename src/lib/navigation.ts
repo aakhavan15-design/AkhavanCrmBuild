@@ -84,7 +84,7 @@ function moduleOwnerOfRoute(pathname: string, search = ''): string | null {
     return 'home';
   }
 
-  if (pathname === '/sync-center') return 'master';
+  if (pathname === '/sync-center' || pathname === '/definitions') return 'master';
   if (pathname === '/onboarding' || pathname === '/personnel-file') return 'hr';
 
   if (
@@ -124,7 +124,6 @@ function moduleOwnerOfRoute(pathname: string, search = ''): string | null {
   }
 
   if (pathname === '/settings') {
-    if (tab === 'users' || tab === 'groups') return 'master';
     return 'organization';
   }
 
@@ -177,6 +176,8 @@ const EXTENDED_PERMS: Record<string, (r: RBACService) => boolean> = {
   'finance.reports': r => r.canAccessWorkspace('finance') && r.canAccessWorkspace('reports') && r.canSeeRecord(),
   'hr.learningCatalog': r => r.canAccessWorkspace('onboarding') && r.hasPermission('users.manage') && r.canSeeRecord(),
   'finance.invoiceMargin': r => r.canAccessWorkspace('finance') && r.canSeeRecord(),
+  // Match the read capability of salesTargets and commissionPlans in the state collection registry.
+  'sales.definitions': r => r.hasPermission('internal.view'),
   'ops.orders': r => r.can('quotes', 'VIEW') || r.can('finance', 'VIEW'),
   'ops.inventory': r => r.can('quotes', 'VIEW') || r.can('finance', 'VIEW'),
   'ops.dispatch': r => r.can('internal', 'VIEW'),

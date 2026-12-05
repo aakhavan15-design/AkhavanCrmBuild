@@ -1,4 +1,4 @@
-import { AppState, Segment, ID, Account } from '../types';
+import type { AppState, Segment, ID, Account } from '../types';
 
 export function getSegmentMembers(segmentId: ID, state: AppState): ID[] {
   const segment = (state.segments || []).find((s: Record<string, unknown>) => s.id === segmentId);
@@ -19,7 +19,7 @@ function evaluateRules(account: Account, segment: Segment, state: AppState): boo
   else return results.some(res => res === true);
 }
 
-function evaluateSingleRule(account: Account, rule: unknown, state: AppState): boolean {
+function evaluateSingleRule(account: Account, rule: NonNullable<Segment['rules']>[number], state: AppState): boolean {
   let fieldValue: unknown;
   if (rule.field.startsWith('Account.')) {
     const key = rule.field.split('.')[1] as keyof Account;
@@ -32,10 +32,10 @@ function evaluateSingleRule(account: Account, rule: unknown, state: AppState): b
     fieldValue = days;
   } else if (rule.field === 'Calculated.OverdueDebt') {
     const quotes = (state.quotes || []).filter(q => q.accountId === account.id && q.status === 'APPROVED').reduce((sum, q) => sum + q.totalAmount, 0);
-    const paid = (state.payments || []).filter(p => p.accountId === account.id && (p.status as Record<string, unknown>) !== 'BOUNCED').reduce((sum, p) => sum + p.amount, 0);
+    const paid = (state.payments || []).filter(p => p.accountId === account.id && String(p.status) !== 'BOUNCED').reduce((sum, p) => sum + p.amount, 0);
     fieldValue = Math.max(0, quotes - paid);
   } else if (rule.field in account) {
-    fieldValue = (account as Record<string, unknown>)[rule.field];
+    fieldValue = account[rule.field];
   }
 
   switch (rule.operator) {

@@ -13,7 +13,8 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 assert.ok(server.includes("app.get('/health/live'"), 'liveness endpoint exists');
 assert.ok(server.includes("app.get('/health/ready'"), 'readiness endpoint exists');
 assert.ok(server.includes("app.post('/api/v1/auth/login'"), 'login endpoint exists');
-assert.match(server, /allowDemoAuth = !isProduction && missingEnv\.length > 0 && process\.env\.DEMO_AUTH !== 'false'/);
+assert.match(server, /allowDemoAuth = !isProduction && process\.env\.DEMO_AUTH === 'true' && missingEnv\.length > 0\s*&& \(!demoEntityDriver \|\| demoEntityDriver === 'file' \|\| demoEntityDriver === 'memory'\)/);
+assert.match(server, /createEntityService\(\{[^}]*excludeFixtures: !allowDemoAuth/);
 assert.match(server, /app\.use\('\/api\/v1',[\s\S]*?invalidProductionDriver[\s\S]*?SERVICE_NOT_READY/);
 assert.match(server, /AUTH_TOKEN_SECRET \|\| \(allowDemoAuth \? crypto\.randomBytes\(32\) : null\)/);
 assert.match(server, /if \(allowDemoAuth && !header\)/);

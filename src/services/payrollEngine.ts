@@ -12,6 +12,8 @@ import type {
   EmployeePerformanceAssessment 
 } from '../types.ts';
 import { generateId } from '../lib/utils.ts';
+import { isValidIranIban, isValidNationalCode, toLatinDigits } from '../lib/onboarding.ts';
+import { csvRows } from '../lib/tableEngine.ts';
 
 /**
  * جدول پله‌های تصاعدی مالیات بر درآمد حقوق (ماده ۸۴ قانون مالیات‌های مستقیم)
@@ -60,45 +62,52 @@ export function calculateSalaryTaxRials(
 export function generatePayaBankingBatchFile(
   payslips: Payslip[],
   users: UserAccount[],
-  personnelFiles: Array<Record<string, unknown>> = [],
-  companyName = 'گروه صنعتی اخوان'
-): {
-  fileName: string;
-  fileContent: string;
-  totalRecords: number;
-  totalAmountRials: number;
-} {
-  const userMap = new Map(users.map(u => [u.id, u]));
-  const pfMap = new Map(personnelFiles.map(pf => [pf.userId, pf]));
-
-  let totalAmount = 0;
-  let lines = 'ردیف,شماره شبا,مبلغ (ریال),نام صاحب حساب,بابت / شرح واریز,کد ملی\n';
-
-  payslips.forEach((p, idx) => {
-    const user = userMap.get(p.userId);
-    const pf = pfMap.get(p.userId);
-    const bank = pf?.bankAccount;
-    const iban = bank && typeof bank === 'object' && 'iban' in bank && typeof bank.iban === 'string' ? bank.iban.replace(/\s/g,'').toUpperCase() : '';
-    const nationalCode = String(pf?.nationalCode || user?.nationalId || '').trim();
-    const amount = p.netPayableRials;
-    if (!user?.name || !/^IR\d{24}$/.test(iban) || /^IR0+$/.test(iban) || !/^\d{10}$/.test(nationalCode) || /^(\d)\1{9}$/.test(nationalCode) || !Number.isSafeInteger(amount) || amount <= 0) {
-      throw new Error(`PAYROLL_BANK_EVIDENCE_INVALID:${p.userId}`);
-    }
-
-    totalAmount += amount;
-    lines += `${idx + 1},"${iban}",${amount},"${user?.name || 'پرسنل'}","تسویه حقوق دوره ${p.month} ${companyName}","${nationalCode}"\n`;
-  });
-
+  personnelFiles: Array<{
+    userId: string;
+    bank?: { iban?: string; accountHolder?: string };
+    identity?: { nationalId?: string };
+    bankAccount?: { iban?: string; accountHolder?: string };
+    nationalCode?: string;
+  }> = [],
+  companyName = ''
+) {
   const periodMonth = payslips[0]?.month;
-  if (!periodMonth || payslips.some(p => p.month !== periodMonth) || new Set(payslips.map(p=>p.userId)).size !== payslips.length) throw new Error('PAYROLL_BANK_BATCH_INVALID');
-  const fileName = `PAYA_BATCH_SALARY_${periodMonth}.csv`;
+  if (!periodMonth || !/^\d{4}-(0[1-9]|1[0-2])$/.test(periodMonth)
+    || payslips.some(p => p.month !== periodMonth || p.runId !== payslips[0].runId)
+    || new Set(payslips.map(p => p.userId)).size !== payslips.length) {
+    throw new Error('PAYROLL_BANK_BATCH_INVALID');
+  }
+  const userMap = new Map(users.map(user => [user.id, user]));
+  const fileMap = new Map(personnelFiles.map(file => [file.userId, file]));
+  const rows: (string | number)[][] = [['ردیف', 'شماره شبا', 'مبلغ (ریال)', 'نام صاحب حساب', 'بابت / شرح واریز', 'کد ملی']];
+  let totalAmountRials = 0;
+  for (const slip of payslips) {
+    const user = userMap.get(slip.userId);
+    const file = fileMap.get(slip.userId);
+    const bank = file?.bank ?? file?.bankAccount;
+    const iban = toLatinDigits(bank?.iban).replace(/\s/g, '').toUpperCase();
+    const nationalCode = toLatinDigits(file?.identity?.nationalId ?? file?.nationalCode ?? user?.nationalId).trim();
+    const holder = (bank?.accountHolder ?? user?.name)?.trim();
+    const amount = slip.netPayableRials;
+    if (!user || !holder || !isValidIranIban(iban) || !isValidNationalCode(nationalCode)
+      || !Number.isSafeInteger(amount) || amount <= 0 || !Number.isSafeInteger(totalAmountRials + amount)) {
+      throw new Error('PAYROLL_BANK_EVIDENCE_INVALID');
+    }
+    if (!['APPROVED', 'DISPATCHED_TO_FINANCE'].includes(slip.status)) throw new Error('PAYROLL_BANK_APPROVAL_REQUIRED');
+    totalAmountRials += amount;
+    rows.push([rows.length, iban, amount, holder, `تسویه حقوق دوره ${periodMonth} ${companyName}`.trim(), nationalCode]);
+  }
+  return { fileName: `PAYA_BATCH_SALARY_${periodMonth}.csv`, fileContent: csvRows(rows), totalRecords: payslips.length, totalAmountRials };
+}
 
-  return {
-    fileName,
-    fileContent: '\uFEFF' + lines,
-    totalRecords: payslips.length,
-    totalAmountRials: totalAmount
-  };
+export function preparePayrollRunBankFile(run: PayrollRun, state: Pick<AppState, 'payslips' | 'users' | 'personnelFiles'>, company: string) {
+  const slips = (state.payslips ?? []).filter(slip => slip.runId === run.id);
+  if (!run.id || slips.length !== run.totalEmployees || slips.some(slip => slip.month !== run.periodMonth)) {
+    throw new Error('PAYROLL_BANK_BATCH_INVALID');
+  }
+  const batch = generatePayaBankingBatchFile(slips, state.users, state.personnelFiles, company);
+  if (batch.totalAmountRials !== run.totalNetRials) throw new Error('PAYROLL_BANK_BATCH_INVALID');
+  return batch;
 }
 
 /**
@@ -196,6 +205,27 @@ export function calculateCommissionForSeller(
   return { achievementPercent, ratePercent, commissionAmountRials };
 }
 
+/** Resolve one unambiguous active commission plan by most-specific seller scope and effective month. */
+export function resolveCommissionPlanForSeller(plans: CommissionPlan[], user: UserAccount, periodMonth: string): CommissionPlan | undefined {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(periodMonth)) return undefined;
+  const periodStart = periodMonth + '-01';
+  const eligible = plans.filter(plan => {
+    if (!plan.isActive || (plan.effectiveFrom && plan.effectiveFrom > periodStart) || (plan.effectiveTo && plan.effectiveTo < periodStart)) return false;
+    const scope = plan.scopeType || (plan.userIds?.length ? 'USER' : plan.teamId ? 'TEAM' : plan.branchId ? 'BRANCH' : 'COMPANY');
+    if (scope === 'USER') return plan.scopeId === user.id || plan.userIds?.includes(user.id) === true;
+    if (scope === 'TEAM') return Boolean(user.teamId && (plan.teamId || plan.scopeId) === user.teamId);
+    if (scope === 'BRANCH') return Boolean(user.branchId && (plan.branchId || plan.scopeId) === user.branchId);
+    return scope === 'COMPANY' && !plan.userIds?.length && !plan.teamId && !plan.branchId;
+  });
+  const score = (plan: CommissionPlan) => {
+    const scope = plan.scopeType || (plan.userIds?.length ? 'USER' : plan.teamId ? 'TEAM' : plan.branchId ? 'BRANCH' : 'COMPANY');
+    return scope === 'USER' ? 4 : scope === 'TEAM' ? 3 : scope === 'BRANCH' ? 2 : 1;
+  };
+  if (!eligible.length) return undefined;
+  const highest = Math.max(...eligible.map(score));
+  const winners = eligible.filter(plan => score(plan) === highest);
+  return winners.length === 1 ? winners[0] : undefined;
+}
 export function generateEmployeePayslip(input: {
   runId: string;
   user: UserAccount;
@@ -205,6 +235,7 @@ export function generateEmployeePayslip(input: {
   approvedOvertimeHours?: number;
   approvedMissionDays?: number;
   commissionRials?: number;
+  commissionCalculationStatus?: Payslip['commissionCalculationStatus'];
   activeAdvanceRequest?: AdvanceRequest;
   unexcusedAbsenceDays?: number;
   delayMinutes?: number;
@@ -219,6 +250,7 @@ export function generateEmployeePayslip(input: {
     approvedOvertimeHours = 0,
     approvedMissionDays = 0,
     commissionRials = 0,
+    commissionCalculationStatus,
     activeAdvanceRequest,
     unexcusedAbsenceDays = 0,
     delayMinutes = 0,
@@ -287,6 +319,7 @@ export function generateEmployeePayslip(input: {
     approvedMissionDays,
     missionPayRials,
     commissionRials,
+    commissionCalculationStatus,
     totalBenefitsRials,
     grossPayRials,
     advanceDeductionRials,
@@ -301,7 +334,8 @@ export function generateEmployeePayslip(input: {
     calculationSnapshot: {
       calculatedAt: new Date().toISOString(),
       salaryProfileSnapshot: { ...salaryProfile },
-      userSnapshot: { id: user.id, name: user.name, username: user.username }
+      userSnapshot: { id: user.id, name: user.name, username: user.username },
+      commissionCalculationStatus: commissionCalculationStatus || 'UNVERIFIED'
     },
     status: 'DRAFT',
     calculatedAt: new Date().toISOString()
@@ -320,6 +354,10 @@ export function executePayrollRun(
   settledAdvanceIds: string[];
   /** کاربرانی که نه پروفایل حقوقی دارند نه حقوق ثبت‌شده؛ فیش ساختگی برایشان صادر نمی‌شود. */
   skippedUserIds: string[];
+  commissionUnavailableUserIds: string[];
+  commissionEvidenceMissingUserIds: string[];
+  commissionTargetMissingUserIds: string[];
+  commissionPlanMissingUserIds: string[];
 } {
   const users = (state.users || []).filter(u => (u.isActive ?? u.active) !== false);
   const salaryProfiles = state.salaryProfiles || [];
@@ -327,13 +365,16 @@ export function executePayrollRun(
   const invoices = state.invoices || [];
   const targets = state.salesTargets || [];
   const plans = (state.commissionPlans || []).filter(plan => plan.isActive);
-  const plan = plans.length === 1 ? plans[0] : undefined;
   const postedStatuses = new Set(['PAID','PARTIAL','UNPAID','OVERDUE','POSTED','FINAL']);
 
   const runId = generateId();
   const payslips: Payslip[] = [];
   const settledAdvanceIds: string[] = [];
   const skippedUserIds: string[] = [];
+  const commissionUnavailableUserIds: string[] = [];
+  const commissionEvidenceMissingUserIds: string[] = [];
+  const commissionTargetMissingUserIds: string[] = [];
+  const commissionPlanMissingUserIds: string[] = [];
 
   for (const user of users) {
     // Select only a policy effective on the first day of the payroll period.
@@ -375,17 +416,31 @@ export function executePayrollRun(
     });
     // Never calculate commission from gross invoice headers. Accept only an
     // explicitly reconciled seller-period net sales slice from finance.
-    const verifiedSellerSales = financialEvidence?.ledgerReconciled === true
-      && financialEvidence.periodMonth === periodMonth
-      ? financialEvidence.netSalesBySeller[user.id] : undefined;
-    const realizedSales = typeof verifiedSellerSales === 'number'
-      && Number.isFinite(verifiedSellerSales) && verifiedSellerSales >= 0
+    const evidenceReady = financialEvidence?.ledgerReconciled === true && financialEvidence.periodMonth === periodMonth;
+    const verifiedSellerSales = evidenceReady ? financialEvidence.netSalesBySeller[user.id] : undefined;
+    const realizedSales = typeof verifiedSellerSales === 'number' && Number.isSafeInteger(verifiedSellerSales) && verifiedSellerSales >= 0
       ? verifiedSellerSales : null;
-    // هدف فروش واقعی کاربر؛ نبود هدف ⇒ پورسانت صفر (نه هدف فرضی).
-    const userTarget = Number(targets.find(t => t.userId === user.id && t.periodMonth === periodMonth)?.revenueTargetRials);
-    const commissionCalc = realizedSales !== null && Number.isFinite(userTarget) && userTarget > 0
+    const matchingTargets = targets.filter(t => t.userId === user.id && t.periodMonth === periodMonth
+      && (t.scopeType === undefined || t.scopeType === 'USER')
+      && (t.kpiCode === undefined || t.kpiCode === 'NET_SALES_IRR')
+      && t.approvalStatus === 'APPROVED' && !t.productBrand && !t.territoryId
+      && Number.isSafeInteger(t.revenueTargetRials) && t.revenueTargetRials > 0);
+    const userTarget = matchingTargets.length === 1 ? matchingTargets[0].revenueTargetRials : null;
+    const plan = resolveCommissionPlanForSeller(plans, user, periodMonth);
+    let commissionCalculationStatus: NonNullable<Payslip['commissionCalculationStatus']>;
+    if (!evidenceReady) commissionCalculationStatus = 'UNVERIFIED';
+    else if (realizedSales === null) commissionCalculationStatus = 'SELLER_SALES_UNAVAILABLE';
+    else if (matchingTargets.length === 0) commissionCalculationStatus = 'TARGET_MISSING';
+    else if (matchingTargets.length > 1) commissionCalculationStatus = 'TARGET_AMBIGUOUS';
+    else if (!plan) commissionCalculationStatus = 'PLAN_MISSING';
+    else commissionCalculationStatus = 'CALCULATED';
+    const commissionCalc = commissionCalculationStatus === 'CALCULATED' && realizedSales !== null && userTarget !== null
       ? calculateCommissionForSeller(realizedSales, userTarget, plan)
       : { achievementPercent: 0, ratePercent: 0, commissionAmountRials: 0 };
+    if (commissionCalculationStatus !== 'CALCULATED') commissionUnavailableUserIds.push(user.id);
+    if (commissionCalculationStatus === 'UNVERIFIED' || commissionCalculationStatus === 'SELLER_SALES_UNAVAILABLE') commissionEvidenceMissingUserIds.push(user.id);
+    if (commissionCalculationStatus === 'TARGET_MISSING' || commissionCalculationStatus === 'TARGET_AMBIGUOUS') commissionTargetMissingUserIds.push(user.id);
+    if (commissionCalculationStatus === 'PLAN_MISSING') commissionPlanMissingUserIds.push(user.id);
 
     const payslip = generateEmployeePayslip({
       runId,
@@ -397,6 +452,7 @@ export function executePayrollRun(
       approvedOvertimeHours: 0,
       approvedMissionDays: 0,
       commissionRials: commissionCalc.commissionAmountRials,
+      commissionCalculationStatus,
       activeAdvanceRequest: activeAdvance
     });
 
@@ -425,7 +481,7 @@ export function executePayrollRun(
     idempotencyKey: `PAYROLL_RUN_${periodMonth}_${dailyBasis}`
   };
 
-  return { run, payslips, settledAdvanceIds, skippedUserIds };
+  return { run, payslips, settledAdvanceIds, skippedUserIds, commissionUnavailableUserIds, commissionEvidenceMissingUserIds, commissionTargetMissingUserIds, commissionPlanMissingUserIds };
 }
 
 export function simulatePerformanceAdjustment(input: {

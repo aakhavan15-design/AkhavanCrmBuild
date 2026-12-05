@@ -1,5 +1,6 @@
 import type { AppState } from '../types.ts';
 import { OPERATIONS_CONFIG } from '../config/operations.ts';
+import { isRecordDeleted } from '../lib/recordLifecycle.ts';
 import { normalizePersianText } from '../lib/utils.ts';
 
 export type MentionEntityType = 'CUSTOMER' | 'STAFF' | 'CHECK' | 'INVOICE' | 'PRODUCT' | 'WAREHOUSE' | 'TASK' | 'QUOTE' | 'OPPORTUNITY' | 'CASE' | 'REQUEST' | 'UNKNOWN';
@@ -18,11 +19,11 @@ export function findMentionToken(text: string, caret = text.length): MentionToke
   return { start: at, end: caret, query };
 }
 
-function hasDeleted(item: Record<string, unknown>): boolean { 
-  return item?.isDeleted === true || Boolean(item?.deletedAt || item?.DeletedAtUtc); 
+function isRow(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function pick(item: unknown, keys: string[]): string { 
+function pick(item: Record<string, unknown>, keys: string[]): string {
   for (const key of keys) {
     if (item?.[key] !== undefined && item?.[key] !== null && String(item[key]).trim()) {
       return String(item[key]);
@@ -37,9 +38,10 @@ export function searchMentions(state: AppState, query: string, options: MentionS
   if (!q) return [];
   const found: MentionEntity[] = [];
   
-  const add = (items: unknown[] | undefined, type: MentionEntityType, source: MentionEntity['source'], nameKeys: string[], idKeys = ['id','code','erpId'], subtitleKeys: string[] = []) => {
-    for (const item of items || []) {
-      if (!item || hasDeleted(item)) continue;
+  const add = (items: unknown, type: MentionEntityType, source: MentionEntity['source'], nameKeys: string[], idKeys = ['id','code','erpId'], subtitleKeys: string[] = []) => {
+    if (!Array.isArray(items)) return;
+    for (const item of items) {
+      if (!isRow(item) || isRecordDeleted(item)) continue;
       const name = pick(item, nameKeys); 
       const id = pick(item, idKeys);
       if (!name || !id) continue;
@@ -58,15 +60,15 @@ export function searchMentions(state: AppState, query: string, options: MentionS
 
   add(state.accounts, 'CUSTOMER', 'CRM', ['name','companyName','displayName'], ['id','code','erpCode'], ['code','phone','city']);
   add(state.users, 'STAFF', 'CRM', ['name','fullName','username'], ['id','employeeCode'], ['roleId','phone','territoryId']);
-  add(state.cheques as Record<string, unknown>[], 'CHECK', 'ERP_MIRROR', ['number','chequeNumber','displayName','title'], ['id','erpId','number'], ['bankName','status','amount']);
-  add(state.invoices as Record<string, unknown>[], 'INVOICE', 'ERP_MIRROR', ['number','invoiceNumber','title','displayName'], ['id','erpId','number'], ['accountName','status','amount']);
-  add(state.externalProducts as Record<string, unknown>[], 'PRODUCT', 'ERP_MIRROR', ['name','title','sku','code'], ['id','sku','code'], ['category','brand']);
-  add(state.tasks as Record<string, unknown>[], 'TASK', 'CRM', ['title','name'], ['id','code'], ['status','dueDate']);
-  add(state.quotes as Record<string, unknown>[], 'QUOTE', 'CRM', ['quoteNumber','number','title','name'], ['id','quoteNumber','number'], ['status','accountId']);
-  add((state as Record<string, unknown>).opportunities, 'OPPORTUNITY', 'CRM', ['title','name','number'], ['id','code','number'], ['status','accountName','accountId','stage']);
-  add((state as Record<string, unknown>).cases, 'CASE', 'CRM', ['title','subject','name','number'], ['id','code','number'], ['status','priority','accountName','accountId']);
-  add((state as Record<string, unknown>).requests ?? (state as Record<string, unknown>).internalRequests ?? (state as Record<string, unknown>).onboardingApplications, 'REQUEST', 'CRM', ['title','subject','name','requestNumber'], ['id','code','requestNumber'], ['status','type','requestType']);
-  add((state as Record<string, unknown>).warehouses, 'WAREHOUSE', 'ERP_MIRROR', ['name','title','code','warehouseName'], ['id','code','erpId'], ['code','city','status']);
+  add(state.cheques, 'CHECK', 'ERP_MIRROR', ['number','chequeNumber','displayName','title'], ['id','erpId','number'], ['bankName','status','amount']);
+  add(state.invoices, 'INVOICE', 'ERP_MIRROR', ['number','invoiceNumber','title','displayName'], ['id','erpId','number'], ['accountName','status','amount']);
+  add(state.externalProducts, 'PRODUCT', 'ERP_MIRROR', ['name','title','sku','code'], ['id','sku','code'], ['category','brand']);
+  add(state.tasks, 'TASK', 'CRM', ['title','name'], ['id','code'], ['status','dueDate']);
+  add(state.quotes, 'QUOTE', 'CRM', ['quoteNumber','number','title','name'], ['id','quoteNumber','number'], ['status','accountId']);
+  add(state.opportunities, 'OPPORTUNITY', 'CRM', ['title','name','number'], ['id','code','number'], ['status','accountName','accountId','stage']);
+  add(state.cases, 'CASE', 'CRM', ['title','subject','name','number'], ['id','code','number'], ['status','priority','accountName','accountId']);
+  add(state.requests ?? state.internalRequests ?? state.onboardingApplications, 'REQUEST', 'CRM', ['title','subject','name','requestNumber'], ['id','code','requestNumber'], ['status','type','requestType']);
+  add(state.warehouses, 'WAREHOUSE', 'ERP_MIRROR', ['name','title','code','warehouseName'], ['id','code','erpId'], ['code','city','status']);
 
   const typeRank = (type: MentionEntityType) => options.preferredTypes?.indexOf(type) ?? -1;
   return found.sort((a,b) => {

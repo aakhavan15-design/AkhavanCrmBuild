@@ -1,5 +1,6 @@
 import { externalIdentityKey, upsertExternalRecords } from './phase2Flow.ts';
 import type { ERPImportRecord } from './erpContracts';
+import { normalizeErpPriceClasses, normalizeErpPositiveInt } from './cpqEngine.ts';
 
 export type ErpEntityType =
   | 'SALES_ORDER' | 'INVOICE'
@@ -55,9 +56,18 @@ function normalizeRecord(entityType: ErpEntityType, source: ErpImportRecord) {
   const productTax = entityType === 'PRODUCT'
     ? { taxRatePercent: (source.taxRatePercent == null || String(source.taxRatePercent).trim() === '' || !Number.isFinite(Number(source.taxRatePercent))) ? null : Number(source.taxRatePercent) }
     : {};
+  // کف، تعداد در کارتن و ۵ کلاس قیمت: فقط عدد صحیح مثبت ریالی؛ نامعتبر ⇒ null/حذف (هرگز صفر یا حدس).
+  const productPricing = entityType === 'PRODUCT'
+    ? {
+        floorPrice: null, // legacy independent floor is not the selected per-product ERP price class
+        unitsPerCarton: normalizeErpPositiveInt(source.unitsPerCarton),
+        priceClasses: normalizeErpPriceClasses(source as Record<string, unknown>)
+      }
+    : {};
   return {
     ...source,
     ...productTax,
+    ...productPricing,
     id: String(source.id ?? `${sourceSystemCode}:${entityType}:${externalId}`),
     tenantId,
     sourceSystemCode,
@@ -77,8 +87,9 @@ export function planErpImport(state: Record<string, unknown>, entityType: ErpEnt
   const rawExisting = Array.isArray(state[collectionName]) ? state[collectionName] : [];
   const existing = rawExisting.map((record: Record<string, unknown>) => {
     const externalId = record?.externalId ?? record?.externalOrderId ?? record?.externalInvoiceId ?? record?.externalCreditNoteId;
-    if (!externalId || !record?.tenantId || !record?.sourceSystemCode) return record;
-    return normalizeRecord(entityType, { ...record, externalId, tenantId: record.tenantId, sourceSystemCode: record.sourceSystemCode });
+    const { tenantId, sourceSystemCode } = record ?? {};
+    if (typeof externalId !== 'string' || typeof tenantId !== 'string' || typeof sourceSystemCode !== 'string') return record;
+    return normalizeRecord(entityType, { ...record, externalId, tenantId, sourceSystemCode });
   }).map((record: unknown, index: number) => record ?? rawExisting[index]);
   const normalized = incoming.map(record => normalizeRecord(entityType, record));
   const invalid = normalized.filter(record => record === null).length;

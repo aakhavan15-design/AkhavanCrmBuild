@@ -1,5 +1,5 @@
 import type { GeoPoint, GeoPolygonGeometry } from '../types';
-import { isPointInsideZone, readCustomerGeoPoint, validateZonePolygon } from './geoIntelligence';
+import { isPointInsideZone, readCustomerGeoPoint, validateZonePolygon } from './geoIntelligence.ts';
 
 /** Advisory boundaries never alter ERP-assigned route membership or official tour order. */
 export interface GeoCustomer { id:string; name:string; [key:string]:unknown }

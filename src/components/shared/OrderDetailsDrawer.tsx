@@ -11,7 +11,7 @@ import { Card } from '../ui/Card';
 import { useCan } from '../../hooks/useCan';
 import { useDataQuery } from '../../hooks/useDataProvider';
 import { estimateInvoiceRemaining } from '../../services/agingBuckets';
-import { computeQuoteTax } from '../../lib/taxRate';
+import { computeQuoteTax, nonnegativeAmount, quoteLineAmount } from '../../lib/taxRate';
 
 interface OrderDetailsDrawerProps {
   isOpen: boolean;
@@ -54,24 +54,23 @@ export function OrderDetailsDrawer({
     return state.users.find((u) => u.id === quote.ownerId) || null;
   }, [quote, state.users]);
 
-  const relatedInvoices = useMemo(() => {
-    if (!quote) return [];
-    return (state.invoices || []).filter(
-      (inv) => inv.quoteId === quote.id || (inv.accountId === quote.accountId && inv.quoteNumber === quote.quoteNumber)
-    );
-  }, [quote, state.invoices]);
+  const { can: canDrawer, canOn } = useCan(state);
+  const canSeeLedger = canDrawer('finance', 'VIEW');
+  const visibleInvoices = useMemo(() => canSeeLedger
+    ? (state.invoices || []).filter(invoice => canOn('finance', 'VIEW', invoice)) : [], [canSeeLedger, canOn, state.invoices]);
+  const relatedInvoices = useMemo(() => quote ? visibleInvoices.filter(invoice =>
+    invoice.quoteId === quote.id || (Boolean(quote.quoteNumber) && invoice.accountId === quote.accountId && invoice.quoteNumber === quote.quoteNumber)
+  ) : [], [quote, visibleInvoices]);
 
   const quoteAuditLogs = useMemo(() => {
     if (!quote) return [];
     return (state.auditLogs || []).filter(
-      (log: Record<string, unknown>) =>
+      log =>
         log.entityId === quote.id || (log.entityType === 'QUOTE' && String(log.details || '').includes(quote.quoteNumber))
     );
   }, [quote, state.auditLogs]);
 
   // مانده هر فاکتور «تخمینی» است: مانده دفتری مشتری از آخرین فاکتور به عقب (LIFO) پخش می‌شود؛ نه از وضعیت/پرداخت فاکتور.
-  const { can: canDrawer } = useCan(state);
-  const canSeeLedger = canDrawer('finance', 'VIEW');
   const ledgerLineCount = Array.isArray(state.journalLines) ? state.journalLines.length : 0;
   const { data: ledgerBalances, error: ledgerError } = useDataQuery(
     async provider => (canSeeLedger && isOpen && quote ? provider.getDetailSubsidiaryBalances({ role:'RECEIVABLE' }) : null),
@@ -81,31 +80,29 @@ export function OrderDetailsDrawer({
   const availableLedgerBalances = ledgerError ? { status: 'UNAVAILABLE' as const, source: getActiveDataProvider().name, balances: [], reason: ledgerError.message } : ledgerBalances;
   // همهٔ فاکتورهای مشتری باید در تخصیص بیایند (نه فقط فاکتورهای این سفارش) تا ترتیب LIFO درست باشد.
   const invoiceRemaining = useMemo(
-    () => (canSeeLedger && customer ? estimateInvoiceRemaining(availableLedgerBalances, [customer], state.invoices || []) : new Map<string, number | null>()),
-    [canSeeLedger, customer, availableLedgerBalances, state.invoices]
+    () => (canSeeLedger && customer ? estimateInvoiceRemaining(availableLedgerBalances, [customer], visibleInvoices) : new Map<string, number | null>()),
+    [canSeeLedger, customer, availableLedgerBalances, visibleInvoices]
   );
 
   if (!isOpen || !quote) return null;
 
-  const totalLinesAmount = (quote.lines || []).reduce((sum, line) => {
-    const lTotal = Number.isFinite(line.lineTotal) ? line.lineTotal : line.unitPrice * line.quantity;
-    return sum + (Number.isFinite(lTotal) && lTotal >= 0 ? lTotal : 0);
-  }, 0);
-
-  const appliedDiscount = Number(quote.discountAmount || 0);
-  // نرخ مالیات هاردکد نیست: نرخ هر کالا از ERP، سپس نرخ جایگزین تنظیمات؛ نبود نرخ ⇒ نامشخص.
-  const productsById = new Map((state.externalProducts || []).map(p => [p.id, p]));
-  const orgTaxPercent = ((state.settings as Record<string, any> | undefined)?.orgConfig || {}).taxRatePercent;
-  const vatTax = computeQuoteTax(quote.lines || [], appliedDiscount, productsById, orgTaxPercent).amount;
-  const storedTotal = Number(quote.totalAmount);
-  const finalPayable: number | null = Number.isFinite(storedTotal) && storedTotal > 0 ? storedTotal : vatTax === null ? null : totalLinesAmount - appliedDiscount + vatTax;
-
-  // مانده/پرداخت‌شدهٔ این سفارش = مجموع سهم LIFO فاکتورهای همین سفارش؛ اگر مانده دفتری موجود نباشد «نامشخص».
-  const relatedTotal = relatedInvoices.reduce((sum, inv) => sum + Number(inv.totalAmount ?? inv.amount ?? 0), 0);
+  const lineAmounts = (quote.lines || []).map(quoteLineAmount);
+  const totalLinesAmount = lineAmounts.length && lineAmounts.every(value => value !== null)
+    ? nonnegativeAmount(lineAmounts.reduce((sum, value) => sum + value, 0)) : null;
+  const appliedDiscount = nonnegativeAmount(quote.discountAmount);
+  const productsById = new Map((state.externalProducts || []).map(product => [product.id, product]));
+  const vatTax = quote.taxAmount !== undefined ? nonnegativeAmount(quote.taxAmount)
+    : appliedDiscount === null ? null : computeQuoteTax(quote.lines || [], appliedDiscount, productsById, state.settings?.orgConfig?.taxRatePercent).amount;
+  const finalPayable = nonnegativeAmount(quote.totalAmount) ?? (
+    totalLinesAmount === null || vatTax === null || appliedDiscount === null ? null
+      : nonnegativeAmount(totalLinesAmount - appliedDiscount + vatTax));
+  const invoiceAmounts = relatedInvoices.map(invoice => nonnegativeAmount(invoice.totalAmount ?? invoice.amount));
+  const relatedTotal = invoiceAmounts.every(value => value !== null)
+    ? nonnegativeAmount(invoiceAmounts.reduce((sum, value) => sum + value, 0)) : null;
   const relatedRemainingParts = relatedInvoices.map(inv => invoiceRemaining.get(inv.id) ?? null);
   const relatedRemaining: number | null = relatedInvoices.length > 0 && relatedRemainingParts.every(v => v !== null)
     ? relatedRemainingParts.reduce<number>((sum, v) => sum + (v as number), 0) : null;
-  const paidAmount: number | null = relatedRemaining === null ? null : Math.max(0, relatedTotal - relatedRemaining);
+  const paidAmount: number | null = relatedTotal === null || relatedRemaining === null ? null : nonnegativeAmount(relatedTotal - relatedRemaining);
 
 
   return (
@@ -149,7 +146,7 @@ export function OrderDetailsDrawer({
                       ? 'warning'
                       : quote.status === 'REJECTED'
                       ? 'danger'
-                      : 'secondary'
+                      : 'neutral'
                   }
                   size="sm"
                 >
@@ -234,7 +231,7 @@ export function OrderDetailsDrawer({
             { id: 'CUSTOMER', label: 'مشخصات مشتری و تحویل' },
             { id: 'PAYMENT', label: 'وضعیت تسویه و پرداخت' },
             { id: 'HISTORY', label: 'سابقه و گردش کار' },
-          ].map((tab) => (
+          ].filter(tab => tab.id !== 'PAYMENT' || canSeeLedger).map((tab) => (
             <button
               key={tab.id}
               type="button"
@@ -270,7 +267,7 @@ export function OrderDetailsDrawer({
                   <div className="divide-y divide-border/70">
                     {quote.lines.map((line, idx) => {
                       const product = state.externalProducts.find((p) => p.id === line.productId);
-                      const lineTot = Number.isFinite(line.lineTotal) ? line.lineTotal : line.unitPrice * line.quantity;
+                      const lineTot = quoteLineAmount(line);
 
                       return (
                         <div key={line.id || idx} className="p-3.5 flex flex-col sm:flex-row justify-between sm:items-center gap-2 hover:bg-canvas/40 transition-colors">
@@ -288,11 +285,11 @@ export function OrderDetailsDrawer({
                             </div>
                             <div className="text-caption text-text-secondary mt-1 flex items-center gap-3">
                               <span>
-                                تعداد: <strong className="font-mono text-text-main">{Number(line.quantity || 1).toLocaleString('fa-IR')}</strong>
+                                تعداد: <strong className="font-mono text-text-main">{nonnegativeAmount(line.quantity)?.toLocaleString('fa-IR') ?? 'نامشخص'}</strong>
                               </span>
                               <span>·</span>
                               <span>
-                                نرخ واحد: <strong className="font-mono text-text-main">{formatCurrency(line.unitPrice)}</strong> ریال
+                                نرخ واحد: <strong className="font-mono text-text-main">{nonnegativeAmount(line.unitPrice) === null ? 'نامشخص' : formatCurrency(line.unitPrice)}</strong> ریال
                               </span>
                               {line.discountPercent ? (
                                 <>
@@ -305,7 +302,7 @@ export function OrderDetailsDrawer({
 
                           <div className="text-end shrink-0">
                             <div className="text-compact font-bold font-mono text-text-main">
-                              {formatCurrency(lineTot)} ریال
+                              {lineTot === null ? 'نامشخص' : formatCurrency(lineTot)} ریال
                             </div>
                             {line.marginPercent !== undefined && (
                               <span className="text-micro text-text-secondary">
@@ -328,18 +325,18 @@ export function OrderDetailsDrawer({
 
                 <div className="flex justify-between text-xs text-text-secondary">
                   <span>جمع ناخالص اقلام:</span>
-                  <span className="font-mono text-text-main font-semibold">{formatCurrency(totalLinesAmount)} ریال</span>
+                  <span className="font-mono text-text-main font-semibold">{totalLinesAmount === null ? 'نامشخص' : formatCurrency(totalLinesAmount)} ریال</span>
                 </div>
 
                 <div className="flex justify-between text-xs text-text-secondary">
                   <span>تخفیف‌های اعمال‌شده:</span>
                   <span className="font-mono text-danger font-semibold">
-                    {appliedDiscount > 0 ? `- ${formatCurrency(appliedDiscount)}` : '۰'} ریال
+                    {appliedDiscount === null ? 'نامشخص' : appliedDiscount > 0 ? `- ${formatCurrency(appliedDiscount)}` : '۰'} ریال
                   </span>
                 </div>
 
                 <div className="flex justify-between text-xs text-text-secondary">
-                  <span>مالیات بر ارزش افزوده (به‌تفکیک نرخ کالا):</span>
+                  <span>مالیات بر ارزش افزوده {quote.taxAmount === undefined && vatTax !== null ? '(برآورد با نرخ فعلی)' : ''}</span>
                   <span className="font-mono text-text-main font-semibold">{vatTax === null ? 'نامشخص' : `${formatCurrency(vatTax)} ریال`}</span>
                 </div>
 
@@ -454,7 +451,7 @@ export function OrderDetailsDrawer({
           )}
 
           {/* TAB 3: PAYMENT & SETTLEMENT */}
-          {activeTab === 'PAYMENT' && (
+          {activeTab === 'PAYMENT' && canSeeLedger && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-2xl border border-border bg-white p-3.5">
@@ -494,12 +491,12 @@ export function OrderDetailsDrawer({
                         <div>
                           <strong className="font-mono text-text-main">{inv.invoiceNumber || inv.id}</strong>
                           <span className="text-caption text-text-secondary block mt-0.5">
-                            تاریخ: {formatAppDate(inv.createdAt, state.settings?.locale)}
+                            تاریخ: {formatAppDate(inv.date || inv.createdAt, state.settings?.locale)}
                           </span>
                         </div>
                         <div className="text-end">
                           <span className="font-bold font-mono text-text-main block">
-                            {formatCurrency(inv.totalAmount ?? inv.amount)} ریال
+                            {nonnegativeAmount(inv.totalAmount ?? inv.amount) === null ? 'نامشخص' : formatCurrency(inv.totalAmount ?? inv.amount)} ریال
                           </span>
                           <span className="text-micro text-text-muted">{getPersianStatusLabel(inv.status)}</span>
                           <span className="text-micro text-danger block">مانده (تخمینی): {invoiceRemaining.get(inv.id) == null ? 'نامشخص' : `${formatCurrency(invoiceRemaining.get(inv.id) as number)} ریال`}</span>
@@ -526,7 +523,7 @@ export function OrderDetailsDrawer({
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {quoteAuditLogs.map((log: Record<string, unknown>, idx: number) => (
+                    {quoteAuditLogs.map((log, idx) => (
                       <div key={log.id as string || idx} className="flex items-start gap-2.5 text-xs">
                         <Clock size={14} className="text-primary shrink-0 mt-0.5" />
                         <div className="min-w-0 flex-1">

@@ -12,6 +12,7 @@ export const FINANCE_STATUS_LABEL: Record<FinanceRequestStatus, string> = { SUBM
 export type FinanceErpStatus = 'NOT_CONFIGURED';
 export interface FinanceRequestRecord {
   id: string; kind: FinanceRequestKind; payeeName: string; amount: number; reason: string; dueDate?: string; accountId?: string;
+  requestNumber?: string;
   status: FinanceRequestStatus; requestedBy?: string; requestedAt: string; erpStatus: FinanceErpStatus; idempotencyKey: string;
   decidedBy?: string; decidedAt?: string; decisionNote?: string; resubmittedAt?: string; deletedAt?: string | null;
   /** طبقه‌بندی ساده ماهیت پرداخت (Smart Accounting Classification) — اختیاری برای سازگاری با رکوردهای قدیمی */

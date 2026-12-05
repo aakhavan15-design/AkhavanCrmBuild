@@ -265,7 +265,7 @@ export function AuditWorkspace({ state }: { state: AppState }) {
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-xs font-bold text-text-main">{issue.entityLabel}</span><span className="text-micro text-text-muted">شناسه رکورد: {issue.entityId}</span><span className="text-micro text-text-muted">قانون: {issue.ruleCode}</span></div>
                   <p className="text-xs leading-6 text-text-secondary">{issue.message}</p>
                   {issue.suggestion && <p className="text-xs leading-6 text-primary">پیشنهاد بررسی: {issue.suggestion}</p>}
-                  {issue.evidence && <details className="text-micro text-text-muted"><summary className="cursor-pointer py-1 font-bold">مشاهده شواهد فنی</summary><pre className="mt-1 overflow-x-auto rounded-lg bg-sunken p-2 text-[10px]" dir="ltr">{JSON.stringify(issue.evidence, null, 2)}</pre></details>}
+                  {issue.evidence && <details className="text-micro text-text-muted"><summary className="cursor-pointer py-1 font-bold">مشاهده شواهد فنی</summary><pre className="mt-1 overflow-x-auto rounded-lg bg-sunken p-2 text-micro" dir="ltr">{JSON.stringify(issue.evidence, null, 2)}</pre></details>}
                 </article>)}
               </div>}
             {findings.length > 100 && <p className="text-center text-micro text-text-muted">۱۰۰ مورد اول نمایش داده شده‌اند؛ برای بررسی کامل باید صفحه‌بندی سمت سرور به موتور افزوده شود.</p>}

@@ -509,6 +509,8 @@ export function generateSeedData(options: { includeDemo?: boolean } = {}): AppSt
       {
         id: 'camp-base-1',
         name: 'جشنواره توزیع روغن و برنج بهاره',
+        ownerId: '',
+        createdAt: todayStr,
         status: 'ACTIVE',
         description: '۳ درصد تخفیف نقدی برای سفارشات حجمی بالاتر از ۵۰ میلیون ریال',
         targetAudience: 'فروشگاه‌های زنجیره‌ای و هایپرمارکت‌ها',

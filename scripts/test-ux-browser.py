@@ -1,13 +1,14 @@
 """Playwright UX smoke against a local build. All API traffic is intercepted."""
 import argparse
+import base64
 import re
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeout, expect, sync_playwright
 
 
-def create_session(browser, origin, width, permissions):
+def create_session(browser, origin, width, permissions, collections=None):
     height = 790
     context = browser.new_context(
         viewport={"width": width, "height": height},
@@ -38,7 +39,7 @@ def create_session(browser, origin, width, permissions):
                 },
             })
         if url.path == "/api/v1/state/snapshot":
-            return route.fulfill(json={"collections": {}, "singletons": {}, "serverVersion": 1})
+            return route.fulfill(json={"collections": collections or {}, "singletons": {}, "serverVersion": 1})
         if url.path == "/api/v1/state/sync":
             return route.fulfill(json={"ok": True, "upserted": 0, "deleted": 0, "serverVersion": 1, "rejected": []})
         if url.path == "/api/v1/ledger/balances":
@@ -203,6 +204,142 @@ def test_design_system(browser, origin, screenshot_dir):
         context.close()
 
 
+def test_order_acknowledgement(browser, origin, width):
+    collections = {
+        "accounts": [{"id": "fixture-customer", "name": "مشتری آزمون", "ownerId": "user-ux", "priceClassCode": "PRICE_CLASS_2"}],
+        "externalProducts": [{"id": "fixture-product", "name": "کالای آزمون", "sku": "FIXTURE-P1", "unitsPerCarton": 6,
+                              "currencyCode": "IRR", "priceClasses": {"PRICE_CLASS_2": {"unitPrice": 1000, "currencyCode": "IRR"}}}],
+    }
+    context, page, errors = create_session(browser, origin, width, ["accounts.view", "quotes.view", "quotes.create", "internal.view"], collections)
+    attempts = []
+
+    def sync(route):
+        orders = (route.request.post_data_json or {}).get("upserts", {}).get("salesOrders", [])
+        rejected = []
+        if orders:
+            attempts.extend(row["id"] for row in orders)
+            if len(attempts) == 1:
+                rejected = [{"collection": "salesOrders", "id": attempts[0], "reason": "FIXTURE_REJECTION"}]
+        return route.fulfill(json={"ok": True, "upserted": len(orders) - len(rejected), "deleted": 0,
+                                   "serverVersion": 1 + len(attempts), "rejected": rejected})
+
+    page.route(origin.rstrip("/") + "/api/v1/state/sync", sync)
+    try:
+        sign_in(page, origin)
+        navigate(page, "/operations?tab=orders")
+        page.get_by_role("button", name="سفارش جدید").click()
+        dialog = page.get_by_role("dialog", name="ثبت سفارش عادی")
+        for field, value in [("انتخاب مشتری", "مشتری آزمون"), ("انتخاب کالا برای سفارش", "کالای آزمون")]:
+            dialog.get_by_role("button", name=field).click()
+            dialog.get_by_role("option", name=re.compile(value)).click()
+        quantity = dialog.get_by_role("textbox", name="تعداد کارتن یا واحد پایه")
+        quantity.fill("۲")
+        quantity.press("Tab")
+        dialog.get_by_role("button", name="افزودن", exact=True).click()
+        expect(dialog.get_by_text(re.compile(r"۱۲[٬,]۰۰۰ ریال")).first).to_be_visible()
+        dialog.get_by_role("button", name="ذخیره پیش‌نویس CRM").click()
+        expect(dialog.get_by_text("پایگاه دادهٔ CRM هنوز ذخیره را تأیید نکرده است.", exact=False)).to_be_visible()
+        dialog.get_by_role("button", name="تلاش مجدد برای ذخیره").click()
+        expect(dialog).to_have_count(0)
+        expect(page.get_by_text("پیش‌نویس در پایگاه دادهٔ CRM تأیید شد.", exact=False)).to_be_visible()
+        assert len(attempts) == 2 and attempts[0] == attempts[1], attempts
+        assert not errors, errors
+        print(f"PASS draft save and retry {width}px · same record ID and visible acknowledgment")
+    finally:
+        context.close()
+
+
+def test_sales_definition_routes(browser, origin):
+    for permitted in (True, False):
+        rights = ["accounts.view", "quotes.view"] + (["internal.view"] if permitted else [])
+        context, page, errors = create_session(browser, origin, 1440, rights)
+        try:
+            sign_in(page, origin)
+            for label, tab, alias in [
+                ("اهداف و تحقق فروش", "sales-targets", "fin-targets"),
+                ("طرح‌های پورسانت", "commissions", "fin-commission"),
+            ]:
+                navigate(page, "/workspace/sales")
+                tile = page.get_by_role("button", name=re.compile("^" + label))
+                search = page.get_by_role("textbox", name="جست‌وجو در مشتریان و فروش")
+                search.fill(label)
+                if permitted:
+                    tile.click()
+                    expect(page).to_have_url(re.compile(r"/definitions\?tab=" + tab))
+                    navigate(page, "/planned?item=" + alias)
+                    expect(page).to_have_url(re.compile(r"/definitions\?tab=" + tab))
+                else:
+                    expect(tile).to_have_count(0)
+                    navigate(page, "/definitions?tab=" + tab)
+                    expect(page.get_by_text("دسترسی به این بخش مجاز نیست", exact=True)).to_be_visible()
+                    navigate(page, "/planned?item=" + alias)
+                    expect(page.get_by_text("بخش پیدا نشد", exact=True)).to_be_visible()
+            assert not errors, errors
+            print(f"PASS sales definitions · {'authorized' if permitted else 'unauthorized'} tiles and deep links")
+        finally:
+            context.close()
+
+
+def test_route_map_drilldown(browser, origin, width):
+    context, page, errors = create_session(browser, origin, width, ["accounts.view", "geo.view", "internal.view"])
+    route_id = "11111111-1111-4111-8111-111111111111"
+    detail_queries = []
+    requests = []
+
+    def report(route):
+        url = urlsplit(route.request.url)
+        params = parse_qs(url.query)
+        requests.append(params)
+        if url.path.endswith("filter-options"):
+            return route.fulfill(json={"salesReps": [{"id": "R1", "name": "فروشنده آزمون"}], "supervisors": [],
+                                       "products": [], "suppliers": [], "brands": [], "categories": [], "unavailable": []})
+        if url.path.endswith("summary"):
+            row = {"routeId": route_id, "routeCode": "R1", "routeName": "مسیر آزمون",
+                   "location": {"latitude": 35.7, "longitude": 51.4}, "customerCount": 2 if params.get("salesRepIds") else 7,
+                   "activeCustomerCount": 1, "invoicedSales": 10000000, "missingCoordinateCount": 0, "metricAvailability": {}}
+            return route.fulfill(json={"rows": [row], "permittedMetrics": ["customerCount", "activeCustomerCount", "invoicedSales"], "caveats": []})
+        detail_queries.append(params)
+        return route.fulfill(json={"route": {"RouteId": route_id, "RouteCode": "R1", "RouteName": "مسیر آزمون"},
+                                   "customers": [{"id": "fixture-customer", "name": "مشتری آزمون", "latitude": 35.7, "longitude": 51.4,
+                                                  "status": "BOUGHT", "invoiceCount": 1}], "topProducts": [], "warnings": []})
+
+    tile = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")
+    page.route("https://tile.openstreetmap.org/**", lambda route: route.fulfill(content_type="image/gif", body=tile))
+    page.route(origin.rstrip("/") + "/api/v1/erp/route-map/**", report)
+    try:
+        sign_in(page, origin)
+        navigate(page, "/geo-intelligence?mode=operations")
+        atlas = page.get_by_role("region", name="اطلس تحلیلی مسیرهای فروش")
+        marker = atlas.get_by_role("button", name="R1 · مسیر آزمون", exact=True)
+        expect(marker).to_contain_text("۷ مشتری")
+        atlas.get_by_role("button", name="فیلتر پیشرفته").click()
+        atlas.get_by_role("button", name="فروشنده", exact=False).click()
+        atlas.get_by_role("checkbox", name="فروشنده آزمون").check()
+        expect(marker).to_contain_text("۲ مشتری")
+        atlas.get_by_role("button", name="بستن فیلترها").click()
+        atlas.get_by_role("button", name="فروش فاکتور قبل از برگشت", exact=True).click()
+        atlas.locator("button[aria-haspopup=listbox]").click()
+        atlas.get_by_role("option", name="فروش فاکتور قبل از برگشت", exact=True).click()
+        expect(marker).to_contain_text("ریال")
+        marker.click()
+        dialog = atlas.get_by_role("dialog", name="جزئیات مسیر")
+        expect(dialog.get_by_text("مشتری آزمون", exact=True)).to_be_visible()
+        assert detail_queries[0].get("salesRepIds") == ["R1"], detail_queries
+        before = len(requests)
+        dialog.get_by_role("button", name="نمایش مشتریان روی نقشه").click()
+        atlas.get_by_role("button", name="خوشهٔ ۱ مشتری").click()
+        pin = atlas.get_by_role("button", name="مشتری آزمون", exact=True)
+        pin.click()
+        expect(atlas.get_by_role("link", name="مشاهده جزئیات")).to_have_attribute("href", "/accounts/fixture-customer")
+        atlas.get_by_role("button", name="وضعیت خرید و ویزیت روی نقشه").click()
+        atlas.get_by_role("option", name="در بازه بدون ویزیت", exact=True).click()
+        expect(pin).to_have_count(0)
+        assert len(requests) == before and not errors, (requests, errors)
+        print(f"PASS atlas {width}px · pointer, filters, route to cluster to customer, stable queries")
+    finally:
+        context.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--origin", default="http://127.0.0.1:4198")
@@ -210,6 +347,7 @@ def main():
     parser.add_argument("--executable")
     parser.add_argument("--design-origin")
     parser.add_argument("--screenshots", type=Path)
+    parser.add_argument("--delivery", action="store_true", help="Run draft, permissions and map regression scenarios")
     args = parser.parse_args()
     if args.screenshots:
         args.screenshots.mkdir(parents=True, exist_ok=True)
@@ -223,6 +361,11 @@ def main():
                 test_floating_header(browser, args.origin, width)
             if args.design_origin:
                 test_design_system(browser, args.design_origin, args.screenshots)
+            if args.delivery:
+                for width in (390, 1440):
+                    test_order_acknowledgement(browser, args.origin, width)
+                    test_route_map_drilldown(browser, args.origin, width)
+                test_sales_definition_routes(browser, args.origin)
         finally:
             browser.close()
 

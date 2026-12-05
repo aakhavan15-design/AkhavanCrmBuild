@@ -108,8 +108,7 @@ export const AuthService = {
       accessTokenExpiresAt = Date.now() + Math.min(payload.expiresIn, 3600) * 1000;
       return { status: 'AUTHENTICATED', user, role, permissionSet };
     } catch {
-      // Demo/test-phase fallback (no backend yet). Never available in production builds unless
-      // VITE_ENABLE_DEMO_DATA=true is set explicitly at build time.
+      // The local fallback is compiled for Vite development only.
       if (!DEMO_AUTH_ENABLED) return { status: 'NETWORK_ERROR' };
       const normUser = username.toLowerCase();
       const validDemoUsers: Record<string, { id: string; name: string; roleId: string; roleName: string }> = {
@@ -122,8 +121,8 @@ export const AuthService = {
       if (demoUser && ['123456', 'akhavan123', 'admin123', '123', 'password'].includes(password)) {
         const uId = 'id' in demoUser ? demoUser.id : 'user-admin';
         const uName = 'name' in demoUser ? demoUser.name : 'کاربر اخوان';
-        const rId = 'roleId' in demoUser ? (demoUser as Record<string, unknown>).roleId : 'role-admin';
-        const rName = 'roleName' in demoUser ? (demoUser as Record<string, unknown>).roleName : 'مدیر سیستم';
+        const rId = typeof demoUser.roleId === 'string' ? demoUser.roleId : 'role-admin';
+        const rName = 'roleName' in demoUser && typeof demoUser.roleName === 'string' ? demoUser.roleName : 'مدیر سیستم';
         const role: Role = { id: rId, name: rName, visibilityScope: 'ORG' };
         const permissionSet: PermissionSet = { id: rId, name: rName, permissions: ['accounts.view','accounts.edit','leads.view','quotes.view','quotes.create','finance.view','settings.manage','cases.view','internal.view','geo.view'], fieldPermissions: {} };
         const user: UserAccount = { id: uId, name: uName, username: normUser, roleId: rId, permissionSetId: rId, isActive: true, active: true };

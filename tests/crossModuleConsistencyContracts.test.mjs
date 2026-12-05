@@ -26,7 +26,11 @@ assert.ok(receivableEngine.includes('paymentAllocations') || receivableEngine.in
 assert.ok(reportPanels.includes('paymentAllocations') || reportsWs.includes('portPaymentAllocations') || reportsWs.includes('paymentAllocations'), 'reports consume allocations');
 
 // --- Returns must require financial confirmation (no silent inclusion) ---
-assert.ok(reportPanels.includes('financialDocumentConfirmed'), 'returns analytics gate on financial confirmation');
+const financialKernel = read('src/lib/financialMetricKernel.ts');
+assert.match(reportPanels, /buildNetSalesEvidence\(/);
+assert.match(reportPanels, /returnsVerified:state\.creditNoteSourceStatus === 'CONNECTED'/);
+assert.match(financialKernel, /\['POSTED','CONFIRMED','FINAL'\]\.includes\(String\(note.status/);
+assert.match(financialKernel, /note.sourceType !== 'ERP_MIRROR'/);
 
 // --- Metric registry is the KPI catalog (no parallel hard-coded targets in report UI) ---
 const registry = read('src/lib/metricRegistry.ts');
