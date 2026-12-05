@@ -32,19 +32,20 @@ export function evaluateAutomations(event: BusinessEvent, state: AppState, updat
     let conditionMet = true;
     if (rule.conditions && rule.conditions.length > 0) {
       conditionMet = rule.conditions.every(cond => {
-        if (!event.payload) return true;
+        if (!event.payload || !Object.hasOwn(event.payload, cond.field) || event.payload[cond.field] == null) return false;
         const val = event.payload[cond.field];
         if (cond.operator === '=') return val == cond.value;
         if (cond.operator === '!=') return val != cond.value;
         if (cond.operator === '>') return Number(val) > Number(cond.value);
         if (cond.operator === '<') return Number(val) < Number(cond.value);
-        return true;
+        return false;
       });
     }
 
     if (conditionMet) {
-      (rule.actions || []).forEach(action => {
-        enqueueJob(action.type, { ...action.payload, sourceEvent: event }, state, updateState);
+      (rule.actions || []).forEach((action, index) => {
+        const idempotencyKey = action.payload?.idempotencyKey ?? JSON.stringify(['rule', rule.id, event.id, index]);
+        enqueueJob(action.type, { ...action.payload, idempotencyKey, sourceEvent: event }, state, updateState);
       });
     }
   });
