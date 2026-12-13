@@ -1,0 +1,455 @@
+
+> akhavan-crm@0.12.63 quality:ux
+> bash scripts/quality-ux.sh
+
+Design System structural rules matched.
+PASS  tests/quoteDecisionContracts.test.mjs
+PASS  tests/personnelLearningChurnContracts.test.mjs
+PASS  tests/taskRequestWorkflowContracts.test.mjs
+PASS  tests/conversationScope.test.mjs
+PASS  tests/uxTransactionExperience.test.mjs
+PASS  tests/cashFlowRecoveryContracts.test.mjs
+PASS  tests/ledgerPnlQueryContracts.test.mjs
+PASS  tests/moneyIntelligenceContracts.test.mjs
+PASS  tests/financialFeedContracts.test.mjs
+PASS  tests/dataQueryRaceContracts.test.mjs
+PASS  tests/tableEngine.test.mjs
+PASS  tests/audit2026Contracts.test.mjs
+PASS  tests/customerSyncExperienceContracts.test.mjs
+PASS  tests/rbac.test.mjs
+PASS  tests/reminders.test.mjs
+PASS  tests/policy.test.mjs
+PASS  tests/receipt.test.mjs
+PASS  tests/onboarding.test.mjs
+PASS  tests/financeRequests.test.mjs
+PASS  tests/negotiationEngine.test.mjs
+PASS  tests/quoteLifecycle.test.mjs
+PASS  tests/rbacScopeContracts.test.mjs
+PASS  tests/operationsEngine.test.mjs
+PASS  tests/erpContracts.test.mjs
+PASS  tests/operationsWorkspaceAccessContracts.test.mjs
+PASS  tests/operationsSeed.test.mjs
+PASS  tests/rbac-configurability.test.mjs
+PASS  tests/geoIntelligence.test.mjs
+PASS  tests/geoWorkspaceContracts.test.mjs
+PASS  tests/collectionTaskOutcome.test.mjs
+PASS  tests/collectionTaskEvidence.test.mjs
+PASS  tests/geoCollectionReporting.test.mjs
+PASS  tests/receivableReconciliation.test.mjs
+PASS  tests/receivableCredits.test.mjs
+PASS  tests/creditNoteSqlContracts.test.mjs
+PASS  tests/accessibilityContracts.test.mjs
+PASS  tests/recordTaskActionContracts.test.mjs
+PASS  tests/phase01EmptyLoadingStateContracts.test.mjs
+PASS  tests/atmosphereContracts.test.mjs
+PASS  tests/domainIntegrationContracts.test.mjs
+PASS  tests/phase2Flow.test.mjs
+PASS  tests/erpImportService.test.mjs
+PASS  tests/auditRemediationContracts.test.mjs
+PASS  tests/recordLifecycle.test.mjs
+PASS  tests/taskIntelligence.test.mjs
+PASS  tests/mentionEngine.test.mjs
+PASS  tests/taskAccessEngine.test.mjs
+PASS  tests/erpContextService.test.mjs
+PASS  tests/taskArchitectureContracts.test.mjs
+PASS  tests/universalMentionsChat.test.mjs
+PASS  tests/formMentionPlacement.test.mjs
+PASS  tests/chatEntityPreviewContracts.test.mjs
+PASS  tests/taskSlaActions.test.mjs
+FAIL  tests/taskTriageWorkspaceContracts.test.mjs (Exit code 1)
+    '\n' +
+    "  const activeTasks = useMemo(() => visibleTasks.filter(task => !['COMPLETED','CANCELLED','CANCELED','VOID','DELETED'].includes(String(task.status || '').toUpperCase()) && (!activeAccountId || task.accountId === activeAccountId || task.customerId === activeAccountId)), [visibleTasks, activeAccountId]);\n" +
+    "  const canSeeCollectionLedger = can('finance', 'VIEW');\n" +
+    '  const ledgerLineTotal = Array.isArray(state.journalLines) ? state.journalLines.length : 0;\n' +
+    "  const { data: collectionLedger, error: collectionLedgerError } = useDataQuery(async provider => (canSeeCollectionLedger ? provider.getDetailSubsidiaryBalances({ role:'RECEIVABLE' }) : null), [canSeeCollectionLedger, ledgerLineTotal]);\n" +
+    '  const availableCollectionLedger = collectionLedgerError\n' +
+    "    ? { status: 'UNAVAILABLE' as const, source: getActiveDataProvider().name, balances: [], reason: collectionLedgerError.message }\n" +
+    '    : collectionLedger;\n' +
+    '  const collectionProfiles = useMemo(() => evaluateAllCustomerCollections(state, new Date(), availableCollectionLedger).profiles, [state.accounts, state.invoices, state.cheques, state.settings, (state as Record<string, unknown>).collectionPromises, availableCollectionLed'... 28823 more characters,
+  expected: /Completion\/reopen must pass through the workflow form/,
+  operator: 'match',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/taskActivity.test.mjs
+PASS  tests/taskWorkflow.test.mjs
+PASS  tests/internalWorkflow.test.mjs
+FAIL  tests/internalWorkflowWorkspaceContracts.test.mjs (Exit code 1)
+    '  useDeepLinkCreate(() => {\n' +
+    "    setPickQuery('');\n" +
+    "    setModal(canCreateGroup ? 'create' : 'dm');\n" +
+    "  }, rbac.canAccessWorkspace('groups'));\n" +
+    '\n' +
+    '  // ---- مجموعه گفتگوهایی که کاربر اجازه دیدن دارد (پیام مستقیم فقط برای طرفین) ----\n' +
+    '  const allGroups = state.groups || [];\n' +
+    '  // Conversation confidentiality is membership-based. Admin privileges manage groups; they do not grant implicit access to every private conversation.\n' +
+    '  const convs = useMemo(() => allGroups.filter(g => Array.isArray(g.memberIds) && g.memberIds.includes(me) && g.active !== false), [a'... 57512 more characters,
+  expected: /viewport\.addEventListener\('resize'/,
+  operator: 'match',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/taskWorkflowWorkspaceContracts.test.mjs
+PASS  tests/operationalExceptionCenter.test.mjs
+PASS  tests/collectionDeterminism.test.mjs
+PASS  tests/operationalExceptionAccessContracts.test.mjs
+PASS  tests/operationalExceptionDataQuality.test.mjs
+PASS  tests/sourceSurfaceAudit.test.mjs
+PASS  tests/backendSecurityContracts.test.mjs
+PASS  tests/authSecurityContracts.test.mjs
+PASS  tests/productionSeedSafety.test.mjs
+PASS  tests/churnPredictionService.test.mjs
+PASS  tests/interactiveTour.test.mjs
+PASS  tests/tourCoverageContracts.test.mjs
+FAIL  tests/b15_b18_truth_contracts.test.mjs (Exit code 1)
+    "    if (!canManage) return denied('ایجاد کمپین');\n" +
+    '    if (!state.currentUserId) return;\n' +
+    "    setFormError('');\n" +
+    "    const name = String(values.name || '').trim();\n" +
+    "    const description = String(values.description || '').trim();\n" +
+    "    const targetAudience = String(values.targetAudience || '').trim();\n" +
+    "    const startDate = String(values.startDate || '');\n" +
+    "    const endDate = String(values.endDate || '');\n" +
+    '    const segmentId = String(values.segment'... 20399 more characters,
+  expected: /فروش منتسب، نرخ تبدیل علّی، بودجه مصرف‌شده و ROI نمایش داده نمی‌شود/,
+  operator: 'match',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/phase2027ExperienceContracts.test.mjs
+PASS  tests/compactUiContracts.test.mjs
+FAIL  tests/mobileMinimalUiContracts.test.mjs (Exit code 1)
+    "            } else if (documentType === 'PERSONNEL_ID') {\n" +
+    "              navigate('/personnel-file');\n" +
+    '            }\n' +
+    '          }}\n' +
+    '        />\n' +
+    '      )}\n' +
+    '    </div>\n' +
+    '  );\n' +
+    '}\n',
+  expected: /se-floating-header[^'\"`]*\bsticky\b/,
+  operator: 'match',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/seedCoverageContracts.test.mjs
+FAIL  tests/designSystem2026Contracts.test.mjs (Exit code 1)
+    '  }, [step, selectedCustomerId, projectTitle, validUntilDays, lines, priceClassCode, discountPercent, applyTax, paymentTerms, deliveryTerms, quoteNotes, isOpen, updateState]);\n' +
+    '\n' +
+    '  if (!isOpen) return null;\n' +
+    '\n' +
+    '  const selectedCustomer = visibleAccounts.find(a => a.id === selectedCustomerId);\n' +
+    "  const customerOptions: SelectOption[] = visibleAccounts.map(account => ({ value: account.id, label: account.name, subLabel: [account.code, account.city, account.phone].filter(Boolean).join(' · '), keywords: [account.address, account.nationalId].filter(Boolean).join(' ') }));\n" +
+    '\n' +
+    '  // تراز نسبت به کلاس قیمت منتخب — منبع واحد: cpqEngine.computeOrderBalance (همان منطق نوار زندهٔ مرحلهٔ اقلام)\n' +
+    '  co'... 21636 more characters,
+  expected: /!Number\.isSafeInteger\(qty\) \|\| qty <= 0 \|\| !Number\.isFinite\(price\) \|\| price <= 0/,
+  operator: 'match',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/workspaceHierarchyContracts.test.mjs
+FAIL  tests/workspaceRedesignContracts.test.mjs (Exit code 1)
+    '  useDeepLinkCreate(() => {\n' +
+    "    setPickQuery('');\n" +
+    "    setModal(canCreateGroup ? 'create' : 'dm');\n" +
+    "  }, rbac.canAccessWorkspace('groups'));\n" +
+    '\n' +
+    '  // ---- مجموعه گفتگوهایی که کاربر اجازه دیدن دارد (پیام مستقیم فقط برای طرفین) ----\n' +
+    '  const allGroups = state.groups || [];\n' +
+    '  // Conversation confidentiality is membership-based. Admin privileges manage groups; they do not grant implicit access to every private conversation.\n' +
+    '  const convs = useMemo(() => allGroups.filter(g => Array.isArray(g.memberIds) && g.memberIds.includes(me) && g.active !== false), [a'... 57512 more characters,
+  expected: /نمایش گفتگوها/,
+  operator: 'match',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/workspaceContinuationContracts.test.mjs
+FAIL  tests/primaryWorkspaceRedesignContracts.test.mjs (Exit code 1)
+    '  };\n' +
+    '  const financeRequests: FinanceRequestRecord[] = ((state.financeRequests || []) as FinanceRequestRecord[]).filter((request) =>\n' +
+    "    !request.deletedAt && canOn('financeRequests', 'VIEW', getFinanceRecordScope(request))\n" +
+    '  );\n' +
+    '\n' +
+    '  const [showInvoiceModal, setShowInvoiceModal] = useState(false);\n' +
+    '  const [showChequeModal, setShowChequeModal] = useState(false);\n' +
+    '\n' +
+    '  const invoices = (state.invoices || []).filter('... 33826 more characters,
+  expected: /activeArea\.views\.length > 1/,
+  operator: 'match',
+  diff: 'simple'
+}
+Node.js v24.22.3
+FAIL  tests/navigationHierarchyContracts.test.mjs (Exit code 1)
+  expected: [
+    'home',
+    'customers',
+    'sales',
+    'commerce',
+    'finance',
+    'work',
+    'reports',
+    'organization'
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/deepAuditRegressionContracts.test.mjs
+PASS  tests/agingBucketsContracts.test.mjs
+PASS  tests/etlPipelineContracts.test.mjs
+PASS  tests/sqlSchemaContracts.test.mjs
+PASS  tests/metricRegistryContracts.test.mjs
+PASS  tests/receivableSingleSourceContracts.test.mjs
+PASS  tests/reportAnalyticsContracts.test.mjs
+PASS  tests/reportEngineUiContracts.test.mjs
+PASS  tests/profitabilityTruthContracts.test.mjs
+PASS  tests/reportDemoSeed.test.mjs
+PASS  tests/payrollEngineContracts.test.mjs
+PASS  tests/hrIntegrationContracts.test.mjs
+PASS  tests/analyticsReportIntegration.test.mjs
+PASS  tests/dataProviderParityContracts.test.mjs
+PASS  tests/compactNavigationRefinement.test.mjs
+FAIL  tests/experienceRegression.test.mjs (Exit code 1)
+      at TestContext.<anonymous> (file:///workspace/akhavan-integration/tests/experienceRegression.test.mjs:49:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "import React, { useState, useMemo, useEffect } from 'react';\nimport { useLocation, useNavigate } from 'react-router-dom';\nimport { AppState } from '../types';\nimport { NavigationDrawer } from './NavigationDrawer';\nimport { DesktopSidebar } from './DesktopSidebar';\nimport { BottomNav } from './BottomNav';\nimport { GlobalFloatingIntakeDrawer } from './shared/GlobalFloatingIntakeDrawer';\nimport { RBACService } from '../lib/rbac';\nimport { makeCanAccess, findActiveNav } from '..
+    expected: /se-floating-header/,
+    operator: 'match',
+    diff: 'simple'
+  }
+PASS  tests/taxAndPayaContracts.test.mjs
+PASS  tests/chatPersonalizationContracts.test.mjs
+FAIL  tests/wiredModulesContracts.test.mjs (Exit code 1)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+AssertionError [ERR_ASSERTION]: zone operations show the suggested visit route
+    at file:///workspace/akhavan-integration/tests/wiredModulesContracts.test.mjs:32:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/sqlFirstStateLayer.test.mjs
+PASS  tests/demoSeedExtended.test.mjs
+PASS  tests/analyticsConstitutionContracts.test.mjs
+PASS  tests/financialIntelligence.test.mjs
+PASS  tests/crossModuleConsistencyContracts.test.mjs
+PASS  tests/dataTrustAndReportPortContracts.test.mjs
+PASS  tests/paletteLockContracts.test.mjs
+PASS  tests/documentCaptureContracts.test.mjs
+PASS  tests/useDocumentAutoFillAndSync.test.mjs
+PASS  tests/seamlessHeaderContracts.test.mjs
+PASS  tests/documentationSetContracts.test.mjs
+PASS  tests/designLockContracts.test.mjs
+FAIL  tests/persianLocalizationContracts.test.mjs (Exit code 1)
+    'src/components/finance/CashFlowPanel.tsx:141: چک‌های برنامهٔ خزانه هنوز با آینهٔ ERP تطبیق داده نشده‌اند.',
+    'src/components/finance/CollectionReceiptSheet.tsx:70: دریافت دریافتی‌های ERP ممکن نیست',
+    'src/components/finance/CollectionReceiptSheet.tsx:72: در حال خواندن اسناد ERP',
+    'src/components/finance/CollectionReceiptSheet.tsx:74: مدرک ERP معتبر است',
+    'src/components/finance/CollectionWorkbench.tsx:159: شمار رسیدهای یکتای ERP که در آخرین دریافت سرور همچنان با تعهدهای قابل مشاهده منط',
+    'src/components/finance/CollectionWorkbench.tsx:198: بررسی سند ERP',
+    'src/components/finance/CollectionWorkbench.tsx:201: تعهدهای دارای مدرک ERP',
+    ... 88 more items
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+Node.js v24.22.3
+FAIL  tests/designTokenMigrationContracts.test.mjs (Exit code 1)
+    '          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-primary/15 bg-primary/8 text-primary">\n' +
+    '            <SearchCheck size={22} />\n' +
+    '          </div>\n' +
+    '          <div className="min-w-0">\n' +
+    '            <div className="mb-1 flex flex-wrap items-center gap-2">\n' +
+    '              <span className="rounded-full bg-primary/8 px-2 py-1 text-micro font-bold text-primary">مرکز پایش</span>\n' +
+    '              <span className="text-micro text-text-muted">منبع پیکربندی‌شده: {providerLabel}</span>\n' +
+    '            </div>\n' +
+    '            <h1 id="audit-heading" data-tour-heading className="text-lg font-black text-text-main sm:text-xl">{config.tit'... 11246 more characters,
+  expected: /(?<![\w\[-])text-\[(?:9|9\.5|1[0-3]|1[0-3]\.5)px\]/,
+  operator: 'doesNotMatch',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/smartSearchEngine.test.mjs
+PASS  tests/formConditionalFieldsContracts.test.mjs
+FAIL  tests/designSystemControlsContracts.test.mjs (Exit code 1)
+    '          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-primary/15 bg-primary/8 text-primary">\n' +
+    '            <SearchCheck size={22} />\n' +
+    '          </div>\n' +
+    '          <div className="min-w-0">\n' +
+    '            <div className="mb-1 flex flex-wrap items-center gap-2">\n' +
+    '              <span className="rounded-full bg-primary/8 px-2 py-1 text-micro font-bold text-primary">مرکز پایش</span>\n' +
+    '              <span className="text-micro text-text-muted">منبع پیکربندی‌شده: {providerLabel}</span>\n' +
+    '            </div>\n' +
+    '            <h1 id="audit-heading" data-tour-heading className="text-lg font-black text-text-main sm:text-xl">{config.tit'... 11246 more characters,
+  expected: /<select\b/,
+  operator: 'doesNotMatch',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/moduleLandingContracts.test.mjs
+PASS  tests/plannedModulesContracts.test.mjs
+FAIL  tests/reportsDashboardStyleContracts.test.mjs (Exit code 1)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+PASS  tests/singleSyncEngine.test.mjs
+PASS  tests/profitLossWidgetLedger.test.mjs
+PASS  tests/customerListBalancePermission.test.mjs
+PASS  tests/intakeCommitRouting.test.mjs
+PASS  tests/intakePrefillBridge.test.mjs
+PASS  tests/reportStatusHonesty.test.mjs
+PASS  tests/payrollNoHardcodes.test.mjs
+PASS  tests/chartOfAccountsDetailGroupsSql.test.mjs
+PASS  tests/fiscalPeriodBalanceViewSql.test.mjs
+PASS  tests/detailSubsidiaryBalance.test.mjs
+FAIL  tests/customerProposalContract.test.mjs (Exit code 1)
+    ^
+AssertionError [ERR_ASSERTION]: تطبیق تکراری قبل از ثبت
+    at file:///workspace/akhavan-integration/tests/customerProposalContract.test.mjs:49:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/customerBalanceView.test.mjs
+PASS  tests/subsidiaryBalancesPanel.test.mjs
+PASS  tests/providerHonestyAndPayroll.test.mjs
+PASS  tests/erpDataQuality.test.mjs
+FAIL  tests/auditLandingContracts.test.mjs (Exit code 1)
+    "          tile('distribution-reports', 'گزارش توزیع و مسیرها', 'تحلیل تحویل به‌موقع و برگشتی‌ها', '/reports?tab=distribution', 'reports', BarChart3),\n" +
+    "          tile('audit-comm"... 9458 more characters
+      at TestContext.<anonymous> (file:///workspace/akhavan-integration/tests/auditLandingContracts.test.mjs:14:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "import {\n  Activity, Archive, ArrowDownLeft, ArrowLeftRight, Banknote, BarChart2, BarChart3,\n  BellRing, BookOpen, Bot, Boxes, Building2, CalendarDays, ChartNoAxesCombined,\n  CheckSquare, ClipboardList, Coins, Compass, CreditCard, Database, FileCheck,\n  FileSpreadsheet, FileText, Gauge, GraduationCap, Home, Landmark, Layers,\n  LayoutGrid, LifeBuoy, Link2, MapPinned, Megaphone, MessageSquare, Package,\n  Percent, PieChart, Receipt, RefreshCw, RotateCcw, Route, Scale, SearchCheck
+    expected: /id: 'customers'/,
+    operator: 'match',
+    diff: 'simple'
+  }
+PASS  tests/notificationCenterWiring.test.mjs
+PASS  tests/ledgerOnlyBalances.test.mjs
+PASS  tests/ledgerReceivablesSummary.test.mjs
+PASS  tests/reportReceivablesLedgerOnly.test.mjs
+PASS  tests/invoiceLifoRemaining.test.mjs
+PASS  tests/productTaxEtl.test.mjs
+PASS  tests/churnErpInvoiceSource.test.mjs
+PASS  tests/headerQuickActionsAndNav.test.mjs
+PASS  tests/ledgerBalanceProjection.test.mjs
+PASS  tests/ledgerJournalQuery.test.mjs
+PASS  tests/ledgerProviderFilterParity.test.mjs
+PASS  tests/ledgerProviderUiFailureContracts.test.mjs
+FAIL  tests/uxAuditPatchContracts.test.mjs (Exit code 1)
+    ^
+AssertionError [ERR_ASSERTION]: /workspace/akhavan-integration/src/components/DesignSystemWorkspace.tsx EmptyState without surface
+    at file:///workspace/akhavan-integration/tests/uxAuditPatchContracts.test.mjs:28:70
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: ' title="نتیجه‌ای یافت نشد" description="',
+  expected: /surface=/,
+  operator: 'match',
+  diff: 'simple'
+}
+Node.js v24.22.3
+PASS  tests/reportPnlDataProviderContracts.test.mjs
+PASS  tests/reportPrimitivesContracts.test.mjs
+PASS  tests/geoAssignmentSyncContracts.test.mjs
+PASS  tests/productZoneHeatmap.test.mjs
+PASS  tests/geoMapControlsContracts.test.mjs
+PASS  tests/dataQualityProviderContracts.test.mjs
+PASS  tests/fifoInventoryHonestyContracts.test.mjs
+PASS  tests/localQuery.behavior.test.mjs
+PASS  tests/cashDiscountMonitoring.behavior.test.mjs
+PASS  tests/dispatchIntelligence.behavior.test.mjs
+PASS  tests/dispatchCollectionZone.behavior.test.mjs
+PASS  tests/floorBalanceEngine.test.mjs
+PASS  tests/floorBalanceIntegrationContracts.test.mjs
+PASS  tests/cpqOrderPrefill.test.mjs
+PASS  tests/advancedReportsAccess.test.mjs
+PASS  tests/analyticsEvidenceContracts.test.mjs
+PASS  tests/authLampExperienceContracts.test.mjs
+PASS  tests/cashFlowScenarioReconciliation.test.mjs
+PASS  tests/cinematicWebGLStageContracts.test.mjs
+PASS  tests/criticalGeoFifoContracts.test.mjs
+PASS  tests/erpVisitToursContracts.test.mjs
+PASS  tests/financialDrivers.behavior.test.mjs
+PASS  tests/financialMetricKernel.behavior.test.mjs
+PASS  tests/geoRouteAnalysis.test.mjs
+PASS  tests/landingNavigationSourceContracts.test.mjs
+PASS  tests/livePendantWebGLContracts.test.mjs
+PASS  tests/normalOrderBasket.test.mjs
+PASS  tests/personnelLoginPresentation.test.mjs
+PASS  tests/routeMapAnalytics.test.mjs
+PASS  tests/routeMapMoney.test.mjs
+PASS  tests/routeMetricHealth.test.mjs
+PASS  tests/visitIntelligence.test.mjs
+PASS  tests/staticCacheHeaders.test.mjs
+
+=== 165 passed, 17 failed, 0 not in manifest ===
+Failed:
+  tests/taskTriageWorkspaceContracts.test.mjs
+  tests/internalWorkflowWorkspaceContracts.test.mjs
+  tests/b15_b18_truth_contracts.test.mjs
+  tests/mobileMinimalUiContracts.test.mjs
+  tests/designSystem2026Contracts.test.mjs
+  tests/workspaceRedesignContracts.test.mjs
+  tests/primaryWorkspaceRedesignContracts.test.mjs
+  tests/navigationHierarchyContracts.test.mjs
+  tests/experienceRegression.test.mjs
+  tests/wiredModulesContracts.test.mjs
+  tests/persianLocalizationContracts.test.mjs
+  tests/designTokenMigrationContracts.test.mjs
+  tests/designSystemControlsContracts.test.mjs
+  tests/reportsDashboardStyleContracts.test.mjs
+  tests/customerProposalContract.test.mjs
+  tests/auditLandingContracts.test.mjs
+  tests/uxAuditPatchContracts.test.mjs
+
+TypeScript baseline 506 · current 435 · added 0
+New failed test: tests/internalWorkflowWorkspaceContracts.test.mjs
+New failed test: tests/mobileMinimalUiContracts.test.mjs
+New failed test: tests/workspaceRedesignContracts.test.mjs
+New failed test: tests/primaryWorkspaceRedesignContracts.test.mjs
+New failed test: tests/experienceRegression.test.mjs
+New failed test: tests/wiredModulesContracts.test.mjs
+New failed test: tests/reportsDashboardStyleContracts.test.mjs
+New failed test: tests/customerProposalContract.test.mjs
+New failed test: tests/uxAuditPatchContracts.test.mjs

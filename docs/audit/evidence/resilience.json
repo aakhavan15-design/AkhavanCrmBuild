@@ -1,0 +1,187 @@
+[
+ {
+  "case": "http503",
+  "target": "/finance?tab=requests",
+  "observed": "پرونده پرسنلی من\nک\nپرونده پرسنلی و امور رفاهی من\n\nوضعیت مدارک: ناقص · ۱۱ مورد نیازمند تکمیل\n\nهویت و وضعیت استخدام\nدریافت پرونده از سرور ممکن نیست\n\nدر حال حاضر موردی برای نمایش وجود ندارد.\n\nتلاش دوباره\nهویت\nمدارک\nبانکی\nنشانی\nحقوق و مساعده\nآموزش و آزمون\nنام و نام خانوادگی*\nکد ملی*\nشماره موبایل*\nذخیره موقت\nارسال پرونده برای بررسی مدیر\nراهنمای شروع کار با سامانه اخوان\n\nگام 1 از 5\n\nنمای کلی کارها\n\nاز صفحه خانه، خلاصه وضعیت، اقدام‌های مهم و مسیرهای پرتکرار را دنبال کنید.\n\nرفتن به این بخش\nفعلاً رد می‌کنم\nگام بعدی",
+  "measures": {
+   "url": "/finance?tab=requests",
+   "lang": "fa",
+   "dir": "rtl",
+   "bodyDir": "rtl",
+   "title": "پرونده پرسنلی و امور رفاهی من",
+   "rootOverflow": 0,
+   "workspaceOverflow": 0,
+   "controls": 26,
+   "tiny": 0,
+   "tinySample": [],
+   "missing": 0,
+   "missingSample": [],
+   "nested": 0,
+   "nestedSample": [],
+   "header": 1,
+   "bodyLength": 314,
+   "dlg": 1
+  },
+  "errors": [],
+  "requests": {
+   "POST /api/v1/auth/login": 1,
+   "GET /api/v1/state/snapshot": 2,
+   "GET /api/v1/personnel/me": 1
+  }
+ },
+ {
+  "case": "http503",
+  "target": "/operations?tab=orders",
+  "observed": "بازرگانی و توزیع\nک\nمحاسبه‌شده از چند منبع — برای تصمیم‌گیری با احتیاط\nتحلیلی\nعملیات فروش و زنجیره توزیع\nتوزیع و عملیات\n\nسفارش‌ها، برنامه پخش و ناوگان، برگشتی‌ها و مغایرت‌های توزیع\n\nبخش عملیات\nنمای کلی عملیات\nسفارش‌ها و وضعیت تحویل\nبرنامه پخش و ناوگان\nبرگشتی‌ها و مرجوعی\nمغایرت‌های توزیع\nکالا و موجودی\nگزارش چرخه سفارش و توزیع\nدر داده‌های قابل مشاهده مغایرت باز ثبت نشده است\nمجموع سفارشات\n۰ ریال\n۰ فقره\nبرگشتی‌های ثبت‌شده\n۰ ریال\n۰ مورد\nبرنامه‌های پخش باز\n۰ مسیر\nآماده / در مسیر\nمغایرت‌ها\n۰\nنیازمند رسیدگی\nسبد سفارش عادی ERP\n\nمشاهده سفارش ERP و ثبت پیش‌نویس عادی یا اصلاحی؛ CPQ مسیر مستقل پیشنهاد فروش است.\n\n+ سفارش جدید\nسفارش‌های رسمی ERP\n۰ سفارش\n\nسفارشی برای نمایش وجود ندارد.\n\nتوزیع\nراهنمای شروع کار",
+  "measures": {
+   "url": "/operations?tab=orders",
+   "lang": "fa",
+   "dir": "rtl",
+   "bodyDir": "rtl",
+   "title": "توزیع و عملیات",
+   "rootOverflow": 0,
+   "workspaceOverflow": 0,
+   "controls": 20,
+   "tiny": 0,
+   "tinySample": [],
+   "missing": 0,
+   "missingSample": [],
+   "nested": 0,
+   "nestedSample": [],
+   "header": 1,
+   "bodyLength": 657,
+   "dlg": 1
+  },
+  "errors": [],
+  "requests": {
+   "POST /api/v1/auth/login": 1,
+   "GET /api/v1/state/snapshot": 2,
+   "GET /api/v1/personnel/me": 1
+  }
+ },
+ {
+  "case": "http503",
+  "target": "/sync-center",
+  "observed": "مرکز داده و همگام‌سازی\nک\nمدیریت داده\nمرکز همگام‌سازی داده‌ها\n\nوضعیت ذخیره و بازیابی اطلاعات سامانه از پایگاه داده مرکزی را از یک نقطه مدیریت کنید. وضعیت این صفحه مربوط به همگام‌سازی پایگاه داده سامانه است، نه اتصال تک‌تک رکوردها به سامانه مالی خارجی.\n\nهمگام‌سازی ناموفق\nوضعیت پایگاه داده\nپایگاه داده مرکزی\nدرگاه ذخیره‌سازی مرکزی فعال است.\nتغییرات در صف\n۰\nرکوردهای منتظر ارسال\nآخرین همگام‌سازی موفق\nهنوز ثبت نشده\nنسخه سرور: ۰\nعملیات مرکزی\nارسال تغییرات\n\nارسال تغییرات ثبت‌شده در سامانه به پایگاه داده مرکزی. این عملیات از صف تغییرات مرکزی استفاده می‌کند.\n\nارسال تغییرات\nدریافت اطلاعات\n\nبازیابی تصویر معتبر وضعیت از پایگاه داده مرکزی و تازه‌سازی وضعیت داده‌های محلی.\n\nدریافت اطلاعات\nمحیط ایزوله ممیزی\nم",
+  "measures": {
+   "url": "/sync-center",
+   "lang": "fa",
+   "dir": "rtl",
+   "bodyDir": "rtl",
+   "title": "مرکز همگام‌سازی داده‌ها",
+   "rootOverflow": 0,
+   "workspaceOverflow": 0,
+   "controls": 25,
+   "tiny": 0,
+   "tinySample": [],
+   "missing": 0,
+   "missingSample": [],
+   "nested": 0,
+   "nestedSample": [],
+   "header": 1,
+   "bodyLength": 2319,
+   "dlg": 1
+  },
+  "errors": [],
+  "requests": {
+   "POST /api/v1/auth/login": 1,
+   "GET /api/v1/state/snapshot": 3,
+   "GET /api/v1/personnel/me": 1,
+   "GET /api/v1/state/counts": 1,
+   "GET /api/v1/integrations/erp/sync-overview": 1
+  }
+ },
+ {
+  "case": "offline",
+  "target": "/finance?tab=requests",
+  "observed": "خطای موقت در سامانه رخ داد\n\nهنگام پردازش اطلاعات خطایی رخ داد. اطلاعات قبلی شما در سیستم محفوظ است.\n\nFailed to fetch dynamically imported module: http://127.0.0.1:4367/assets/FinanceWorkspace-BAeO5L8p.js\nبارگذاری مجدد سامانه\nبازنشانی حافظه موقت (Reset Local Cache)",
+  "measures": {
+   "url": "/finance?tab=requests",
+   "lang": "fa",
+   "dir": "rtl",
+   "bodyDir": "rtl",
+   "title": "خطای موقت در سامانه رخ داد",
+   "rootOverflow": 0,
+   "workspaceOverflow": 0,
+   "controls": 2,
+   "tiny": 0,
+   "tinySample": [],
+   "missing": 0,
+   "missingSample": [],
+   "nested": 0,
+   "nestedSample": [],
+   "header": 0,
+   "bodyLength": 264,
+   "dlg": 0
+  },
+  "errors": [],
+  "requests": {
+   "POST /api/v1/auth/login": 1,
+   "GET /api/v1/state/snapshot": 1,
+   "POST /api/v1/state/sync": 1,
+   "GET /api/v1/personnel/me": 1
+  }
+ },
+ {
+  "case": "offline",
+  "target": "/operations?tab=orders",
+  "observed": "خطای موقت در سامانه رخ داد\n\nهنگام پردازش اطلاعات خطایی رخ داد. اطلاعات قبلی شما در سیستم محفوظ است.\n\nFailed to fetch dynamically imported module: http://127.0.0.1:4367/assets/FinanceWorkspace-BAeO5L8p.js\nبارگذاری مجدد سامانه\nبازنشانی حافظه موقت (Reset Local Cache)",
+  "measures": {
+   "url": "/operations?tab=orders",
+   "lang": "fa",
+   "dir": "rtl",
+   "bodyDir": "rtl",
+   "title": "خطای موقت در سامانه رخ داد",
+   "rootOverflow": 0,
+   "workspaceOverflow": 0,
+   "controls": 2,
+   "tiny": 0,
+   "tinySample": [],
+   "missing": 0,
+   "missingSample": [],
+   "nested": 0,
+   "nestedSample": [],
+   "header": 0,
+   "bodyLength": 264,
+   "dlg": 0
+  },
+  "errors": [],
+  "requests": {
+   "POST /api/v1/auth/login": 1,
+   "GET /api/v1/state/snapshot": 1,
+   "POST /api/v1/state/sync": 1,
+   "GET /api/v1/personnel/me": 1
+  }
+ },
+ {
+  "case": "offline",
+  "target": "/sync-center",
+  "observed": "خطای موقت در سامانه رخ داد\n\nهنگام پردازش اطلاعات خطایی رخ داد. اطلاعات قبلی شما در سیستم محفوظ است.\n\nFailed to fetch dynamically imported module: http://127.0.0.1:4367/assets/FinanceWorkspace-BAeO5L8p.js\nبارگذاری مجدد سامانه\nبازنشانی حافظه موقت (Reset Local Cache)",
+  "measures": {
+   "url": "/sync-center",
+   "lang": "fa",
+   "dir": "rtl",
+   "bodyDir": "rtl",
+   "title": "خطای موقت در سامانه رخ داد",
+   "rootOverflow": 0,
+   "workspaceOverflow": 0,
+   "controls": 2,
+   "tiny": 0,
+   "tinySample": [],
+   "missing": 0,
+   "missingSample": [],
+   "nested": 0,
+   "nestedSample": [],
+   "header": 0,
+   "bodyLength": 264,
+   "dlg": 0
+  },
+  "errors": [],
+  "requests": {
+   "POST /api/v1/auth/login": 1,
+   "GET /api/v1/state/snapshot": 1,
+   "POST /api/v1/state/sync": 1,
+   "GET /api/v1/personnel/me": 1
+  }
+ }
+]

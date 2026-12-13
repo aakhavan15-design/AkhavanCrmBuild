@@ -1,0 +1,1046 @@
+{
+  "appRoutes": [
+    {
+      "path": "/workspace/:moduleId",
+      "line": 271
+    },
+    {
+      "path": "/design-system",
+      "line": 272
+    },
+    {
+      "path": "/planned",
+      "line": 273
+    },
+    {
+      "path": "/",
+      "line": 274
+    },
+    {
+      "path": "/command",
+      "line": 275
+    },
+    {
+      "path": "/dashboard",
+      "line": 276
+    },
+    {
+      "path": "/leads",
+      "line": 277
+    },
+    {
+      "path": "/accounts/*",
+      "line": 278
+    },
+    {
+      "path": "/opportunities",
+      "line": 279
+    },
+    {
+      "path": "/quotes",
+      "line": 280
+    },
+    {
+      "path": "/activities",
+      "line": 281
+    },
+    {
+      "path": "/tasks",
+      "line": 282
+    },
+    {
+      "path": "/finance",
+      "line": 283
+    },
+    {
+      "path": "/operations",
+      "line": 284
+    },
+    {
+      "path": "/geo-intelligence",
+      "line": 285
+    },
+    {
+      "path": "/cases",
+      "line": 286
+    },
+    {
+      "path": "/marketing",
+      "line": 287
+    },
+    {
+      "path": "/knowledge",
+      "line": 288
+    },
+    {
+      "path": "/internal_automation",
+      "line": 289
+    },
+    {
+      "path": "/groups",
+      "line": 292
+    },
+    {
+      "path": "/calendar",
+      "line": 293
+    },
+    {
+      "path": "/reports",
+      "line": 294
+    },
+    {
+      "path": "/settings",
+      "line": 295
+    },
+    {
+      "path": "/definitions",
+      "line": 296
+    },
+    {
+      "path": "/sync-center",
+      "line": 297
+    },
+    {
+      "path": "/audit",
+      "line": 298
+    },
+    {
+      "path": "/onboarding",
+      "line": 299
+    },
+    {
+      "path": "/personnel-file",
+      "line": 300
+    },
+    {
+      "path": "/profile",
+      "line": 301
+    },
+    {
+      "path": "/customers/*",
+      "line": 302
+    },
+    {
+      "path": "/operations_control",
+      "line": 303
+    },
+    {
+      "path": "*",
+      "line": 304
+    }
+  ],
+  "tiles": [
+    {
+      "id": "dashboard",
+      "label": "داشبورد مدیریتی",
+      "route": "/dashboard",
+      "perm": "dashboard",
+      "line": 58
+    },
+    {
+      "id": "command",
+      "label": "مرکز فرماندهی",
+      "route": "/command",
+      "perm": "command",
+      "line": 59
+    },
+    {
+      "id": "audit-home",
+      "label": "پایش سلامت سازمان",
+      "route": "/audit?module=home",
+      "perm": "dashboard",
+      "line": 60
+    },
+    {
+      "id": "tasks",
+      "label": "تسک‌ها و پیگیری‌ها",
+      "route": "/tasks",
+      "perm": "tasks",
+      "line": 66
+    },
+    {
+      "id": "requests",
+      "label": "درخواست‌های سازمانی",
+      "route": "/internal_automation",
+      "perm": "internal_automation",
+      "line": 67
+    },
+    {
+      "id": "calendar",
+      "label": "تقویم کاری",
+      "route": "/calendar",
+      "perm": "calendar",
+      "line": 73
+    },
+    {
+      "id": "meetings",
+      "label": "جلسات و مصوبات",
+      "route": "/calendar?tab=meetings",
+      "perm": "calendar",
+      "line": 74
+    },
+    {
+      "id": "messages",
+      "label": "پیام‌ها و گروه‌ها",
+      "route": "/groups",
+      "perm": "groups",
+      "line": 80
+    },
+    {
+      "id": "activities",
+      "label": "تاریخچه فعالیت",
+      "route": "/activities",
+      "perm": "activities",
+      "line": 81
+    },
+    {
+      "id": "sync-center",
+      "label": "مرکز داده و همگام‌سازی",
+      "route": "/sync-center",
+      "perm": "settings",
+      "line": 95
+    },
+    {
+      "id": "audit-master",
+      "label": "نمای کلی سلامت داده",
+      "route": "/audit?module=organization",
+      "perm": "settings",
+      "line": 96
+    },
+    {
+      "id": "master-org",
+      "label": "سازمان و سیاست‌های پایه",
+      "route": "/definitions?tab=org",
+      "perm": "settings",
+      "line": 102
+    },
+    {
+      "id": "master-users",
+      "label": "کاربران و نقش‌ها",
+      "route": "/definitions?tab=users",
+      "perm": "users",
+      "line": 103
+    },
+    {
+      "id": "master-permissions",
+      "label": "پروفایل دسترسی و مجوزها",
+      "route": "/definitions?tab=users&sub=permissions",
+      "perm": "users",
+      "line": 104
+    },
+    {
+      "id": "master-teams",
+      "label": "تیم‌ها و گروه‌های کاری",
+      "route": "/definitions?tab=groups",
+      "perm": "settings",
+      "line": 105
+    },
+    {
+      "id": "master-personnel",
+      "label": "پرسنل و پرونده‌ها",
+      "route": "/definitions?tab=personnel",
+      "perm": "onboarding",
+      "line": 106
+    },
+    {
+      "id": "master-price-classes",
+      "label": "نام کلاس‌های قیمت",
+      "route": "/definitions?tab=price-classes",
+      "perm": "settings",
+      "line": 112
+    },
+    {
+      "id": "master-product-prices",
+      "label": "کالا، کف و قیمت‌ها",
+      "route": "/definitions?tab=products",
+      "perm": "accounts",
+      "line": 113
+    },
+    {
+      "id": "master-customers",
+      "label": "مشتریان و کلاس قیمت",
+      "route": "/definitions?tab=customers",
+      "perm": "accounts",
+      "line": 114
+    },
+    {
+      "id": "master-promotions",
+      "label": "طرح پروموشن و بودجه",
+      "route": "/marketing",
+      "perm": "marketing",
+      "line": 115
+    },
+    {
+      "id": "master-geo",
+      "label": "زون‌ها و مسیرهای جغرافیایی",
+      "route": "/definitions?tab=geo",
+      "perm": "internal",
+      "line": 121
+    },
+    {
+      "id": "master-coding",
+      "label": "کدینگ حسابداری و مالی پایه",
+      "route": "/definitions?tab=finance-codes",
+      "perm": "internal",
+      "line": 122
+    },
+    {
+      "id": "accounts",
+      "label": "پرونده مشتریان",
+      "route": "/accounts",
+      "perm": "accounts",
+      "line": 136
+    },
+    {
+      "id": "fin-credit-scoring",
+      "label": "اعتبارسنجی و ریسک مشتریان",
+      "route": "/operations?tab=credit",
+      "perm": "ops.credit",
+      "line": 137
+    },
+    {
+      "id": "cases",
+      "label": "تیکت‌ها و خدمات",
+      "route": "/cases",
+      "perm": "cases",
+      "line": 143
+    },
+    {
+      "id": "knowledge",
+      "label": "پایگاه دانش",
+      "route": "/knowledge",
+      "perm": "knowledge",
+      "line": 144
+    },
+    {
+      "id": "marketing",
+      "label": "کمپین‌ها و بازاریابی",
+      "route": "/marketing",
+      "perm": "marketing",
+      "line": 145
+    },
+    {
+      "id": "leads",
+      "label": "سرنخ‌های فروش",
+      "route": "/leads",
+      "perm": "leads",
+      "line": 151
+    },
+    {
+      "id": "opportunities",
+      "label": "فرصت‌های فروش",
+      "route": "/opportunities",
+      "perm": "leads",
+      "line": 152
+    },
+    {
+      "id": "quotes",
+      "label": "میز مذاکره و قیمت‌گذاری",
+      "route": "/quotes",
+      "perm": "quotes",
+      "line": 153
+    },
+    {
+      "id": "sales-reports",
+      "label": "گزارش‌های فروش و درآمد",
+      "route": "/reports?tab=sales",
+      "perm": "reports",
+      "line": 159
+    },
+    {
+      "id": "advanced-analytics",
+      "label": "بینش‌های عمیق مالی و بازرگانی",
+      "route": "/reports?view=analytical",
+      "perm": "reports",
+      "line": 160
+    },
+    {
+      "id": "audit-sales",
+      "label": "پایش مغایرت فروش",
+      "route": "/audit?module=sales",
+      "perm": "leads",
+      "line": 161
+    },
+    {
+      "id": "fin-targets",
+      "label": "اهداف و تحقق فروش",
+      "route": "/definitions?tab=sales-targets",
+      "perm": "internal",
+      "line": 162
+    },
+    {
+      "id": "fin-commission",
+      "label": "طرح‌های پورسانت",
+      "route": "/definitions?tab=commissions",
+      "perm": "internal",
+      "line": 163
+    },
+    {
+      "id": "ops-overview",
+      "label": "نمای کلی عملیات",
+      "route": "/operations?tab=overview",
+      "perm": "operations_control",
+      "line": 177
+    },
+    {
+      "id": "orders",
+      "label": "سفارشات سامانه مرجع",
+      "route": "/operations?tab=orders",
+      "perm": "ops.orders",
+      "line": 178
+    },
+    {
+      "id": "invoices",
+      "label": "فاکتورها",
+      "route": "/finance?tab=invoices",
+      "perm": "finance",
+      "line": 179
+    },
+    {
+      "id": "fin-invoice-discount",
+      "label": "تخفیفات فاکتور",
+      "route": "/planned?item=fin-invoice-discount",
+      "perm": "finance",
+      "line": 180
+    },
+    {
+      "id": "inventory",
+      "label": "کالا و موجودی",
+      "route": "/operations?tab=inventory",
+      "perm": "ops.inventory",
+      "line": 186
+    },
+    {
+      "id": "dispatch",
+      "label": "برنامه پخش",
+      "route": "/operations?tab=dispatch",
+      "perm": "ops.dispatch",
+      "line": 192
+    },
+    {
+      "id": "geo",
+      "label": "هوش مکانی و زون‌ها",
+      "route": "/geo-intelligence",
+      "perm": "geo_intelligence",
+      "line": 193
+    },
+    {
+      "id": "dist-route-planning",
+      "label": "تور و مسیر ویزیت ERP",
+      "route": "/geo-intelligence?mode=operations",
+      "perm": "geo_intelligence",
+      "line": 194
+    },
+    {
+      "id": "dist-operations",
+      "label": "یکپارچگی عملیات توزیع",
+      "route": "/planned?item=dist-operations",
+      "perm": "ops.dispatch",
+      "line": 195
+    },
+    {
+      "id": "returns",
+      "label": "برگشتی‌ها",
+      "route": "/operations?tab=returns",
+      "perm": "ops.returns",
+      "line": 201
+    },
+    {
+      "id": "operations-quality",
+      "label": "کیفیت چرخه سفارش",
+      "route": "/operations?tab=reports",
+      "perm": "ops.reports",
+      "line": 202
+    },
+    {
+      "id": "distribution-reports",
+      "label": "گزارش توزیع و مسیرها",
+      "route": "/reports?tab=distribution",
+      "perm": "reports",
+      "line": 203
+    },
+    {
+      "id": "audit-commerce",
+      "label": "پایش مغایرت بازرگانی",
+      "route": "/audit?module=commerce",
+      "perm": "ops.orders",
+      "line": 204
+    },
+    {
+      "id": "dist-settlement-sales",
+      "label": "هماهنگی تسویه و برگشتی با فروش",
+      "route": "/operations?tab=returns",
+      "perm": "ops.returns",
+      "line": 205
+    },
+    {
+      "id": "purchasing",
+      "label": "درخواست و سفارش خرید",
+      "route": "/operations?tab=purchasing",
+      "perm": "ops.purchasing",
+      "line": 219
+    },
+    {
+      "id": "proc-inventory",
+      "label": "وضعیت موجودی کالاها",
+      "route": "/operations?tab=inventory",
+      "perm": "ops.inventory",
+      "line": 220
+    },
+    {
+      "id": "finance-overview",
+      "label": "نمای کلی مالی",
+      "route": "/finance?tab=overview",
+      "perm": "finance",
+      "line": 240
+    },
+    {
+      "id": "treasury",
+      "label": "خزانه و نقدینگی",
+      "route": "/finance?tab=treasury",
+      "perm": "finance",
+      "line": 241
+    },
+    {
+      "id": "fin-cashbox",
+      "label": "مدیریت صندوق",
+      "route": "/planned?item=fin-cashbox",
+      "perm": "finance",
+      "line": 242
+    },
+    {
+      "id": "payments",
+      "label": "دریافتی‌ها و رسیدها",
+      "route": "/finance?tab=payments",
+      "perm": "finance",
+      "line": 248
+    },
+    {
+      "id": "cheques",
+      "label": "چک‌ها",
+      "route": "/finance?tab=cheques",
+      "perm": "finance",
+      "line": 249
+    },
+    {
+      "id": "fin-payments",
+      "label": "دستورهای پرداخت و تسویه",
+      "route": "/finance?tab=requests",
+      "perm": "finance",
+      "line": 250
+    },
+    {
+      "id": "collection",
+      "label": "مطالبات و وصول",
+      "route": "/finance?tab=collection",
+      "perm": "finance",
+      "line": 256
+    },
+    {
+      "id": "credit-risk",
+      "label": "ریسک اعتباری مشتریان",
+      "route": "/operations?tab=credit",
+      "perm": "ops.credit",
+      "line": 257
+    },
+    {
+      "id": "receivables-reports",
+      "label": "گزارش‌های مطالبات",
+      "route": "/reports?tab=receivables",
+      "perm": "finance.reports",
+      "line": 258
+    },
+    {
+      "id": "credits",
+      "label": "اسناد بستانکاری",
+      "route": "/finance?tab=credits",
+      "perm": "finance",
+      "line": 264
+    },
+    {
+      "id": "expenses",
+      "label": "هزینه‌ها",
+      "route": "/finance?tab=expenses",
+      "perm": "finance",
+      "line": 265
+    },
+    {
+      "id": "profitability",
+      "label": "سودآوری عملیات",
+      "route": "/operations?tab=profitability",
+      "perm": "ops.profitability",
+      "line": 266
+    },
+    {
+      "id": "finance-reports",
+      "label": "گزارش‌های مالی",
+      "route": "/reports?tab=finance",
+      "perm": "finance.reports",
+      "line": 267
+    },
+    {
+      "id": "finance-intelligence",
+      "label": "هوش مالی و تحلیل نقدینگی",
+      "route": "/reports?view=analytical&report=1",
+      "perm": "finance.reports",
+      "line": 268
+    },
+    {
+      "id": "audit-finance",
+      "label": "پایش مغایرت مالی",
+      "route": "/audit?module=finance",
+      "perm": "finance",
+      "line": 269
+    },
+    {
+      "id": "fin-budget",
+      "label": "بودجه‌ریزی",
+      "route": "/planned?item=fin-budget",
+      "perm": "finance",
+      "line": 270
+    },
+    {
+      "id": "fin-cost-control",
+      "label": "کنترل هزینه‌ها",
+      "route": "/finance?tab=expenses",
+      "perm": "finance",
+      "line": 271
+    },
+    {
+      "id": "fin-invoice-profit",
+      "label": "سود فاکتور",
+      "route": "/finance?tab=invoices&view=margin",
+      "perm": "finance.invoiceMargin",
+      "line": 272
+    },
+    {
+      "id": "fin-dispatch-profit",
+      "label": "سود برنامه توزیع",
+      "route": "/planned?item=fin-dispatch-profit",
+      "perm": "finance",
+      "line": 273
+    },
+    {
+      "id": "fin-cash-discount",
+      "label": "تخفیف نقد فاکتور و پخش",
+      "route": "/planned?item=fin-cash-discount",
+      "perm": "finance",
+      "line": 274
+    },
+    {
+      "id": "hr-recruitment",
+      "label": "جذب و پروندهٔ متقاضیان",
+      "route": "/onboarding?tab=apps",
+      "perm": "onboarding",
+      "line": 288
+    },
+    {
+      "id": "onboarding",
+      "label": "پرونده‌های پرسنلی",
+      "route": "/onboarding?tab=files",
+      "perm": "onboarding",
+      "line": 289
+    },
+    {
+      "id": "hr-payroll",
+      "label": "حقوق و دستمزد",
+      "route": "/onboarding?tab=payroll",
+      "perm": "onboarding",
+      "line": 295
+    },
+    {
+      "id": "hr-finance-analytics",
+      "label": "تحلیل مالی و سودآوری پرسنل",
+      "route": "/reports?view=personnel-finance",
+      "perm": "hr.financeAnalytics",
+      "line": 296
+    },
+    {
+      "id": "hr-payslip",
+      "label": "فیش حقوقی، مزایا و کسورات",
+      "route": "/onboarding?tab=payslips",
+      "perm": "onboarding",
+      "line": 297
+    },
+    {
+      "id": "hr-training",
+      "label": "مدیریت آموزش کارکنان",
+      "route": "/onboarding?tab=learning",
+      "perm": "hr.learningCatalog",
+      "line": 303
+    },
+    {
+      "id": "hr-evaluation",
+      "label": "سوابق آموزشی و ارزیابی عملکرد",
+      "route": "/planned?item=hr-evaluation",
+      "perm": "onboarding",
+      "line": 304
+    },
+    {
+      "id": "audit-hr",
+      "label": "پایش امور پرسنلی",
+      "route": "/audit?module=work",
+      "perm": "onboarding",
+      "line": 305
+    },
+    {
+      "id": "legal-contracts",
+      "label": "قراردادها",
+      "route": "/planned?item=legal-contracts",
+      "perm": "settings",
+      "line": 311
+    },
+    {
+      "id": "legal-archive",
+      "label": "بایگانی قراردادها",
+      "route": "/planned?item=legal-archive",
+      "perm": "settings",
+      "line": 312
+    },
+    {
+      "id": "legal-renewal",
+      "label": "تمدید و اعتبار قراردادها",
+      "route": "/planned?item=legal-renewal",
+      "perm": "settings",
+      "line": 313
+    },
+    {
+      "id": "legal-cases",
+      "label": "پرونده‌های حقوقی",
+      "route": "/planned?item=legal-cases",
+      "perm": "settings",
+      "line": 314
+    },
+    {
+      "id": "legal-expiry",
+      "label": "هشدار انقضای اسناد و مجوزها",
+      "route": "/planned?item=legal-expiry",
+      "perm": "settings",
+      "line": 315
+    },
+    {
+      "id": "settings",
+      "label": "تنظیمات سازمان",
+      "route": "/settings",
+      "perm": "settings",
+      "line": 329
+    },
+    {
+      "id": "permissions",
+      "label": "پروفایل دسترسی و مجوزها",
+      "route": "/definitions?tab=users&sub=permissions",
+      "perm": "users",
+      "line": 330
+    },
+    {
+      "id": "teams",
+      "label": "تیم‌ها و گروه‌های کاری",
+      "route": "/definitions?tab=groups",
+      "perm": "settings",
+      "line": 331
+    },
+    {
+      "id": "workflows",
+      "label": "قوانین و گردش کار",
+      "route": "/settings?tab=rules",
+      "perm": "settings",
+      "line": 337
+    },
+    {
+      "id": "sales-policies",
+      "label": "قوانین تجاری فروش",
+      "route": "/operations?tab=policies",
+      "perm": "ops.policies",
+      "line": 338
+    },
+    {
+      "id": "locale",
+      "label": "زبان و تقویم",
+      "route": "/settings?tab=locale",
+      "perm": "settings",
+      "line": 339
+    },
+    {
+      "id": "integrations",
+      "label": "یکپارچه‌سازی‌ها",
+      "route": "/settings?tab=integrations",
+      "perm": "settings",
+      "line": 345
+    },
+    {
+      "id": "agents",
+      "label": "دستیاران و کانال‌ها",
+      "route": "/settings?tab=agents",
+      "perm": "settings",
+      "line": 346
+    },
+    {
+      "id": "audit-org",
+      "label": "پایش پیکربندی و کدینگ",
+      "route": "/audit?module=organization",
+      "perm": "settings",
+      "line": 347
+    }
+  ],
+  "plannedIds": [
+    {
+      "id": "hr-recruitment",
+      "line": 26
+    },
+    {
+      "id": "hr-applicants",
+      "line": 28
+    },
+    {
+      "id": "hr-payroll",
+      "line": 31
+    },
+    {
+      "id": "hr-payslip",
+      "line": 34
+    },
+    {
+      "id": "hr-training",
+      "line": 36
+    },
+    {
+      "id": "hr-evaluation",
+      "line": 38
+    },
+    {
+      "id": "legal-contracts",
+      "line": 40
+    },
+    {
+      "id": "legal-archive",
+      "line": 42
+    },
+    {
+      "id": "legal-renewal",
+      "line": 44
+    },
+    {
+      "id": "legal-cases",
+      "line": 46
+    },
+    {
+      "id": "legal-expiry",
+      "line": 48
+    },
+    {
+      "id": "fin-credit-scoring",
+      "line": 50
+    },
+    {
+      "id": "fin-liquidity",
+      "line": 53
+    },
+    {
+      "id": "fin-payments",
+      "line": 56
+    },
+    {
+      "id": "fin-cashbox",
+      "line": 59
+    },
+    {
+      "id": "fin-budget",
+      "line": 61
+    },
+    {
+      "id": "fin-cost-control",
+      "line": 63
+    },
+    {
+      "id": "fin-reports",
+      "line": 66
+    },
+    {
+      "id": "fin-commission",
+      "line": 69
+    },
+    {
+      "id": "fin-invoice-discount",
+      "line": 71
+    },
+    {
+      "id": "fin-invoice-profit",
+      "line": 73
+    },
+    {
+      "id": "fin-dispatch-profit",
+      "line": 75
+    },
+    {
+      "id": "fin-cash-discount",
+      "line": 77
+    },
+    {
+      "id": "fin-targets",
+      "line": 79
+    },
+    {
+      "id": "dist-route-planning",
+      "line": 81
+    },
+    {
+      "id": "dist-settlement-sales",
+      "line": 84
+    },
+    {
+      "id": "dist-operations",
+      "line": 87
+    }
+  ],
+  "modules": [
+    "home",
+    "master",
+    "sales",
+    "commerce",
+    "procurement",
+    "finance",
+    "hr",
+    "organization"
+  ],
+  "targets": [
+    "/design-system",
+    "/planned",
+    "/",
+    "/command",
+    "/dashboard",
+    "/leads",
+    "/accounts",
+    "/opportunities",
+    "/quotes",
+    "/activities",
+    "/tasks",
+    "/finance",
+    "/operations",
+    "/geo-intelligence",
+    "/cases",
+    "/marketing",
+    "/knowledge",
+    "/internal_automation",
+    "/groups",
+    "/calendar",
+    "/reports",
+    "/settings",
+    "/definitions",
+    "/sync-center",
+    "/audit",
+    "/onboarding",
+    "/personnel-file",
+    "/profile",
+    "/customers",
+    "/operations_control",
+    "/workspace/home",
+    "/workspace/master",
+    "/workspace/sales",
+    "/workspace/commerce",
+    "/workspace/procurement",
+    "/workspace/finance",
+    "/workspace/hr",
+    "/workspace/organization",
+    "/audit?module=home",
+    "/calendar?tab=meetings",
+    "/audit?module=organization",
+    "/definitions?tab=org",
+    "/definitions?tab=users",
+    "/definitions?tab=users&sub=permissions",
+    "/definitions?tab=groups",
+    "/definitions?tab=personnel",
+    "/definitions?tab=price-classes",
+    "/definitions?tab=products",
+    "/definitions?tab=customers",
+    "/definitions?tab=geo",
+    "/definitions?tab=finance-codes",
+    "/operations?tab=credit",
+    "/reports?tab=sales",
+    "/reports?view=analytical",
+    "/audit?module=sales",
+    "/definitions?tab=sales-targets",
+    "/definitions?tab=commissions",
+    "/operations?tab=overview",
+    "/operations?tab=orders",
+    "/finance?tab=invoices",
+    "/planned?item=fin-invoice-discount",
+    "/operations?tab=inventory",
+    "/operations?tab=dispatch",
+    "/geo-intelligence?mode=operations",
+    "/planned?item=dist-operations",
+    "/operations?tab=returns",
+    "/operations?tab=reports",
+    "/reports?tab=distribution",
+    "/audit?module=commerce",
+    "/operations?tab=purchasing",
+    "/finance?tab=overview",
+    "/finance?tab=treasury",
+    "/planned?item=fin-cashbox",
+    "/finance?tab=payments",
+    "/finance?tab=cheques",
+    "/finance?tab=requests",
+    "/finance?tab=collection",
+    "/reports?tab=receivables",
+    "/finance?tab=credits",
+    "/finance?tab=expenses",
+    "/operations?tab=profitability",
+    "/reports?tab=finance",
+    "/reports?view=analytical&report=1",
+    "/audit?module=finance",
+    "/planned?item=fin-budget",
+    "/finance?tab=invoices&view=margin",
+    "/planned?item=fin-dispatch-profit",
+    "/planned?item=fin-cash-discount",
+    "/onboarding?tab=apps",
+    "/onboarding?tab=files",
+    "/onboarding?tab=payroll",
+    "/reports?view=personnel-finance",
+    "/onboarding?tab=payslips",
+    "/onboarding?tab=learning",
+    "/planned?item=hr-evaluation",
+    "/audit?module=work",
+    "/planned?item=legal-contracts",
+    "/planned?item=legal-archive",
+    "/planned?item=legal-renewal",
+    "/planned?item=legal-cases",
+    "/planned?item=legal-expiry",
+    "/settings?tab=rules",
+    "/operations?tab=policies",
+    "/settings?tab=locale",
+    "/settings?tab=integrations",
+    "/settings?tab=agents",
+    "/planned?item=hr-recruitment",
+    "/planned?item=hr-applicants",
+    "/planned?item=hr-payroll",
+    "/planned?item=hr-payslip",
+    "/planned?item=hr-training",
+    "/planned?item=fin-credit-scoring",
+    "/planned?item=fin-liquidity",
+    "/planned?item=fin-payments",
+    "/planned?item=fin-cost-control",
+    "/planned?item=fin-reports",
+    "/planned?item=fin-commission",
+    "/planned?item=fin-invoice-profit",
+    "/planned?item=fin-targets",
+    "/planned?item=dist-route-planning",
+    "/planned?item=dist-settlement-sales",
+    "/login",
+    "/apply",
+    "/unknown-audit-route",
+    "/accounts/audit-fixture-account",
+    "/definitions?tab=routes",
+    "/definitions?tab=suppliers",
+    "/definitions?tab=sellers",
+    "/definitions?tab=distributors",
+    "/definitions?tab=drivers",
+    "/definitions?tab=product-groups",
+    "/definitions?tab=payment-mappings",
+    "/definitions?tab=detail-groups",
+    "/definitions?tab=expense-budgets",
+    "/definitions?tab=salary-definitions",
+    "/definitions?tab=credit-policies",
+    "/settings?tab=org",
+    "/settings?tab=users",
+    "/settings?tab=groups"
+  ]
+}
