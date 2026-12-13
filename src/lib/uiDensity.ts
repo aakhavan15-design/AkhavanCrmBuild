@@ -11,7 +11,7 @@ export const DENSITY_LABELS: Record<UiDensity, string> = {
 };
 
 export function resolveDensity(settings: { uiDensity?: string; orgConfig?: { uiDensity?: string } } | null | undefined): UiDensity {
-  const raw = (settings as Record<string, unknown>)?.uiDensity || (settings as Record<string, unknown>)?.orgConfig?.uiDensity || 'comfortable';
+  const raw = settings?.uiDensity || settings?.orgConfig?.uiDensity || 'comfortable';
   if (raw === 'compact' || raw === 'spacious' || raw === 'comfortable') return raw;
   return 'comfortable';
 }

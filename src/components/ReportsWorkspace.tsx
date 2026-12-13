@@ -74,7 +74,7 @@ export function ReportsWorkspace({ state, updateState, setActiveTab }: ReportsWo
 
   const visibleAccounts = useMemo(() => portAccounts.filter(row => canOn('accounts', 'VIEW', scopeOf(row))), [portAccounts, portUsers, canOn]);
   const receivableAccounts = visibleAccounts.filter(row => canOn('finance', 'VIEW', scopeOf(row)));
-  const visibleQuotes = useMemo(() => portQuotes.filter(row => canOn('quotes', 'VIEW', scopeOf(row))), [portQuotes, portAccounts, portUsers, canOn]);
+  const visibleQuotes = useMemo(() => portQuotes.filter((row: ReportScopeSource) => canOn('quotes', 'VIEW', scopeOf(row))), [portQuotes, portAccounts, portUsers, canOn]);
   const visibleInvoices = useMemo(() => portInvoices.filter(row => canOn('finance', 'VIEW', scopeOf(row))), [portInvoices, portAccounts, portUsers, canOn]);
   const visiblePayments = useMemo(() => portPayments.filter(row => canOn('payments', 'VIEW', scopeOf(row))), [portPayments, portAccounts, portUsers, canOn]);
   const visibleCheques = useMemo(() => portCheques.filter(row => canOn('finance', 'VIEW', scopeOf(row))), [portCheques, portAccounts, portUsers, canOn]);
@@ -106,13 +106,13 @@ export function ReportsWorkspace({ state, updateState, setActiveTab }: ReportsWo
       activities: visibleActivities,
       tasks: visibleTasks,
       users: portUsers.filter(user => ownerIds.has(user.id)),
-      journalLines: canViewFinance ? (reportCols.journalLines || []).filter(row => canOn('finance', 'VIEW', scopeOf(row as ReportScopeSource))) : [],
+      journalLines: canViewFinance ? (reportCols.journalLines || []).filter(row => row !== null && typeof row === 'object' && canOn('finance', 'VIEW', scopeOf(row))) : [],
       coaMirror: canViewFinance ? ((reportCols.coaMirror || []) as NonNullable<AppState['coaMirror']>).filter(row => canOn('finance','VIEW',scopeOf(row))) : [],
       externalProducts: canViewInventory ? (reportCols.externalProducts || []) as NonNullable<AppState['externalProducts']> : [],
-      salesOrders: canViewOperations ? (state.salesOrders || []).filter(row => canOn('quotes', 'VIEW', scopeOf(row as ReportScopeSource)) || canOn('finance', 'VIEW', scopeOf(row as ReportScopeSource))) : [],
+      salesOrders: canViewOperations ? (state.salesOrders || []).filter((row: ReportScopeSource) => canOn('quotes', 'VIEW', scopeOf(row as ReportScopeSource)) || canOn('finance', 'VIEW', scopeOf(row as ReportScopeSource))) : [],
       visits: (state.visits || []).filter(row => canOn('activities', 'VIEW', scopeOf(row as ReportScopeSource))),
-      deliveryEvents: canViewOperations ? (state.deliveryEvents || []).filter(row => canOn('finance', 'VIEW', scopeOf(row as ReportScopeSource)) || canOn('activities', 'VIEW', scopeOf(row as ReportScopeSource))) : [],
-      salesReturns: canViewFinance ? (state.salesReturns || []).filter(row => canOn('finance', 'VIEW', scopeOf(row as ReportScopeSource))) : [],
+      deliveryEvents: canViewOperations ? (state.deliveryEvents || []).filter((row: ReportScopeSource) => canOn('finance', 'VIEW', scopeOf(row)) || canOn('activities', 'VIEW', scopeOf(row as ReportScopeSource))) : [],
+      salesReturns: canViewFinance ? (state.salesReturns || []).filter((row: ReportScopeSource) => canOn('finance', 'VIEW', scopeOf(row))) : [],
       paymentAllocations: (reportCols.paymentAllocations || []).filter(row => { const allocation = row as { invoiceId?: string; paymentId?: string }; return visibleInvoiceIds.has(allocation.invoiceId || '') && visiblePaymentIds.has(allocation.paymentId || ''); }),
       salesTargets: (state.salesTargets || []).filter(row => canOn('reports', 'VIEW', scopeOf(row))),
       // Advanced reports run on the same permission-scoped facts as the regular hub.

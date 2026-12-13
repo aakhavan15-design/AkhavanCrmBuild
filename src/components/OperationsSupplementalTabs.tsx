@@ -243,7 +243,7 @@ export function CreditTab({ state }: { state: AppState }) {
     const customer = financeCustomers.get(payment.customerId || payment.accountId);
     return customer && canOn('payments', 'VIEW', customer);
   }) : [];
-  const cheques = state.cheques?.filter(cheque => financeCustomers.has(cheque.customerId));
+  const cheques = state.cheques?.filter(cheque => financeCustomers.has(cheque.customerId ?? ''));
 
   const ledger = useDataQuery(
     provider => canViewFinance ? provider.getDetailSubsidiaryBalances({ role:'RECEIVABLE' }) : Promise.resolve(null),

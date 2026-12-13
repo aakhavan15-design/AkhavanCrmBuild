@@ -21,5 +21,8 @@ assert.equal(request.status, 'PENDING');
 assert.equal(applyErpChangeResponse(request, {confirmed:false, message:'not accepted'}).status, 'FAILED');
 assert.equal(applyErpChangeResponse(request, {confirmed:true, externalRequestId:'req-1'}).status, 'SUCCEEDED');
 assert.equal(evaluateOrderCpq({lines:[]}).ok, false);
+assert.equal(evaluateOrderCpq(null).ok, false);
+assert.equal(evaluateOrderCpq({lines:[null]}).ok, false);
+assert.equal(validateOrderForCpq({lines:[{productId:'p1', quantity:2, unitPrice:null}]}).ok, false);
 assert.equal(evaluateOrderCpq({lines:[{id:'l1', productId:'p1', quantity:2, unitPrice:5}]}).totalNetAmount, 10);
 console.log('phase2Flow tests passed');

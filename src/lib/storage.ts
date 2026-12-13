@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, type StateStorage, createJSONStorage } from 'zustand/middleware';
-import type { AppState } from '../types';
+import type { AppState, MessagingChannel } from '../types';
 import { idbGet, idbSet, idbDel } from './idb';
 import { generateSeedData } from './seed';
 import { DEFAULT_COA_MIRROR, DEFAULT_REPORT_BUCKETS, DEFAULT_ACCOUNT_MAP_RULES } from './accountingMapping';
@@ -87,8 +87,8 @@ const ensureStateIntegrity = (incomingState: AppState): AppState => {
 
   // Remove only known placeholder gateway credentials from earlier demo seeds. Never expose them as live integrations.
   const placeholderTokens = new Set(['bot_eitaa_akhavan_9921', 'rubika_auth_882194', 'bot_bale_crm_34807', 'kav_api_771829', 'wh_secret_8912']);
-  const safeMessagingChannels = (Array.isArray(state?.messagingChannels) ? state.messagingChannels : (base.messagingChannels || [])).map((channel: Record<string, unknown>) => {
-    const isPlaceholder = placeholderTokens.has(channel?.botToken || '');
+  const safeMessagingChannels = (Array.isArray(state?.messagingChannels) ? state.messagingChannels : (base.messagingChannels || [])).map<MessagingChannel>(channel => {
+    const isPlaceholder = typeof channel?.botToken === 'string' && placeholderTokens.has(channel.botToken);
     if (isPlaceholder) {
       return { ...channel, active: false, status: 'NOT_CONFIGURED', botToken: '', webhookUrl: '', autoReply: false, lastPing: undefined, latencyMs: undefined };
     }
@@ -96,8 +96,8 @@ const ensureStateIntegrity = (incomingState: AppState): AppState => {
     if (channel?.status === 'CONNECTED') return { ...channel, status: 'CONFIGURING' };
     return channel;
   });
-  const safeMessagingLogs = (Array.isArray(state?.messagingLogs) ? state.messagingLogs : []).filter((log: Record<string, unknown>) => !['msg-1', 'msg-2', 'msg-3'].includes(log?.id));
-  const safeAgentLogs = (Array.isArray(state?.agentLogs) ? state.agentLogs : []).filter((log: Record<string, unknown>) => !['alog-1', 'alog-2'].includes(log?.id));
+  const safeMessagingLogs = (Array.isArray(state?.messagingLogs) ? state.messagingLogs : []).filter(log => !['msg-1', 'msg-2', 'msg-3'].includes(log?.id));
+  const safeAgentLogs = (Array.isArray(state?.agentLogs) ? state.agentLogs : []).filter(log => !['alog-1', 'alog-2'].includes(log?.id));
 
   return {
     ...base,
@@ -115,39 +115,39 @@ const ensureStateIntegrity = (incomingState: AppState): AppState => {
     notifications: safeNotifications,
     businessEvents: safeBusinessEvents,
     paymentAllocations: Array.isArray(state?.paymentAllocations) ? state.paymentAllocations : [],
-    geoZones: Array.isArray(state?.geoZones) && state.geoZones.length > 0 ? state.geoZones : (base as Record<string, unknown>).geoZones || [],
-    zoneGeometryVersions: Array.isArray(state?.zoneGeometryVersions) && state.zoneGeometryVersions.length > 0 ? state.zoneGeometryVersions : (base as Record<string, unknown>).zoneGeometryVersions || [],
-    zoneAssignments: Array.isArray(state?.zoneAssignments) && state.zoneAssignments.length > 0 ? state.zoneAssignments : (base as Record<string, unknown>).zoneAssignments || [],
+    geoZones: Array.isArray(state?.geoZones) && state.geoZones.length > 0 ? state.geoZones : base.geoZones || [],
+    zoneGeometryVersions: Array.isArray(state?.zoneGeometryVersions) && state.zoneGeometryVersions.length > 0 ? state.zoneGeometryVersions : base.zoneGeometryVersions || [],
+    zoneAssignments: Array.isArray(state?.zoneAssignments) && state.zoneAssignments.length > 0 ? state.zoneAssignments : base.zoneAssignments || [],
     geoMetricDefinitions: Array.isArray(state?.geoMetricDefinitions) ? state.geoMetricDefinitions : [],
     zoneMetricSnapshots: Array.isArray(state?.zoneMetricSnapshots) ? state.zoneMetricSnapshots : [],
-    suppliers: Array.isArray(state?.suppliers) ? state.suppliers : (base as Record<string, unknown>).suppliers || [],
-    purchaseRequests: Array.isArray(state?.purchaseRequests) ? state.purchaseRequests : (base as Record<string, unknown>).purchaseRequests || [],
-    salesOrders: Array.isArray(state?.salesOrders) ? state.salesOrders : (base as Record<string, unknown>).salesOrders || [],
-    dispatchPlans: Array.isArray(state?.dispatchPlans) ? state.dispatchPlans : (base as Record<string, unknown>).dispatchPlans || [],
-    salesReturns: Array.isArray(state?.salesReturns) ? state.salesReturns : (base as Record<string, unknown>).salesReturns || [],
-    commercialPolicies: Array.isArray(state?.commercialPolicies) ? state.commercialPolicies : (base as Record<string, unknown>).commercialPolicies || [],
-    reconciliationCases: Array.isArray(state?.reconciliationCases) ? state.reconciliationCases : (base as Record<string, unknown>).reconciliationCases || [],
+    suppliers: Array.isArray(state?.suppliers) ? state.suppliers : base.suppliers || [],
+    purchaseRequests: Array.isArray(state?.purchaseRequests) ? state.purchaseRequests : base.purchaseRequests || [],
+    salesOrders: Array.isArray(state?.salesOrders) ? state.salesOrders : base.salesOrders || [],
+    dispatchPlans: Array.isArray(state?.dispatchPlans) ? state.dispatchPlans : base.dispatchPlans || [],
+    salesReturns: Array.isArray(state?.salesReturns) ? state.salesReturns : base.salesReturns || [],
+    commercialPolicies: Array.isArray(state?.commercialPolicies) ? state.commercialPolicies : base.commercialPolicies || [],
+    reconciliationCases: Array.isArray(state?.reconciliationCases) ? state.reconciliationCases : base.reconciliationCases || [],
     seedMetadata: INCLUDE_DEMO_SEED ? (state?.seedMetadata || base.seedMetadata) : base.seedMetadata,
-    articles: Array.isArray(state?.articles) && state.articles.length > 0 ? state.articles : (base as Record<string, unknown>).articles || [],
-    cases: Array.isArray(state?.cases) && state.cases.length > 0 ? state.cases : (base as Record<string, unknown>).cases || [],
-    campaigns: Array.isArray(state?.campaigns) && state.campaigns.length > 0 ? state.campaigns : (base as Record<string, unknown>).campaigns || [],
-    creditNotes: Array.isArray(state?.creditNotes) && state.creditNotes.length > 0 ? state.creditNotes : (base as Record<string, unknown>).creditNotes || [],
-    financeRequests: Array.isArray(state?.financeRequests) && state.financeRequests.length > 0 ? state.financeRequests : (base as Record<string, unknown>).financeRequests || [],
+    articles: Array.isArray(state?.articles) && state.articles.length > 0 ? state.articles : base.articles || [],
+    cases: Array.isArray(state?.cases) && state.cases.length > 0 ? state.cases : base.cases || [],
+    campaigns: Array.isArray(state?.campaigns) && state.campaigns.length > 0 ? state.campaigns : base.campaigns || [],
+    creditNotes: Array.isArray(state?.creditNotes) && state.creditNotes.length > 0 ? state.creditNotes : base.creditNotes || [],
+    financeRequests: Array.isArray(state?.financeRequests) && state.financeRequests.length > 0 ? state.financeRequests : base.financeRequests || [],
     coaMirror: Array.isArray(state?.coaMirror) && state.coaMirror.length > 0 ? state.coaMirror : (INCLUDE_DEMO_SEED ? DEFAULT_COA_MIRROR : []),
     reportBuckets: Array.isArray(state?.reportBuckets) && state.reportBuckets.length > 0 ? state.reportBuckets : DEFAULT_REPORT_BUCKETS,
     accountMapRules: Array.isArray(state?.accountMapRules) && state.accountMapRules.length > 0 ? state.accountMapRules : (INCLUDE_DEMO_SEED ? DEFAULT_ACCOUNT_MAP_RULES : []),
     bankMaps: Array.isArray(state?.bankMaps) ? state.bankMaps : [],
     cashboxMaps: Array.isArray(state?.cashboxMaps) ? state.cashboxMaps : [],
     outbox: Array.isArray(state?.outbox) ? state.outbox : [],
-    onboardingApplications: Array.isArray(state?.onboardingApplications) && state.onboardingApplications.length > 0 ? state.onboardingApplications : (base as Record<string, unknown>).onboardingApplications || [],
-    personnelFiles: Array.isArray(state?.personnelFiles) && state.personnelFiles.length > 0 ? state.personnelFiles : (base as Record<string, unknown>).personnelFiles || [],
-    salaryProfiles: Array.isArray(state?.salaryProfiles) && state.salaryProfiles.length > 0 ? state.salaryProfiles : (base as Record<string, unknown>).salaryProfiles || [],
-    advanceRequests: Array.isArray(state?.advanceRequests) ? state.advanceRequests : (base as Record<string, unknown>).advanceRequests || [],
-    salesTargets: Array.isArray(state?.salesTargets) ? state.salesTargets : (base as Record<string, unknown>).salesTargets || [],
-    commissionPlans: Array.isArray(state?.commissionPlans) ? state.commissionPlans : (base as Record<string, unknown>).commissionPlans || [],
+    onboardingApplications: Array.isArray(state?.onboardingApplications) && state.onboardingApplications.length > 0 ? state.onboardingApplications : base.onboardingApplications || [],
+    personnelFiles: Array.isArray(state?.personnelFiles) && state.personnelFiles.length > 0 ? state.personnelFiles : base.personnelFiles || [],
+    salaryProfiles: Array.isArray(state?.salaryProfiles) && state.salaryProfiles.length > 0 ? state.salaryProfiles : base.salaryProfiles || [],
+    advanceRequests: Array.isArray(state?.advanceRequests) ? state.advanceRequests : base.advanceRequests || [],
+    salesTargets: Array.isArray(state?.salesTargets) ? state.salesTargets : base.salesTargets || [],
+    commissionPlans: Array.isArray(state?.commissionPlans) ? state.commissionPlans : base.commissionPlans || [],
     payrollRuns: Array.isArray(state?.payrollRuns) ? state.payrollRuns : [],
     payslips: Array.isArray(state?.payslips) ? state.payslips : [],
-    internalRequests: Array.isArray(state?.internalRequests) && state.internalRequests.length > 0 ? state.internalRequests : (base as Record<string, unknown>).internalRequests || [],
+    internalRequests: Array.isArray(state?.internalRequests) && state.internalRequests.length > 0 ? state.internalRequests : base.internalRequests || [],
     internalMeetings: Array.isArray(state?.internalMeetings) ? state.internalMeetings : base.internalMeetings ?? [],
     attachments: Array.isArray(state?.attachments) ? state.attachments : [],
     agents: Array.isArray(state?.agents) && state.agents.length > 0 ? state.agents : base.agents,

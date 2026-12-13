@@ -1,3 +1,4 @@
+import { Checkbox } from './ui/Input';
 import React, {useEffect,useMemo,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {AuthService} from '../services/AuthService';
@@ -189,9 +190,9 @@ export function ErpVisitLiveReport({canManage=false}:{canManage?:boolean}){
     </label>
    </div>
    <div className="flex flex-wrap gap-3 text-xs">
-    <label><input type="checkbox" checked={showCustomers} onChange={e=>setShowCustomers(e.target.checked)}/> مشتریان</label>
-    <label><input type="checkbox" checked={showVisits} onChange={e=>setShowVisits(e.target.checked)}/> ویزیت‌ها</label>
-    <label><input type="checkbox" checked={showGps} onChange={e=>setShowGps(e.target.checked)}/> GPS فروشنده</label>
+    <label><Checkbox checked={showCustomers} onChange={e=>setShowCustomers(e.target.checked)}/> مشتریان</label>
+    <label><Checkbox checked={showVisits} onChange={e=>setShowVisits(e.target.checked)}/> ویزیت‌ها</label>
+    <label><Checkbox checked={showGps} onChange={e=>setShowGps(e.target.checked)}/> GPS فروشنده</label>
    </div>
    <GeoZoneMapEditor
     key={selected.RouteId+date+':'+(detail.analysisBoundary?.version??'proposal')}

@@ -38,7 +38,7 @@ jobs:
           trap 'kill "$preview_pid" "$design_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --retry 15 --retry-connrefused http://127.0.0.1:4198/ >/dev/null
           curl --fail --silent --retry 15 --retry-connrefused http://127.0.0.1:4199/design-system >/dev/null
-          python scripts/test-ux-browser.py --design-origin http://127.0.0.1:4199 --screenshots /tmp/akhavan-ux-screenshots/chromium
+          python scripts/test-ux-browser.py --design-origin http://127.0.0.1:4199 --screenshots /tmp/akhavan-ux-screenshots/chromium --delivery
           python scripts/test-ux-browser.py --browser webkit --screenshots /tmp/akhavan-ux-screenshots/webkit
       - uses: actions/upload-artifact@v4
         if: always()

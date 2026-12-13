@@ -49,10 +49,10 @@ export function NegotiationsWorkspace({ state, updateState }: { state: AppState;
 
   useDeepLinkCreate(() => setShowNewModal(true), can('opportunities', 'CREATE'));
 
-  const opportunitySchema: DynamicFormSchema = useMemo(() => ({
+  const opportunitySchema: DynamicFormSchema = useMemo<DynamicFormSchema>(() => ({
     ...OPPORTUNITY_FORM_SCHEMA,
     fields: [
-      { id: 'accountId', name: 'accountId', label: 'حساب تجاری مربوطه', type: 'select', options: visibleAccounts.map(a => ({ value: a.id, label: a.name })), validation: { required: true }, colSpan: 2 } as Record<string, unknown>,
+      { id: 'accountId', name: 'accountId', label: 'حساب تجاری مربوطه', type: 'select', options: visibleAccounts.map(a => ({ value: a.id, label: a.name })), validation: { required: true }, colSpan: 2 },
       ...OPPORTUNITY_FORM_SCHEMA.fields.map(f => (f.name === 'stage' ? { ...f, options: (f.options || []).filter(o => ['DISCOVERY', 'PROPOSAL', 'NEGOTIATION'].includes(String(o.value))) } : f)),
     ],
   }), [visibleAccounts]);
@@ -73,7 +73,7 @@ export function NegotiationsWorkspace({ state, updateState }: { state: AppState;
       title,
       amount,
       stage: (values.stage || 'DISCOVERY') as OpportunityStage,
-      expectedCloseDate: values.expectedCloseDate,
+      expectedCloseDate: typeof values.expectedCloseDate === 'string' ? values.expectedCloseDate : undefined,
       ownerId: state.currentUserId!,
       branchId: creator?.branchId, territoryId: creator?.territoryId, teamId: creator?.teamId, tenantId: creator?.tenantId,
       createdAt: new Date().toISOString()

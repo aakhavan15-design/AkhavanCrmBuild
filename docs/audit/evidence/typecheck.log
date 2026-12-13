@@ -1,0 +1,621 @@
+src/components/ActivitiesWorkspace.tsx(15,54): error TS2345: Argument of type '(event: Record<string, unknown>) => string' is not assignable to parameter of type '(value: TimelineEvent, index: number, array: TimelineEvent[]) => string'.
+  Types of parameters 'event' and 'value' are incompatible.
+    Type 'TimelineEvent' is not assignable to type 'Record<string, unknown>'.
+      Index signature for type 'string' is missing in type 'TimelineEvent'.
+src/components/ActivitiesWorkspace.tsx(17,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(event: Record<string, unknown>) => boolean' is not assignable to parameter of type '(value: TimelineEvent, index: number, array: TimelineEvent[]) => unknown'.
+      Types of parameters 'event' and 'value' are incompatible.
+        Type 'TimelineEvent' is not assignable to type 'Record<string, unknown>'.
+          Index signature for type 'string' is missing in type 'TimelineEvent'.
+src/components/ActivitiesWorkspace.tsx(18,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(event: Record<string, unknown>) => boolean' is not assignable to parameter of type '(value: TimelineEvent, index: number, array: TimelineEvent[]) => unknown'.
+      Types of parameters 'event' and 'value' are incompatible.
+        Type 'TimelineEvent' is not assignable to type 'Record<string, unknown>'.
+          Index signature for type 'string' is missing in type 'TimelineEvent'.
+src/components/ActivitiesWorkspace.tsx(19,50): error TS18046: 'b' is of type 'unknown'.
+src/components/ActivitiesWorkspace.tsx(19,64): error TS18046: 'b' is of type 'unknown'.
+src/components/ActivitiesWorkspace.tsx(19,96): error TS18046: 'a' is of type 'unknown'.
+src/components/ActivitiesWorkspace.tsx(19,110): error TS18046: 'a' is of type 'unknown'.
+src/components/ActivitiesWorkspace.tsx(32,28): error TS2345: Argument of type '(event: Record<string, unknown>) => React.JSX.Element' is not assignable to parameter of type '(value: TimelineEvent, index: number, array: TimelineEvent[]) => Element'.
+  Types of parameters 'event' and 'value' are incompatible.
+    Type 'TimelineEvent' is not assignable to type 'Record<string, unknown>'.
+      Index signature for type 'string' is missing in type 'TimelineEvent'.
+src/components/ActivitiesWorkspace.tsx(32,139): error TS2322: Type 'unknown' is not assignable to type 'Key | null | undefined'.
+src/components/ActivitiesWorkspace.tsx(35,142): error TS2322: Type '{}' is not assignable to type 'ReactNode'.
+src/components/ActivitiesWorkspace.tsx(35,256): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/components/ActivitiesWorkspace.tsx(36,13): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/components/ActivitiesWorkspace.tsx(36,113): error TS2322: Type '{}' is not assignable to type 'ReactNode'.
+src/components/ActivitiesWorkspace.tsx(37,13): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/components/ActivitiesWorkspace.tsx(37,135): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/components/ActivitiesWorkspace.tsx(37,169): error TS2322: Type '{}' is not assignable to type 'ReactNode'.
+src/components/ActivitiesWorkspace.tsx(37,195): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/components/ActivitiesWorkspace.tsx(37,232): error TS2322: Type '{}' is not assignable to type 'ReactNode'.
+src/components/AtmosphereLayer.tsx(9,57): error TS2365: Operator '<=' cannot be applied to types '{}' and 'number'.
+src/components/AtmosphereLayer.tsx(9,59): error TS2352: Conversion of type 'Navigator' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Navigator'.
+src/components/CommandCenterWorkspace.tsx(22,108): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/components/CommandCenterWorkspace.tsx(22,109): error TS2352: Conversion of type 'string' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/components/CommandCenterWorkspace.tsx(45,146): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/components/CommandCenterWorkspace.tsx(45,147): error TS2352: Conversion of type 'string' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/components/CommandCenterWorkspace.tsx(72,81): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/components/CommandCenterWorkspace.tsx(76,31): error TS2345: Argument of type '{}' is not assignable to parameter of type 'string'.
+src/components/CommandCenterWorkspace.tsx(99,7): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/CommandCenterWorkspace.tsx(99,30): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/CommandCenterWorkspace.tsx(99,55): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/CommandCenterWorkspace.tsx(99,86): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/CommandCenterWorkspace.tsx(100,7): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/CommandCenterWorkspace.tsx(100,32): error TS2322: Type 'unknown' is not assignable to type 'string | null | undefined'.
+src/components/CommandCenterWorkspace.tsx(100,59): error TS2322: Type 'unknown' is not assignable to type 'boolean | undefined'.
+src/components/CommandCenterWorkspace.tsx(103,94): error TS2345: Argument of type 'Invoice' is not assignable to parameter of type 'Record<string, unknown>'.
+  Index signature for type 'string' is missing in type 'Invoice'.
+src/components/CommandCenterWorkspace.tsx(104,94): error TS2345: Argument of type 'Payment' is not assignable to parameter of type 'Record<string, unknown>'.
+  Index signature for type 'string' is missing in type 'Payment'.
+src/components/CommandCenterWorkspace.tsx(228,227): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/components/CommandCenterWorkspace.tsx(228,228): error TS2352: Conversion of type 'string' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/components/CommandCenterWorkspace.tsx(244,109): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/components/CommandCenterWorkspace.tsx(244,110): error TS2352: Conversion of type 'string' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/components/CommandCenterWorkspace.tsx(276,80): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/components/CommandCenterWorkspace.tsx(276,81): error TS2352: Conversion of type 'string' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/components/CommandCenterWorkspace.tsx(290,38): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/components/CommandCenterWorkspace.tsx(290,39): error TS2352: Conversion of type 'string' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/components/CommandCenterWorkspace.tsx(337,19): error TS2322: Type 'unknown' is not assignable to type 'Key | null | undefined'.
+src/components/CommandCenterWorkspace.tsx(343,72): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'number'.
+src/components/CommandCenterWorkspace.tsx(344,106): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/components/DemoDataPanel.tsx(44,17): error TS1196: Catch clause variable type annotation must be 'any' or 'unknown' if specified.
+src/components/EnterpriseWorkspaces.tsx(284,57): error TS7006: Parameter 'article' implicitly has an 'any' type.
+src/components/EnterpriseWorkspaces.tsx(287,11): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/components/EnterpriseWorkspaces.tsx(287,14): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/components/EnterpriseWorkspaces.tsx(331,288): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/components/EnterpriseWorkspaces.tsx(331,290): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/components/EnterpriseWorkspaces.tsx(346,34): error TS7006: Parameter 'article' implicitly has an 'any' type.
+src/components/FinanceWorkspace.tsx(171,115): error TS2559: Type 'Cheque' has no properties in common with type 'FinanceScopeSource'.
+src/components/FinanceWorkspace.tsx(302,39): error TS2345: Argument of type '{ accountId: unknown; amount: number; method: string; reference: string; bankName: unknown; submittedBy: string | undefined; requireEvidence: boolean; hasEvidence: boolean; }' is not assignable to parameter of type 'ReceiptInput'.
+  Types of property 'accountId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/FinanceWorkspace.tsx(304,49): error TS2345: Argument of type '{ accountId: unknown; amount: number; method: string; reference: string; bankName: unknown; submittedBy: string | undefined; }' is not assignable to parameter of type 'ReceiptInput'.
+  Types of property 'accountId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/FinanceWorkspace.tsx(307,30): error TS2352: Conversion of type '{ [x: string]: unknown; }' to type 'Payment' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type '{ [x: string]: unknown; }' is missing the following properties from type 'Payment': id, accountId, customerId, amount, and 3 more.
+src/components/FinanceWorkspace.tsx(312,18): error TS2352: Conversion of type '{ [x: string]: unknown; }' to type 'Payment' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type '{ [x: string]: unknown; }' is missing the following properties from type 'Payment': id, accountId, customerId, amount, and 3 more.
+src/components/FinanceWorkspace.tsx(578,84): error TS2339: Property 'requestNumber' does not exist on type 'FinanceRequestRecord'.
+src/components/FinanceWorkspace.tsx(626,74): error TS2339: Property 'title' does not exist on type 'ExpenseRecord'.
+src/components/FinanceWorkspace.tsx(627,107): error TS2339: Property 'status' does not exist on type 'ExpenseRecord'.
+src/components/HomeWorkspace.tsx(91,27): error TS2352: Conversion of type 'Invoice' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Invoice'.
+src/components/HomeWorkspace.tsx(92,28): error TS2352: Conversion of type 'Invoice' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Invoice'.
+src/components/HomeWorkspace.tsx(93,31): error TS2352: Conversion of type 'Invoice' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Invoice'.
+src/components/HomeWorkspace.tsx(94,26): error TS2352: Conversion of type 'Invoice' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Invoice'.
+src/components/HomeWorkspace.tsx(95,28): error TS2352: Conversion of type 'Invoice' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Invoice'.
+src/components/HomeWorkspace.tsx(149,22): error TS2352: Conversion of type 'Invoice' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Invoice'.
+src/components/LeadsWorkspace.tsx(62,41): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(lead: Lead) => boolean' is not assignable to parameter of type '(value: unknown, index: number, array: unknown[]) => unknown'.
+      Types of parameters 'lead' and 'value' are incompatible.
+        Type 'unknown' is not assignable to type 'Lead'.
+src/components/LeadsWorkspace.tsx(77,26): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(l: Lead) => boolean' is not assignable to parameter of type '(value: unknown, index: number, array: unknown[]) => unknown'.
+      Types of parameters 'l' and 'value' are incompatible.
+        Type 'unknown' is not assignable to type 'Lead'.
+src/components/LeadsWorkspace.tsx(81,9): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(l: Lead) => boolean' is not assignable to parameter of type '(value: unknown, index: number, array: unknown[]) => unknown'.
+      Types of parameters 'l' and 'value' are incompatible.
+        Type 'unknown' is not assignable to type 'Lead'.
+src/components/LeadsWorkspace.tsx(220,50): error TS18046: 'l' is of type 'unknown'.
+src/components/LeadsWorkspace.tsx(221,56): error TS18046: 'l' is of type 'unknown'.
+src/components/LeadsWorkspace.tsx(222,56): error TS18046: 'l' is of type 'unknown'.
+src/components/LeadsWorkspace.tsx(224,53): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'Lead[]'.
+  Type 'unknown' is not assignable to type 'Lead'.
+src/components/LeadsWorkspace.tsx(225,51): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'Lead[]'.
+  Type 'unknown' is not assignable to type 'Lead'.
+src/components/LeadsWorkspace.tsx(226,57): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'Lead[]'.
+  Type 'unknown' is not assignable to type 'Lead'.
+src/components/LeadsWorkspace.tsx(227,57): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'Lead[]'.
+  Type 'unknown' is not assignable to type 'Lead'.
+src/components/LeadsWorkspace.tsx(312,46): error TS18046: 'l' is of type 'unknown'.
+src/components/LeadsWorkspace.tsx(331,29): error TS2345: Argument of type '(lead: Lead) => React.JSX.Element' is not assignable to parameter of type '(value: unknown, index: number, array: unknown[]) => Element'.
+  Types of parameters 'lead' and 'value' are incompatible.
+    Type 'unknown' is not assignable to type 'Lead'.
+src/components/NegotiationsWorkspace.tsx(52,9): error TS2322: Type '{ id: string; title: string; description?: string; category: 'CUSTOMER' | 'DEAL' | 'COLLECTION' | 'TASK' | 'INVOICE' | 'SETTINGS' | 'ACTIVITY' | 'NOTE' | 'CASE' | 'PAYMENT' | 'LEAD' | 'CONTACT' | 'CHEQUE' | 'AUTOMATION' | 'APPLICATION' | 'PERSONNEL'; fields: (DynamicFormField | Record<...>)[]; }' is not assignable to type 'DynamicFormSchema'.
+  Types of property 'fields' are incompatible.
+    Type '(DynamicFormField | Record<string, unknown>)[]' is not assignable to type 'DynamicFormField[]'.
+      Type 'DynamicFormField | Record<string, unknown>' is not assignable to type 'DynamicFormField'.
+        Type 'Record<string, unknown>' is missing the following properties from type 'DynamicFormField': id, name, label, type
+src/components/NegotiationsWorkspace.tsx(76,7): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(52,64): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(52,98): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(57,60): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(57,94): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(65,64): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(65,98): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(70,57): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(79,44): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(79,79): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(81,9): error TS2322: Type 'Invoice[]' is not assignable to type 'Record<string, unknown>[]'.
+  Type 'Invoice' is not assignable to type 'Record<string, unknown>'.
+    Index signature for type 'string' is missing in type 'Invoice'.
+src/components/OperationsControlWorkspace.tsx(84,57): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(86,9): error TS2322: Type 'Payment[]' is not assignable to type 'Record<string, unknown>[]'.
+  Type 'Payment' is not assignable to type 'Record<string, unknown>'.
+    Index signature for type 'string' is missing in type 'Payment'.
+src/components/OperationsControlWorkspace.tsx(88,57): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(90,107): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/components/OperationsControlWorkspace.tsx(90,137): error TS2345: Argument of type '{ ownerId: unknown; branchId: unknown; territoryId: unknown; teamId: unknown; tenantId: unknown; }' is not assignable to parameter of type 'RecordScope'.
+  Types of property 'ownerId' are incompatible.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+src/components/OperationsControlWorkspace.tsx(115,88): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/components/OperationsControlWorkspace.tsx(134,22): error TS2322: Type '{ id: string; title: string; description: string; dueDate: string; status: string; priority: string; ownerId: string | undefined; assigneeType: string; assigneeId: string | undefined; createdAt: string; }' is not assignable to type 'Task'.
+  Types of property 'priority' are incompatible.
+    Type 'string' is not assignable to type 'Priority | undefined'.
+src/components/OperationsControlWorkspace.tsx(480,21): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/components/ReportsWorkspace.tsx(80,99): error TS2559: Type 'Cheque' has no properties in common with type 'ReportScopeSource'.
+src/components/ReportsWorkspace.tsx(83,93): error TS2559: Type 'Task' has no properties in common with type 'ReportScopeSource'.
+src/components/ReportsWorkspace.tsx(112,73): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/components/ReportsWorkspace.tsx(114,79): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/components/ReportsWorkspace.tsx(115,72): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/components/SettingsWorkspace.tsx(184,28): error TS2740: Type 'Record<string, unknown>' is missing the following properties from type 'AuditLog': id, action, entityType, entityId, and 3 more.
+src/components/SettingsWorkspace.tsx(203,28): error TS2740: Type 'Record<string, unknown>' is missing the following properties from type 'AuditLog': id, action, entityType, entityId, and 3 more.
+src/components/SettingsWorkspace.tsx(216,28): error TS2740: Type 'Record<string, unknown>' is missing the following properties from type 'AuditLog': id, action, entityType, entityId, and 3 more.
+src/components/SettingsWorkspace.tsx(229,9): error TS2322: Type 'Record<string, unknown>' is not assignable to type 'NavigationTab | undefined'.
+src/components/SettingsWorkspace.tsx(229,27): error TS2352: Conversion of type 'string' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/components/SettingsWorkspace.tsx(244,7): error TS2571: Object is of type 'unknown'.
+src/components/SettingsWorkspace.tsx(301,7): error TS2571: Object is of type 'unknown'.
+src/components/SettingsWorkspace.tsx(310,7): error TS2571: Object is of type 'unknown'.
+src/components/SettingsWorkspace.tsx(322,28): error TS2740: Type 'Record<string, unknown>' is missing the following properties from type 'AuditLog': id, action, entityType, entityId, and 3 more.
+src/components/SettingsWorkspace.tsx(335,7): error TS2571: Object is of type 'unknown'.
+src/components/SettingsWorkspace.tsx(349,30): error TS2739: Type 'Record<string, unknown>' is missing the following properties from type 'WorkflowRule': id, name, active, triggerEvent
+src/components/SettingsWorkspace.tsx(351,28): error TS2740: Type 'Record<string, unknown>' is missing the following properties from type 'AuditLog': id, action, entityType, entityId, and 3 more.
+src/components/SettingsWorkspace.tsx(363,28): error TS2740: Type 'Record<string, unknown>' is missing the following properties from type 'AuditLog': id, action, entityType, entityId, and 3 more.
+src/components/SettingsWorkspace.tsx(1225,130): error TS2339: Property 'churnRiskDays' does not exist on type '{}'.
+src/components/SettingsWorkspace.tsx(1229,131): error TS2339: Property 'churnRiskMinSales' does not exist on type '{}'.
+src/components/SettingsWorkspace.tsx(1280,158): error TS2339: Property 'taxRatePercent' does not exist on type '{}'.
+src/components/SettingsWorkspace.tsx(1282,161): error TS2339: Property 'quoteMarginFloorPercent' does not exist on type '{}'.
+src/components/SettingsWorkspace.tsx(1282,229): error TS2345: Argument of type '"quoteMarginFloorPercent"' is not assignable to parameter of type '"allowedCreditDays" | "quoteValidityDays" | "taxRatePercent"'.
+src/components/SettingsWorkspace.tsx(1286,150): error TS2339: Property 'quoteValidityDays' does not exist on type '{}'.
+src/components/SettingsWorkspace.tsx(1288,150): error TS2339: Property 'allowedCreditDays' does not exist on type '{}'.
+src/components/SettingsWorkspace.tsx(1292,131): error TS2339: Property 'defaultQuotePaymentTerms' does not exist on type '{}'.
+src/components/SettingsWorkspace.tsx(1296,132): error TS2339: Property 'defaultQuoteDeliveryTerms' does not exist on type '{}'.
+src/components/SettingsWorkspace.tsx(1397,48): error TS2345: Argument of type 'Record<string, unknown>' is not assignable to parameter of type '"LIST" | "PERMISSIONS" | "ROLES"'.
+src/components/SettingsWorkspace.tsx(1397,48): error TS2352: Conversion of type 'string' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/components/auth/LightHighwayCanvas.tsx(120,20): error TS2365: Operator '<=' cannot be applied to types '{}' and 'number'.
+src/components/auth/LightHighwayCanvas.tsx(120,22): error TS2352: Conversion of type 'Navigator' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Navigator'.
+src/components/charts/CashFlowChart.tsx(28,52): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/components/charts/CashFlowChart.tsx(28,53): error TS2352: Conversion of type 'string' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/components/charts/CashFlowChart.tsx(29,52): error TS2464: A computed property name must be of type 'string', 'number', 'symbol', or 'any'.
+src/components/charts/CashFlowChart.tsx(29,53): error TS2352: Conversion of type 'string' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/components/onboarding/ApplyPage.tsx(86,114): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/components/onboarding/ApplyPage.tsx(86,133): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/components/onboarding/ApplyPage.tsx(86,229): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/components/onboarding/ApplyPage.tsx(86,296): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+src/components/onboarding/OnboardingAdminWorkspace.tsx(234,94): error TS2339: Property 'tenantName' does not exist on type 'OnboardingConfig'.
+src/components/settings/ApprovalChainConfigPanel.tsx(79,28): error TS2571: Object is of type 'unknown'.
+src/components/settings/ApprovalChainConfigPanel.tsx(81,7): error TS2571: Object is of type 'unknown'.
+src/components/settings/ApprovalChainConfigPanel.tsx(89,68): error TS2339: Property 'approvalChains' does not exist on type '{}'.
+src/components/settings/ApprovalChainConfigPanel.tsx(90,27): error TS2571: Object is of type 'unknown'.
+src/components/settings/ApprovalChainConfigPanel.tsx(92,7): error TS2571: Object is of type 'unknown'.
+src/components/shared/DynamicFormRenderer.tsx(105,11): error TS2352: Conversion of type 'DynamicFormField' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'DynamicFormField'.
+src/components/shared/DynamicFormRenderer.tsx(204,46): error TS2367: This comparison appears to be unintentional because the types 'Record<string, unknown>' and 'string' have no overlap.
+src/components/shared/DynamicFormRenderer.tsx(261,19): error TS2322: Type '{}' is not assignable to type 'string | number | readonly string[] | undefined'.
+src/components/shared/DynamicFormRenderer.tsx(280,21): error TS2322: Type 'string | Record<string, unknown>' is not assignable to type 'string | number | readonly string[] | undefined'.
+  Type 'Record<string, unknown>' is not assignable to type 'string | number | readonly string[] | undefined'.
+    Type 'Record<string, unknown>' is missing the following properties from type 'readonly string[]': length, concat, join, slice, and 20 more.
+src/components/shared/DynamicFormRenderer.tsx(280,50): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/components/shared/DynamicFormRenderer.tsx(301,19): error TS2322: Type '{}' is not assignable to type 'string | number | readonly string[] | undefined'.
+src/components/shared/DynamicFormRenderer.tsx(315,19): error TS2322: Type '{}' is not assignable to type 'string | number | readonly string[] | undefined'.
+src/components/shared/DynamicFormRenderer.tsx(336,19): error TS2322: Type '{}' is not assignable to type 'string'.
+src/components/shared/DynamicFormRenderer.tsx(355,18): error TS2352: Conversion of type 'DynamicFormField' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'DynamicFormField'.
+src/components/shared/MotionListItem.tsx(33,8): error TS2322: Type '{ className: string; onClick: (() => void) | undefined; layoutId: string | undefined; transition: { duration: number; type?: undefined; stiffness?: undefined; damping?: undefined; } | { duration?: undefined; type: string; stiffness: number; damping: number; }; type: "button"; children: ReactNode; }' is not assignable to type 'Omit<HTMLMotionProps<"button">, "ref">'.
+  Types of property 'transition' are incompatible.
+    Type '{ duration: number; type?: undefined; stiffness?: undefined; damping?: undefined; } | { duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'Transition<any> | undefined'.
+      Type '{ duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'Transition<any> | undefined'.
+        Type '{ duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'TransitionWithValueOverrides<any>'.
+          Type '{ duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'ValueAnimationTransition<any>'.
+            Types of property 'type' are incompatible.
+              Type 'string' is not assignable to type 'AnimationGeneratorType | undefined'.
+src/components/shared/MotionListItem.tsx(40,8): error TS2322: Type '{ className: string; onClick: (() => void) | undefined; layoutId: string | undefined; transition: { duration: number; type?: undefined; stiffness?: undefined; damping?: undefined; } | { duration?: undefined; type: string; stiffness: number; damping: number; }; children: ReactNode; }' is not assignable to type 'Omit<HTMLMotionProps<"li">, "ref">'.
+  Types of property 'transition' are incompatible.
+    Type '{ duration: number; type?: undefined; stiffness?: undefined; damping?: undefined; } | { duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'Transition<any> | undefined'.
+      Type '{ duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'Transition<any> | undefined'.
+        Type '{ duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'TransitionWithValueOverrides<any>'.
+          Type '{ duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'ValueAnimationTransition<any>'.
+            Types of property 'type' are incompatible.
+              Type 'string' is not assignable to type 'AnimationGeneratorType | undefined'.
+src/components/shared/MotionListItem.tsx(46,6): error TS2322: Type '{ className: string; onClick: (() => void) | undefined; layoutId: string | undefined; transition: { duration: number; type?: undefined; stiffness?: undefined; damping?: undefined; } | { duration?: undefined; type: string; stiffness: number; damping: number; }; children: ReactNode; }' is not assignable to type 'Omit<HTMLMotionProps<"div">, "ref">'.
+  Types of property 'transition' are incompatible.
+    Type '{ duration: number; type?: undefined; stiffness?: undefined; damping?: undefined; } | { duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'Transition<any> | undefined'.
+      Type '{ duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'Transition<any> | undefined'.
+        Type '{ duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'TransitionWithValueOverrides<any>'.
+          Type '{ duration?: undefined; type: string; stiffness: number; damping: number; }' is not assignable to type 'ValueAnimationTransition<any>'.
+            Types of property 'type' are incompatible.
+              Type 'string' is not assignable to type 'AnimationGeneratorType | undefined'.
+src/components/shared/OrderDetailsDrawer.tsx(60,20): error TS2339: Property 'quoteId' does not exist on type 'Invoice'.
+src/components/shared/OrderDetailsDrawer.tsx(60,86): error TS2339: Property 'quoteNumber' does not exist on type 'Invoice'.
+src/components/shared/OrderDetailsDrawer.tsx(67,7): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(log: Record<string, unknown>) => boolean' is not assignable to parameter of type '(value: AuditLog, index: number, array: AuditLog[]) => unknown'.
+      Types of parameters 'log' and 'value' are incompatible.
+        Type 'AuditLog' is not assignable to type 'Record<string, unknown>'.
+          Index signature for type 'string' is missing in type 'AuditLog'.
+src/components/shared/OrderDetailsDrawer.tsx(104,97): error TS2339: Property 'amount' does not exist on type 'Invoice'.
+src/components/shared/OrderDetailsDrawer.tsx(145,19): error TS2322: Type '"danger" | "secondary" | "success" | "warning"' is not assignable to type '"danger" | "default" | "info" | "neutral" | "primary" | "success" | "warning" | undefined'.
+  Type '"secondary"' is not assignable to type '"danger" | "default" | "info" | "neutral" | "primary" | "success" | "warning" | undefined'.
+src/components/shared/OrderDetailsDrawer.tsx(497,55): error TS2339: Property 'createdAt' does not exist on type 'Invoice'.
+src/components/shared/OrderDetailsDrawer.tsx(502,68): error TS2339: Property 'amount' does not exist on type 'Invoice'.
+src/components/shared/OrderDetailsDrawer.tsx(529,41): error TS2345: Argument of type '(log: Record<string, unknown>, idx: number) => React.JSX.Element' is not assignable to parameter of type '(value: AuditLog, index: number, array: AuditLog[]) => Element'.
+  Types of parameters 'log' and 'value' are incompatible.
+    Type 'AuditLog' is not assignable to type 'Record<string, unknown>'.
+      Index signature for type 'string' is missing in type 'AuditLog'.
+src/hooks/useWorkflowEngine.ts(30,86): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '{}' is not assignable to parameter of type 'string | number'.
+src/hooks/useWorkflowEngine.ts(32,35): error TS2739: Type 'Record<string, unknown>' is missing the following properties from type 'BusinessEvent': id, type, title
+src/lib/agents.ts(8,7): error TS18046: 'event' is of type 'unknown'.
+src/lib/agents.ts(9,50): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(a: Record<string, unknown>) => unknown' is not assignable to parameter of type '(value: AIAgent, index: number, obj: AIAgent[]) => unknown'.
+      Types of parameters 'a' and 'value' are incompatible.
+        Type 'AIAgent' is not assignable to type 'Record<string, unknown>'.
+          Index signature for type 'string' is missing in type 'AIAgent'.
+src/lib/agents.ts(11,23): error TS18046: 'event' is of type 'unknown'.
+src/lib/agents.ts(13,39): error TS18046: 'event' is of type 'unknown'.
+src/lib/agents.ts(21,19): error TS2345: Argument of type 'unknown' is not assignable to parameter of type '(fn: (draft: AppState) => void) => void'.
+src/lib/agents.ts(22,39): error TS18046: 'event' is of type 'unknown'.
+src/lib/agents.ts(27,7): error TS18046: 'event' is of type 'unknown'.
+src/lib/agents.ts(28,49): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(a: Record<string, unknown>) => unknown' is not assignable to parameter of type '(value: AIAgent, index: number, obj: AIAgent[]) => unknown'.
+      Types of parameters 'a' and 'value' are incompatible.
+        Type 'AIAgent' is not assignable to type 'Record<string, unknown>'.
+          Index signature for type 'string' is missing in type 'AIAgent'.
+src/lib/agents.ts(31,46): error TS18046: 'event' is of type 'unknown'.
+src/lib/agents.ts(32,20): error TS18046: 'event' is of type 'unknown'.
+src/lib/agents.ts(35,17): error TS2345: Argument of type 'unknown' is not assignable to parameter of type '(fn: (draft: AppState) => void) => void'.
+src/lib/agents.ts(36,36): error TS18046: 'event' is of type 'unknown'.
+src/lib/agents.ts(42,43): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(a: Record<string, unknown>) => boolean' is not assignable to parameter of type '(value: AIAgent, index: number, obj: AIAgent[]) => unknown'.
+      Types of parameters 'a' and 'value' are incompatible.
+        Type 'AIAgent' is not assignable to type 'Record<string, unknown>'.
+          Index signature for type 'string' is missing in type 'AIAgent'.
+src/lib/agents.ts(55,66): error TS2339: Property 'title' does not exist on type '{}'.
+src/lib/agents.ts(55,96): error TS2339: Property 'title' does not exist on type '{}'.
+src/lib/agents.ts(56,31): error TS2345: Argument of type '{}' is not assignable to parameter of type 'Record<string, unknown>'.
+  Index signature for type 'string' is missing in type '{}'.
+src/lib/agents.ts(66,3): error TS18046: 'updateState' is of type 'unknown'.
+src/lib/approvalChain.ts(72,68): error TS2339: Property 'approvalChains' does not exist on type '{}'.
+src/lib/approvalChain.ts(113,9): error TS2322: Type 'unknown' is not assignable to type 'ApprovalStepState[]'.
+src/lib/approvalChain.ts(198,9): error TS2322: Type 'unknown' is not assignable to type 'ApprovalStepState[]'.
+src/lib/approvalChain.ts(223,52): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(p: Record<string, unknown>) => boolean' is not assignable to parameter of type '(value: PermissionSet, index: number, obj: PermissionSet[]) => unknown'.
+      Types of parameters 'p' and 'value' are incompatible.
+        Type 'PermissionSet' is not assignable to type 'Record<string, unknown>'.
+          Index signature for type 'string' is missing in type 'PermissionSet'.
+src/lib/approvalChain.ts(242,9): error TS2322: Type 'unknown' is not assignable to type 'ApprovalStepState[]'.
+src/lib/automation.ts(33,44): error TS2339: Property 'length' does not exist on type '{}'.
+src/lib/automation.ts(34,38): error TS2339: Property 'every' does not exist on type '{}'.
+src/lib/automation.ts(36,35): error TS2538: Type 'unknown' cannot be used as an index type.
+src/lib/automation.ts(46,28): error TS2339: Property 'forEach' does not exist on type '{}'.
+src/lib/automation.ts(47,20): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/automation.ts(47,35): error TS2698: Spread types may only be created from object types.
+src/lib/automation.ts(71,44): error TS2339: Property 'correlationId' does not exist on type '{}'.
+src/lib/automation.ts(85,37): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '{}' is not assignable to parameter of type 'string | number'.
+src/lib/automation.ts(92,66): error TS18046: 'x' is of type 'unknown'.
+src/lib/automation.ts(100,68): error TS18046: 'x' is of type 'unknown'.
+src/lib/automation.ts(108,68): error TS18046: 'x' is of type 'unknown'.
+src/lib/automation.ts(111,30): error TS18046: 'error' is of type 'unknown'.
+src/lib/automation.ts(113,31): error TS2339: Property 'message' does not exist on type '{}'.
+src/lib/automation.ts(118,45): error TS2345: Argument of type '(n: Record<string, unknown>) => boolean' is not assignable to parameter of type '(value: Notification, index: number, array: Notification[]) => unknown'.
+  Types of parameters 'n' and 'value' are incompatible.
+    Type 'Notification' is not assignable to type 'Record<string, unknown>'.
+      Index signature for type 'string' is missing in type 'Notification'.
+src/lib/automation.ts(119,42): error TS2740: Type 'Record<string, unknown>' is missing the following properties from type 'Notification': id, title, message, type, and 2 more.
+src/lib/automation.ts(121,114): error TS2339: Property 'message' does not exist on type '{}'.
+src/lib/automation.ts(165,38): error TS2345: Argument of type '(n: Record<string, unknown>) => boolean' is not assignable to parameter of type '(value: Notification, index: number, array: Notification[]) => unknown'.
+  Types of parameters 'n' and 'value' are incompatible.
+    Type 'Notification' is not assignable to type 'Record<string, unknown>'.
+      Index signature for type 'string' is missing in type 'Notification'.
+src/lib/automation.ts(166,34): error TS2740: Type 'Record<string, unknown>' is missing the following properties from type 'Notification': id, title, message, type, and 2 more.
+src/lib/automation.ts(189,38): error TS2345: Argument of type '(n: Record<string, unknown>) => boolean' is not assignable to parameter of type '(value: Notification, index: number, array: Notification[]) => unknown'.
+  Types of parameters 'n' and 'value' are incompatible.
+    Type 'Notification' is not assignable to type 'Record<string, unknown>'.
+      Index signature for type 'string' is missing in type 'Notification'.
+src/lib/automation.ts(190,34): error TS2740: Type 'Record<string, unknown>' is missing the following properties from type 'Notification': id, title, message, type, and 2 more.
+src/lib/dataTrust.ts(36,35): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/dataTrust.ts(36,73): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/decisionBriefs.ts(57,6): error TS7006: Parameter 'r' implicitly has an 'any' type.
+src/lib/decisionBriefs.ts(75,81): error TS2339: Property 'filter' does not exist on type '{}'.
+src/lib/decisionBriefs.ts(76,117): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/enterprise.ts(107,36): error TS2345: Argument of type '(p: Record<string, unknown>) => void' is not assignable to parameter of type '(value: Payment, index: number, array: Payment[]) => void'.
+  Types of parameters 'p' and 'value' are incompatible.
+    Type 'Payment' is not assignable to type 'Record<string, unknown>'.
+      Index signature for type 'string' is missing in type 'Payment'.
+src/lib/insights.ts(22,151): error TS2740: Type '{}' is missing the following properties from type 'Record<string, unknown>[]': length, pop, push, concat, and 29 more.
+src/lib/insights.ts(22,247): error TS2740: Type '{}' is missing the following properties from type 'Record<string, unknown>[]': length, pop, push, concat, and 29 more.
+src/lib/insights.ts(26,72): error TS2339: Property 'map' does not exist on type '{}'.
+src/lib/insights.ts(33,81): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/insights.ts(75,83): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/insights.ts(76,60): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/insights.ts(123,136): error TS18046: 'b.dueDate' is of type 'unknown'.
+src/lib/insights.ts(138,81): error TS2339: Property 'length' does not exist on type '{}'.
+src/lib/intentEngine.ts(121,47): error TS2345: Argument of type '"collections"' is not assignable to parameter of type 'PermModule'.
+src/lib/internalAutomation.ts(39,3): error TS18046: 'updateState' is of type 'unknown'.
+src/lib/internalAutomation.ts(56,3): error TS18046: 'updateState' is of type 'unknown'.
+src/lib/internalAutomation.ts(66,3): error TS18046: 'updateState' is of type 'unknown'.
+src/lib/internalAutomation.ts(76,3): error TS18046: 'updateState' is of type 'unknown'.
+src/lib/myWorkQueue.ts(70,74): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/myWorkQueue.ts(78,7): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/lib/offline.ts(53,15): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.
+  No index signature with a parameter of type 'string' was found on type '{}'.
+src/lib/offline.ts(57,5): error TS18046: 'newObj' is of type 'unknown'.
+src/lib/offline.ts(90,52): error TS2339: Property 'realId' does not exist on type '{}'.
+src/lib/offline.ts(91,54): error TS2339: Property 'realId' does not exist on type '{}'.
+src/lib/offline.ts(94,23): error TS1196: Catch clause variable type annotation must be 'any' or 'unknown' if specified.
+src/lib/onboarding.ts(31,70): error TS2339: Property 'onboarding' does not exist on type '{}'.
+src/lib/onboarding.ts(69,129): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'ApplicationStatus'.
+src/lib/onboarding.ts(95,39): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(m: Record<string, unknown>) => boolean' is not assignable to parameter of type '(value: MessagingLog, index: number, obj: MessagingLog[]) => unknown'.
+      Types of parameters 'm' and 'value' are incompatible.
+        Type 'MessagingLog' is not assignable to type 'Record<string, unknown>'.
+          Index signature for type 'string' is missing in type 'MessagingLog'.
+src/lib/onboarding.ts(97,168): error TS2353: Object literal may only specify known properties, and 'reason' does not exist in type 'MessagingLog'.
+src/lib/onboarding.ts(100,73): error TS2339: Property 'orgConfig' does not exist on type '{}'.
+src/lib/onboarding.ts(124,272): error TS18048: 'interviewer' is possibly 'undefined'.
+src/lib/onboarding.ts(125,155): error TS18048: 'interviewer' is possibly 'undefined'.
+src/lib/onboarding.ts(128,229): error TS18048: 'interviewer' is possibly 'undefined'.
+src/lib/onboarding.ts(129,62): error TS18048: 'interviewer' is possibly 'undefined'.
+src/lib/onboarding.ts(132,89): error TS18048: 'interviewer' is possibly 'undefined'.
+src/lib/onboarding.ts(173,13): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/onboarding.ts(174,24): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/onboarding.ts(175,53): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/onboarding.ts(177,15): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/onboarding.ts(178,26): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/onboarding.ts(179,15): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/onboarding.ts(182,15): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/onboarding.ts(183,15): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/onboarding.ts(184,15): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/phase2Flow.ts(24,27): error TS2339: Property 'isVoided' does not exist on type '{}'.
+src/lib/phase2Flow.ts(24,104): error TS2339: Property 'status' does not exist on type '{}'.
+src/lib/phase2Flow.ts(24,122): error TS2339: Property 'statusCode' does not exist on type '{}'.
+src/lib/phase2Flow.ts(25,29): error TS2339: Property 'id' does not exist on type '{}'.
+src/lib/phase2Flow.ts(25,43): error TS2339: Property 'invoiceMirrorId' does not exist on type '{}'.
+src/lib/phase2Flow.ts(108,42): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/phase2Flow.ts(110,17): error TS18046: 'order' is of type 'unknown'.
+src/lib/phase2Flow.ts(125,116): error TS18046: 'line' is of type 'unknown'.
+src/lib/receiptFlow.ts(28,19): error TS2352: Conversion of type 'Payment[]' to type 'Record<string, unknown>[]' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'Payment' is not comparable to type 'Record<string, unknown>'.
+    Index signature for type 'string' is missing in type 'Payment'.
+src/lib/receiptFlow.ts(30,21): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/receiptFlow.ts(30,118): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/lib/receiptFlow.ts(31,23): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string | undefined'.
+src/lib/receiptFlow.ts(31,85): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'number'.
+src/lib/receiptFlow.ts(31,243): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/lib/receiptFlow.ts(53,9): error TS2339: Property 'deletedAt' does not exist on type '{}'.
+src/lib/receiptFlow.ts(54,82): error TS2339: Property 'receiptStatus' does not exist on type '{}'.
+src/lib/receiptFlow.ts(54,119): error TS2339: Property 'receiptStatus' does not exist on type '{}'.
+src/lib/receiptFlow.ts(55,62): error TS2339: Property 'receiptStatus' does not exist on type '{}'.
+src/lib/receiptFlow.ts(56,32): error TS2339: Property 'amount' does not exist on type '{}'.
+src/lib/receiptFlow.ts(57,70): error TS2339: Property 'accountId' does not exist on type '{}'.
+src/lib/receiptFlow.ts(57,102): error TS2339: Property 'accountId' does not exist on type '{}'.
+src/lib/receiptFlow.ts(67,34): error TS2339: Property 'amount' does not exist on type '{}'.
+src/lib/receiptFlow.ts(68,59): error TS2339: Property 'accountId' does not exist on type '{}'.
+src/lib/receiptFlow.ts(68,128): error TS2339: Property 'amount' does not exist on type '{}'.
+src/lib/receiptFlow.ts(69,5): error TS2339: Property 'status' does not exist on type '{}'.
+src/lib/receiptFlow.ts(69,27): error TS2339: Property 'receiptStatus' does not exist on type '{}'.
+src/lib/receiptFlow.ts(69,77): error TS2339: Property 'erpStatus' does not exist on type '{}'.
+src/lib/receiptFlow.ts(69,109): error TS2339: Property 'approvedBy' does not exist on type '{}'.
+src/lib/receiptFlow.ts(69,133): error TS2339: Property 'approvedAt' does not exist on type '{}'.
+src/lib/receiptFlow.ts(69,167): error TS2339: Property 'unallocatedAmount' does not exist on type '{}'.
+src/lib/receiptFlow.ts(69,200): error TS2339: Property 'needsFixReason' does not exist on type '{}'.
+src/lib/receiptFlow.ts(76,5): error TS2339: Property 'receiptStatus' does not exist on type '{}'.
+src/lib/receiptFlow.ts(76,53): error TS2339: Property 'needsFixReason' does not exist on type '{}'.
+src/lib/receiptFlow.ts(76,87): error TS2339: Property 'status' does not exist on type '{}'.
+src/lib/receiptFlow.ts(76,109): error TS2339: Property 'reviewedBy' does not exist on type '{}'.
+src/lib/receiptFlow.ts(76,133): error TS2339: Property 'reviewedAt' does not exist on type '{}'.
+src/lib/seed.ts(739,87): error TS2339: Property 'startsWith' does not exist on type 'never'.
+src/lib/seed.ts(793,11): error TS2740: Type '{}' is missing the following properties from type 'Record<string, unknown>[]': length, pop, push, concat, and 29 more.
+src/lib/seed.ts(892,111): error TS2339: Property 'filter' does not exist on type '{}'.
+src/lib/seed.ts(892,161): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seed.ts(893,111): error TS2339: Property 'filter' does not exist on type '{}'.
+src/lib/seed.ts(893,161): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seed.ts(900,144): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seed.ts(905,134): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(906,44): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(907,44): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(909,27): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(910,23): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(911,23): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(915,125): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seed.ts(920,44): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(921,70): error TS18046: 'invoice.paidAmount' is of type 'unknown'.
+src/lib/seed.ts(922,22): error TS18046: 'invoice.balance' is of type 'unknown'.
+src/lib/seed.ts(922,141): error TS18046: 'invoice.paidAmount' is of type 'unknown'.
+src/lib/seed.ts(925,129): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seed.ts(926,131): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seed.ts(930,19): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seed.ts(932,21): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'number[]'.
+  Type 'unknown' is not assignable to type 'number'.
+src/lib/seed.ts(932,69): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'number[]'.
+  Type 'unknown' is not assignable to type 'number'.
+src/lib/seed.ts(993,153): error TS18046: 'x.balance' is of type 'unknown'.
+src/lib/seed.ts(1020,121): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(1288,14): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seed.ts(1292,72): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(1292,113): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(1293,176): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(1315,14): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seed.ts(1321,46): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(1322,42): error TS18048: 'invoice' is possibly 'undefined'.
+src/lib/seed.ts(1322,89): error TS18048: 'invoice' is possibly 'undefined'.
+src/lib/seed.ts(1322,89): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(1324,48): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(1327,45): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(1328,89): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seed.ts(1332,19): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seed.ts(1356,75): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seedExtended.ts(51,11): error TS2740: Type '{}' is missing the following properties from type 'Record<string, unknown>[]': length, pop, push, concat, and 29 more.
+src/lib/seedExtended.ts(156,19): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.
+src/lib/seedExtended.ts(157,152): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(158,5): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(158,112): error TS18046: 'l' is of type 'unknown'.
+src/lib/seedExtended.ts(158,137): error TS18046: 'l' is of type 'unknown'.
+src/lib/seedExtended.ts(158,168): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(171,92): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(172,11): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(172,36): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(174,228): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(174,267): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(180,5): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(180,18): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(180,46): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(182,17): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(183,127): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(184,104): error TS18046: 'inv' is of type 'unknown'.
+src/lib/seedExtended.ts(205,199): error TS18046: 'base.amount' is of type 'unknown'.
+src/lib/seedExtended.ts(209,77): error TS18046: 'e.id' is of type 'unknown'.
+src/lib/seedExtended.ts(209,101): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/lib/seedExtended.ts(209,128): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/lib/seedExtended.ts(209,160): error TS2322: Type 'unknown' is not assignable to type 'number'.
+src/lib/seedExtended.ts(209,223): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/lib/seedExtended.ts(209,252): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/lib/seedExtended.ts(219,96): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seedExtended.ts(219,122): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seedExtended.ts(219,143): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seedExtended.ts(221,57): error TS18046: 'x.date' is of type 'unknown'.
+src/lib/seedExtended.ts(221,89): error TS18046: 'x.id' is of type 'unknown'.
+src/lib/seedExtended.ts(222,54): error TS2571: Object is of type 'unknown'.
+src/lib/seedExtended.ts(222,89): error TS18046: 't.amount' is of type 'unknown'.
+src/lib/seedExtended.ts(224,82): error TS18046: 'bal' is of type 'unknown'.
+src/lib/seedExtended.ts(224,89): error TS2571: Object is of type 'unknown'.
+src/lib/seedExtended.ts(224,124): error TS18046: 't.amount' is of type 'unknown'.
+src/lib/seedExtended.ts(232,74): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seedExtended.ts(232,97): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/seedExtended.ts(232,119): error TS18046: 'mo.qty' is of type 'unknown'.
+src/lib/seedExtended.ts(241,92): error TS2339: Property 'forEach' does not exist on type '{}'.
+src/lib/seedExtended.ts(242,10): error TS18046: 'c.id' is of type 'unknown'.
+src/lib/seedExtended.ts(243,79): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'number[]'.
+  Type 'unknown' is not assignable to type 'number'.
+src/lib/seedExtended.ts(243,127): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'number[]'.
+  Type 'unknown' is not assignable to type 'number'.
+src/lib/segments.ts(24,7): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(25,17): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(27,14): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(29,37): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(33,14): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(35,83): error TS2367: This comparison appears to be unintentional because the types 'Record<string, unknown>' and 'string' have no overlap.
+src/lib/segments.ts(35,84): error TS2352: Conversion of type 'string' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/lib/segments.ts(37,14): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(38,55): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(41,11): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(42,36): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(43,37): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(44,50): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(45,52): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(46,50): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(47,52): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(48,70): error TS18046: 'rule' is of type 'unknown'.
+src/lib/segments.ts(49,75): error TS18046: 'rule' is of type 'unknown'.
+src/lib/sound.ts(11,41): error TS2352: Conversion of type 'Window & typeof globalThis' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Window & typeof globalThis'.
+src/lib/storage.ts(90,138): error TS2345: Argument of type '(channel: Record<string, unknown>) => Record<string, unknown>' is not assignable to parameter of type '(value: MessagingChannel, index: number, array: MessagingChannel[]) => Record<string, unknown>'.
+  Types of parameters 'channel' and 'value' are incompatible.
+    Type 'MessagingChannel' is not assignable to type 'Record<string, unknown>'.
+      Index signature for type 'string' is missing in type 'MessagingChannel'.
+src/lib/storage.ts(91,49): error TS2345: Argument of type '{}' is not assignable to parameter of type 'string'.
+src/lib/storage.ts(99,101): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '(log: Record<string, unknown>) => boolean' is not assignable to parameter of type '(value: MessagingLog, index: number, array: MessagingLog[]) => unknown'.
+      Types of parameters 'log' and 'value' are incompatible.
+        Type 'MessagingLog' is not assignable to type 'Record<string, unknown>'.
+          Index signature for type 'string' is missing in type 'MessagingLog'.
+src/lib/storage.ts(99,173): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/storage.ts(100,154): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/lib/storage.ts(118,5): error TS2740: Type '{}' is missing the following properties from type 'GeoZone[]': length, pop, push, concat, and 29 more.
+src/lib/storage.ts(119,5): error TS2740: Type '{}' is missing the following properties from type 'ZoneGeometryVersion[]': length, pop, push, concat, and 29 more.
+src/lib/storage.ts(120,5): error TS2740: Type '{}' is missing the following properties from type 'ZoneAssignment[]': length, pop, push, concat, and 29 more.
+src/lib/storage.ts(134,5): error TS2740: Type '{}' is missing the following properties from type 'CreditNote[]': length, pop, push, concat, and 29 more.
+src/lib/storage.ts(135,5): error TS2740: Type '{}' is missing the following properties from type 'any[]': length, pop, push, concat, and 29 more.
+src/lib/storage.ts(142,5): error TS2740: Type '{}' is missing the following properties from type 'any[]': length, pop, push, concat, and 29 more.
+src/lib/storage.ts(143,5): error TS2740: Type '{}' is missing the following properties from type 'any[]': length, pop, push, concat, and 29 more.
+src/lib/storage.ts(144,5): error TS2740: Type '{}' is missing the following properties from type 'SalaryProfile[]': length, pop, push, concat, and 29 more.
+src/lib/storage.ts(145,5): error TS2740: Type '{}' is missing the following properties from type 'AdvanceRequest[]': length, pop, push, concat, and 29 more.
+src/lib/storage.ts(146,5): error TS2740: Type '{}' is missing the following properties from type 'SalesTarget[]': length, pop, push, concat, and 29 more.
+src/lib/storage.ts(147,5): error TS2740: Type '{}' is missing the following properties from type 'CommissionPlan[]': length, pop, push, concat, and 29 more.
+src/lib/storage.ts(155,5): error TS2322: Type 'Record<string, unknown>[]' is not assignable to type 'MessagingChannel[]'.
+  Type 'Record<string, unknown>' is missing the following properties from type 'MessagingChannel': id, name, type, active, and 4 more.
+src/lib/taskCirculation.ts(30,55): error TS18046: 'a' is of type 'unknown'.
+src/lib/taskCirculation.ts(30,80): error TS18046: 'b' is of type 'unknown'.
+src/lib/uiDensity.ts(14,117): error TS2339: Property 'uiDensity' does not exist on type '{}'.
+src/lib/utils.ts(52,34): error TS2339: Property 'calendar' does not exist on type '{}'.
+src/lib/utils.ts(53,34): error TS2339: Property 'numberFormat' does not exist on type '{}'.
+src/services/AuthService.ts(127,30): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/services/AuthService.ts(127,39): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/services/AuthService.ts(128,48): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/services/AuthService.ts(128,57): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/services/AuthService.ts(129,79): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/services/AuthService.ts(129,92): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/services/dataProvider.ts(628,9): error TS18048: 'd.tasks' is possibly 'undefined'.
+src/services/dataProvider.ts(628,29): error TS18048: 'd.tasks' is possibly 'undefined'.
+src/services/dataProvider.ts(629,19): error TS18048: 'd.tasks' is possibly 'undefined'.
+src/services/mentionEngine.ts(27,9): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.
+  No index signature with a parameter of type 'string' was found on type '{}'.
+src/services/mentionEngine.ts(27,38): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.
+  No index signature with a parameter of type 'string' was found on type '{}'.
+src/services/mentionEngine.ts(27,69): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.
+  No index signature with a parameter of type 'string' was found on type '{}'.
+src/services/mentionEngine.ts(28,21): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.
+  No index signature with a parameter of type 'string' was found on type '{}'.
+src/services/mentionEngine.ts(42,31): error TS2345: Argument of type '{}' is not assignable to parameter of type 'Record<string, unknown>'.
+  Index signature for type 'string' is missing in type '{}'.
+src/services/mentionEngine.ts(46,81): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.
+  No index signature with a parameter of type 'string' was found on type '{}'.
+src/services/mentionEngine.ts(54,32): error TS2339: Property 'code' does not exist on type '{}'.
+src/services/mentionEngine.ts(54,45): error TS2339: Property 'erpCode' does not exist on type '{}'.
+src/services/mentionEngine.ts(62,7): error TS2352: Conversion of type 'Invoice[] | undefined' to type 'Record<string, unknown>[]' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'Invoice[]' is not comparable to type 'Record<string, unknown>[]'.
+    Type 'Invoice' is not comparable to type 'Record<string, unknown>'.
+      Index signature for type 'string' is missing in type 'Invoice'.
+src/services/mentionEngine.ts(66,7): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'unknown[] | undefined'.
+src/services/mentionEngine.ts(67,7): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'unknown[] | undefined'.
+src/services/mentionEngine.ts(68,7): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'unknown[] | undefined'.
+src/services/mentionEngine.ts(69,7): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'unknown[] | undefined'.
+src/services/taskAccessEngine.ts(22,76): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+vite.config.ts(12,21): error TS7006: Parameter 'server' implicitly has an 'any' type.

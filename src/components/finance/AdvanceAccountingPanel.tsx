@@ -96,7 +96,7 @@ export function AdvanceAccountingPanel({ focus }: { focus?: string }) {
             }}>بررسی</Button>}
           </li>
         ))}</ul>
-        : <EmptyState compact title="مساعده‌ای یافت نشد" description="درخواست‌های مصوب قابل بررسی با این وضعیت اینجا نمایش داده می‌شوند." />)}
+        : <EmptyState surface="advance_accounting" compact title="مساعده‌ای یافت نشد" description="درخواست‌های مصوب قابل بررسی با این وضعیت اینجا نمایش داده می‌شوند." />)}
       {(page > 1 || result?.hasMore) && <nav aria-label="صفحه‌بندی مساعده‌ها" className="flex flex-wrap gap-2">
         <Button type="button" size="sm" variant="ghost" disabled={page === 1 || query.loading} onClick={() => setPage(current => current - 1)}>صفحهٔ قبل</Button>
         <Button type="button" size="sm" variant="ghost" disabled={!result?.hasMore || query.loading} onClick={() => setPage(current => current + 1)}>صفحهٔ بعد</Button>

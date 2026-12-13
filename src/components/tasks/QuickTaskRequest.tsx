@@ -7,7 +7,7 @@ import type { Account } from '../../types';
 import { BottomSheet } from '../ui/BottomSheet';
 import { Button } from '../ui/Button';
 import { CustomDatePicker } from '../ui/CustomDatePicker';
-import { Input, Textarea } from '../ui/Input';
+import { Input, Textarea, Checkbox } from '../ui/Input';
 import { SearchableSelect } from '../ui/SearchableSelect';
 import { RequestFilePicker, type QueuedRequestFile } from './TaskRequestFiles';
 
@@ -197,7 +197,7 @@ export function QuickTaskRequest({open,viewer,accounts,onClose,onSaved,initial,i
       {more && <div className="space-y-2">
         <fieldset><legend className="text-caption">مهلت پیگیری (اختیاری)</legend><CustomDatePicker value={draft.dueDate ?? ''} onChange={value=>set('dueDate',value || null)} /></fieldset>
         <RequestPeople viewer={viewer} label="افزودن ناظر (با مجوز)" multiple values={draft.watchers} onChange={values=>set('watchers',values)} />
-        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={draft.confidential}
+        <label className="flex min-h-11 items-center gap-2 text-sm"><Checkbox checked={draft.confidential}
           onChange={event=>set('confidential',event.target.checked)} /> محرمانگی ویژه</label>
       </div>}
       {!locked && <RequestFilePicker files={files} setFiles={setFiles} disabled={busy}/>}

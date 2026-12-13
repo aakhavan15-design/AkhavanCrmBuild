@@ -1,0 +1,56 @@
+[
+  {
+    "width": 390,
+    "name": "definitions back/forward",
+    "result": "PASS",
+    "detail": null
+  },
+  {
+    "width": 390,
+    "name": "normal order carton → CRM draft fixture",
+    "result": "PASS",
+    "detail": {
+      "synthetic_sync_requests": 3,
+      "official_erp_requests": 0
+    }
+  },
+  {
+    "width": 390,
+    "name": "separate CPQ entry",
+    "result": "PASS",
+    "detail": null
+  },
+  {
+    "width": 390,
+    "name": "header → full-screen Chat",
+    "result": "PASS",
+    "detail": null
+  },
+  {
+    "width": 1440,
+    "name": "definitions back/forward",
+    "result": "PASS",
+    "detail": null
+  },
+  {
+    "width": 1440,
+    "name": "normal order carton → CRM draft fixture",
+    "result": "PASS",
+    "detail": {
+      "synthetic_sync_requests": 3,
+      "official_erp_requests": 0
+    }
+  },
+  {
+    "width": 1440,
+    "name": "separate CPQ entry",
+    "result": "PASS",
+    "detail": null
+  },
+  {
+    "width": 1440,
+    "name": "header → full-screen Chat",
+    "result": "PASS",
+    "detail": null
+  }
+]

@@ -13,7 +13,7 @@ import { formatCurrency, getJalaliDate, jalaliToGregorianISO, toLocalDateISO } f
 import { personnelAccountCodes, buildPersonnelFinanceRows, selectedPersonnelBalance } from '../../lib/personnelFinanceReport';
 
 const money=(n:number|null)=>n===null?'نامشخص':formatCurrency(n);
-const palette=['#477B68','#B99A68','#8497B0','#B97478','#727D53','#706D96'];
+const palette=['var(--c-chart-1)','var(--c-chart-4)','var(--c-chart-2)','var(--c-chart-5)','var(--chart-6)','var(--chart-7)'];
 export function PersonnelFinanceReport({ state }: {state:AppState}) {
   const {scope}=useLedgerBookScope();
   const {serverVersion}=useDataSyncStatus();
@@ -77,7 +77,7 @@ export function PersonnelFinanceReport({ state }: {state:AppState}) {
         <div className="flex justify-between gap-2"><h3 className="text-sm font-bold">مقایسه مالی کارکنان</h3><button type="button" onClick={()=>{setPerson(null);setAccount(null)}} className="text-xs text-primary">حذف فیلتر</button></div>
         <div className="flex flex-wrap gap-2 py-2 text-xs text-text-secondary"><span>بدهی دفتری: رنگ اصلی</span><span>حقوق، پیش‌بینی و سود: نامشخص تا تأیید منبع</span></div>
         <div className="overflow-x-auto"><div className="flex items-end gap-4 min-w-max pt-3" dir="ltr">
-          {rows.map(r=>{const value=selectedPersonnelBalance(r,account);return <button type="button" key={r.userId} aria-pressed={person===r.userId} onClick={()=>setPerson(old=>old===r.userId?null:r.userId)} className={'rounded-lg px-1 py-2 text-xs '+(person===r.userId?'bg-primary/10':'')}><div className="flex items-end gap-1 h-36 justify-center"><div className="flex flex-col items-center justify-end w-12"><span className="text-[10px]" dir="rtl">{value===null?'؟':money(value)}</span><div className={value!==null&&value<0?'bg-success rounded-t':'bg-primary rounded-t'} style={{height:value===null?0:Math.abs(value)/max*95,width:18}}/></div>{['حقوق','پیش‌بینی','سود'].map(k=><span key={k} title={k+' نامشخص'} className="w-4 border-b border-dashed border-border text-center">—</span>)}</div><div dir="rtl" className="max-w-28 truncate mt-2">{r.name}</div></button>})}
+          {rows.map(r=>{const value=selectedPersonnelBalance(r,account);return <button type="button" key={r.userId} aria-pressed={person===r.userId} onClick={()=>setPerson(old=>old===r.userId?null:r.userId)} className={'rounded-lg px-1 py-2 text-xs '+(person===r.userId?'bg-primary/10':'')}><div className="flex items-end gap-1 h-36 justify-center"><div className="flex flex-col items-center justify-end w-12"><span className="text-micro" dir="rtl">{value===null?'؟':money(value)}</span><div className={value!==null&&value<0?'bg-success rounded-t':'bg-primary rounded-t'} style={{height:value===null?0:Math.abs(value)/max*95,width:18}}/></div>{['حقوق','پیش‌بینی','سود'].map(k=><span key={k} title={k+' نامشخص'} className="w-4 border-b border-dashed border-border text-center">—</span>)}</div><div dir="rtl" className="max-w-28 truncate mt-2">{r.name}</div></button>})}
         </div></div>
         {!rows.length&&<p className="text-xs text-text-secondary p-3">پرونده پرسنلی در داده قابل مشاهده یافت نشد.</p>}
       </div>

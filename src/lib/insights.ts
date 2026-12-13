@@ -1,10 +1,10 @@
-import type { AppState } from '../types';
+import type { AppState, Cheque, Quote } from '../types';
 
 /** موتور تحلیل مدیریتی: همه شاخص‌ها فقط از داده‌های واقعی state محاسبه می‌شوند (هیچ مقدار ثابتی نیست). */
 const DAY = 86400000;
 const num = (x: unknown) => (typeof x === 'number' && isFinite(x) ? x : 0);
 const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
-const t = (s?: string) => (s ? new Date(s).getTime() : NaN);
+const t = (s: unknown) => typeof s === 'string' && s ? new Date(s).getTime() : NaN;
 const isWon = (s: string) => s === 'ACCEPTED' || s === 'APPROVED';
 
 export interface PersonStat {
@@ -19,11 +19,13 @@ export function computeInsights(state: AppState, now: Date = new Date()) {
   const within = (ms: number, from: number, to: number) => ms >= nowMs - from * DAY && ms < nowMs - to * DAY;
   const quotes = state.quotes || [], invoices = state.invoices || [], payments = state.payments || [], cheques = state.cheques || [];
   const tasks = state.tasks || [], activities = state.activities || [], visits = state.visits || [];
-  const expenses: Array<Record<string, unknown>> = ((state as Record<string, unknown>).expenses as Array<Record<string, unknown>> | undefined) || [], bills: Array<Record<string, unknown>> = (state as Record<string, unknown>).supplierBills || [], suppliers: Array<Record<string, unknown>> = (state as Record<string, unknown>).suppliers || [];
+  const expenses: Record<string, unknown>[] = Array.isArray(state.expenses) ? state.expenses : [];
+  const bills: Record<string, unknown>[] = Array.isArray(state.supplierBills) ? state.supplierBills : [];
+  const suppliers: Record<string, unknown>[] = Array.isArray(state.suppliers) ? state.suppliers : [];
   const users = state.users || [], products = state.externalProducts || [], accounts = state.accounts || [], opps = state.opportunities || [];
   const userName = (id?: string) => users.find(u => u.id === id)?.name || 'نامشخص';
 
-  const lineCost = (q: Record<string, unknown>) => sum((q.lines || []).map((l: Record<string, unknown>) => num(l.costPrice) * num(l.quantity)));
+  const lineCost = (q: Quote) => sum((q.lines || []).map(line => num(line.costPrice) * num(line.quantity)));
   const wonIn = (from: number, to: number) => quotes.filter(q => isWon(q.status) && within(t(q.createdAt), from, to));
 
   /* فروش، وصول، سود و زیان */
@@ -54,9 +56,8 @@ export function computeInsights(state: AppState, now: Date = new Date()) {
   const topDebtors = [...debtorMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, v]) => ({ id, name: accounts.find(a => a.id === id)?.name || id, value: v, overdue: sum(overdueList.filter(i => i.customerId === id).map(i => i.balance)) }));
 
   /* چک‌ها */
-  const live = (c: Record<string, unknown>) => c.status !== 'CLEARED' && c.status !== 'BOUNCED';
+  const live = (c: Cheque) => c.status !== 'CLEARED' && c.status !== 'BOUNCED';
   const rec = cheques.filter(c => (c.direction || 'RECEIVABLE') === 'RECEIVABLE'), pay = cheques.filter(c => c.direction === 'PAYABLE');
-  const dueIn = (list: Array<Record<string, unknown>>, days: number) => sum(list.filter(c => live(c) && c.dueDate && c.dueDate <= new Date(nowMs + days * DAY).toISOString().split('T')[0]).map(c => num(c.amount)));
   const chequeStats = {
     receivablePending: sum(rec.filter(live).map(c => num(c.amount))), receivableBounced: sum(rec.filter(c => c.status === 'BOUNCED').map(c => num(c.amount))),
     payablePending: sum(pay.filter(live).map(c => num(c.amount))), payableOverdue: sum(pay.filter(c => live(c) && c.dueDate && c.dueDate < todayISO).map(c => num(c.amount))),
@@ -68,7 +69,7 @@ export function computeInsights(state: AppState, now: Date = new Date()) {
   const cashDays: CashDay[] = Array.from({ length: 14 }, (_, i) => {
     const date = new Date(nowMs + i * DAY).toISOString().split('T')[0];
     const first = i === 0;
-    const hit = (d?: string) => !!d && (first ? d <= date : d === date);
+    const hit = (d: unknown) => typeof d === 'string' && !!d && (first ? d <= date : d === date);
     const inflow = sum(rec.filter(c => live(c) && hit(c.dueDate)).map(c => num(c.amount)));
     const chqBillIds = new Set(pay.map(c => c.billId));
     const outflow = sum(pay.filter(c => live(c) && hit(c.dueDate)).map(c => num(c.amount)))
@@ -120,7 +121,8 @@ export function computeInsights(state: AppState, now: Date = new Date()) {
   const supplierStats = suppliers.map(s => {
     const mine = bills.filter(b => b.supplierId === s.id), unpaid = mine.filter(b => b.status !== 'PAID');
     const cost = sum(productStats.filter(p => p.supplierId === s.id).map(p => p.revenue * (1 - p.margin / 100)));
-    return { id: s.id, name: s.name, payable: sum(unpaid.map(b => num(b.amount) - num(b.paidAmount))), overdue: sum(unpaid.filter(b => b.dueDate < todayISO).map(b => num(b.amount) - num(b.paidAmount))), share: (cost / totalCost) * 100, lowItems: productStats.filter(p => p.supplierId === s.id && p.low).length, nextDue: unpaid.map(b => b.dueDate).sort()[0] as string | undefined };
+    const dueDates = unpaid.flatMap(bill => typeof bill.dueDate === 'string' && bill.dueDate ? [bill.dueDate] : []).sort();
+    return { id: s.id, name: s.name, payable: sum(unpaid.map(b => num(b.amount) - num(b.paidAmount))), overdue: sum(unpaid.filter(b => typeof b.dueDate === 'string' && b.dueDate < todayISO).map(b => num(b.amount) - num(b.paidAmount))), share: (cost / totalCost) * 100, lowItems: productStats.filter(p => p.supplierId === s.id && p.low).length, nextDue: dueDates[0] };
   }).sort((a, b) => b.payable - a.payable);
 
   /* نیازها و موانع */
@@ -135,7 +137,7 @@ export function computeInsights(state: AppState, now: Date = new Date()) {
     bouncedCheques: rec.filter(c => c.status === 'BOUNCED').length,
   };
   const funnel = [
-    { label: 'سرنخ‌ها', value: ((state as Record<string, unknown>).leads || []).length }, { label: 'فرصت‌های باز', value: opps.filter(o => o.stage !== 'WON' && o.stage !== 'LOST').length },
+    { label: 'سرنخ‌ها', value: state.leads?.length ?? 0 }, { label: 'فرصت‌های باز', value: opps.filter(o => o.stage !== 'WON' && o.stage !== 'LOST').length },
     { label: 'پیش‌فاکتور فعال', value: quotes.filter(q => q.status === 'SENT' || q.status === 'PENDING_APPROVAL').length }, { label: 'فروش قطعی', value: quotes.filter(q => isWon(q.status)).length },
   ];
 

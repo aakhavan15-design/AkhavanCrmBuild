@@ -297,7 +297,19 @@ export interface Customer {
 export type Account = Customer;
 
 export interface Invoice {
+  source?: string;
+  quoteId?: string;
+  quoteNumber?: string;
+  createdAt?: string;
+  amount?: number;
+  lines?: Array<{ productId?: string; lineTotal?: number; unitPrice?: number; quantity?: number }>;
   deletedAt?: string | null;
+  ownerId?: string;
+  createdBy?: string;
+  branchId?: string;
+  territoryId?: string;
+  teamId?: string;
+  tenantId?: string;
   id: string;
   invoiceNumber?: string;
   accountId?: string;
@@ -319,7 +331,14 @@ export interface Invoice {
 }
 
 export interface Payment {
+  source?: string;
   deletedAt?: string | null;
+  ownerId?: string;
+  createdBy?: string;
+  branchId?: string;
+  territoryId?: string;
+  teamId?: string;
+  tenantId?: string;
   id: string;
   accountId: string;
   customerId: string;
@@ -331,7 +350,22 @@ export interface Payment {
   chequeDueDate?: string;
   status: 'PENDING' | 'CLEARED';
   notes?: string;
+  receiptStatus?: ReceiptStatus;
+  erpStatus?: 'NOT_CONFIGURED';
+  idempotencyKey?: string;
+  submittedBy?: string;
+  submittedAt?: string;
+  evidence?: boolean;
+  probableDuplicateOf?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  unallocatedAmount?: number;
+  needsFixReason?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
 }
+
+export type ReceiptStatus = 'RECEIVED' | 'PENDING_REVIEW' | 'NEEDS_FIX' | 'PENDING_ERP' | 'ERP_CONFIRMED' | 'MISMATCH';
 
 export interface Cheque {
   id: string;
@@ -342,10 +376,13 @@ export interface Cheque {
   chequeNumber?: string;
   direction?: 'RECEIVABLE' | 'PAYABLE';
   isGuarantee?: boolean;
+  accountId?: string;
+  customerId?: string;
   [key: string]: any;
 }
 
 export interface PaymentAllocation {
+  source?: string;
   id: string;
   paymentId: string;
   invoiceId: string;
@@ -395,6 +432,9 @@ export interface TimelineEvent {
   title: string;
   description?: string;
   dateTime: string;
+  createdAt?: string;
+  entityName?: string;
+  actorName?: string;
   relatedEntityId?: string;
 }
 
@@ -413,6 +453,9 @@ export interface AuditLog {
 export type Priority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
 
 export interface Task {
+  ownerId?: string;
+  createdBy?: string;
+  assigneeId?: string;
   id: string;
   title: string;
   status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'OPEN' | string;
@@ -451,6 +494,8 @@ export interface PriceWaterfallBreakdown {
 }
 
 export interface Quote {
+  discountAmount?: number;
+  taxAmount?: number;
   id: string;
   quoteNumber: string;
   customerId?: string;
@@ -505,10 +550,33 @@ export interface ExternalProduct {
   taxRatePercent?: number | null;
   /** ارزش موجودی طبق FIFO؛ فقط از دیتابیس/ERP خوانده می‌شود (CRM محاسبه نمی‌کند). undefined/null = نامشخص. */
   inventoryValueFifo?: number | null;
+  /** کف مستقل ERP به‌ازای واحد پایه، در ارز و scale اعلام‌شده از ERP. undefined/null = ERP کف نداده (نامعلوم؛ هرگز صفر نیست). */
+  /** legacy compatibility only; price floor is the selected price class of the product. */
+  floorPrice?: number | null;
+  /** تعداد واحد پایه در هر کارتن از ERP. undefined/null = نامعلوم (۱ فرض نمی‌شود). */
+  unitsPerCarton?: number | null;
+  /** ۵ کلاس قیمت ERP (در ارز و scale اعلام‌شده از ERP)؛ فقط‌خواندنی در CRM. */
+  currencyCode?: string | null;
+  priceClasses?: Partial<Record<'PRICE_CLASS_1' | 'PRICE_CLASS_2' | 'PRICE_CLASS_3' | 'PRICE_CLASS_4' | 'PRICE_CLASS_5', { unitPrice: number; label?: string; currencyCode?: string }>>;
   [key: string]: any;
 }
 
+/** اسنپ‌شات تراز روی ردیف پیش‌فاکتور (قیمت ERP بعدی تاریخچه را تغییر نمی‌دهد). */
+export interface QuoteLineBalanceSnapshot {
+  /** مقدار قیمت ERP همان کالا در کلاس سراسری انتخاب‌شده روی Quote */
+  erpClassUnitPrice?: number | null;
+  erpClassCurrencyCode?: string | null;
+  /** legacy snapshot only; no independent floor is used in CPQ. */
+  floorUnitPrice?: number | null;
+  cartonQuantity?: number | null;
+  unitsPerCarton?: number | null;
+  quantityMode?: 'CARTON' | 'BASE_UNIT';
+  lineVariance?: number | null;
+  balanceStatus?: 'OK' | 'REFERENCE_UNKNOWN' | 'INVALID';
+}
+
 export interface DraftQuoteState {
+  sourceOrderId?: string;
   step: number;
   selectedCustomerId: string;
   projectTitle: string;
@@ -521,7 +589,9 @@ export interface DraftQuoteState {
     unitPrice: number;
     costPrice: number;
     lineTotal: number;
-  }>;
+  } & QuoteLineBalanceSnapshot>;
+  /** کلاس قیمت انتخابی سفارش (پیش‌فرض از مشتری) */
+  priceClassCode?: string;
   discountPercent: string;
   applyTax: boolean;
   paymentTerms: string;
@@ -585,6 +655,7 @@ export type RequestType =
   | 'GENERAL';
 
 export interface InternalRequest {
+  approvalSteps?: import('./lib/approvalChain').ApprovalStepState[];
   id: string;
   type: RequestType;
   title: string;
@@ -658,6 +729,8 @@ export interface MessagingChannel {
 }
 
 export interface MessagingLog {
+  reason?: string;
+  dedupeKey?: string;
   id: string;
   channelId: string;
   direction: 'INBOUND' | 'OUTBOUND';
@@ -800,6 +873,7 @@ export interface Payslip {
   approvedMissionDays: number;
   missionPayRials: number;
   commissionRials: number;
+  commissionCalculationStatus?: 'CALCULATED' | 'UNVERIFIED' | 'SELLER_SALES_UNAVAILABLE' | 'TARGET_MISSING' | 'TARGET_AMBIGUOUS' | 'PLAN_MISSING';
   totalBenefitsRials: number;
   grossPayRials: number;
   advanceDeductionRials: number;
@@ -832,12 +906,20 @@ export interface PayrollRun {
 
 export interface SalesTarget {
   id: string;
-  userId: string;
+  userId?: string;
   periodMonth: string; // YYYY-MM
   revenueTargetRials: number;
   volumeTargetUnits?: number;
   productBrand?: string;
   territoryId?: string;
+  scopeType?: 'COMPANY' | 'BRANCH' | 'TEAM' | 'USER' | 'BRAND' | 'PRODUCT_GROUP' | 'ROUTE';
+  scopeId?: string;
+  kpiCode?: 'NET_SALES_IRR' | 'VOLUME_UNITS' | string;
+  approvalStatus?: 'DRAFT' | 'APPROVED' | 'REJECTED';
+  approvedBy?: string;
+  approvedAt?: string;
+  createdBy?: string;
+  updatedAt?: string;
   createdAt: string;
 }
 
@@ -853,6 +935,17 @@ export interface CommissionPlan {
   tiers: CommissionTier[];
   routeDifficultyMultiplier: number;
   isActive: boolean;
+  scopeType?: 'COMPANY' | 'BRANCH' | 'TEAM' | 'USER';
+  scopeId?: string;
+  userIds?: string[];
+  branchId?: string;
+  teamId?: string;
+  territoryId?: string;
+  effectiveFrom?: string;
+  effectiveTo?: string;
+  version?: number;
+  createdBy?: string;
+  updatedAt?: string;
 }
 
 export interface CommissionTransaction {
@@ -888,6 +981,8 @@ export interface EmployeePerformanceAssessment {
 }
 
 export interface AppState {
+  articles?: KnowledgeArticle[];
+  internalRequests?: InternalRequest[];
   internalMeetings?: InternalMeeting[];
   financeRequests?: any[];
   approvalSnapshots?: any[];
@@ -937,6 +1032,7 @@ export interface AppState {
   messages?: GroupMessage[];
   customers?: Customer[];
   accounts: Account[];
+  leads?: Lead[];
   invoices?: Invoice[];
   payments?: Payment[];
   cheques?: Cheque[];
@@ -950,6 +1046,8 @@ export interface AppState {
   notifications?: Notification[];
   businessEvents?: BusinessEvent[];
   automations?: WorkflowRule[];
+  jobs?: Job[];
+  campaigns?: Campaign[];
   timelineEvents?: TimelineEvent[];
   auditLogs?: AuditLog[];
   reminderLog?: Record<string, string>;

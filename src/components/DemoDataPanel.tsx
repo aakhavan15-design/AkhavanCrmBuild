@@ -41,7 +41,7 @@ export function DemoDataPanel({ state, updateState, canManage }: { state: AppSta
       const up = await engine.bootstrapFromLocal();
       const integrity = await getActiveDataProvider().getStateIntegrity();
       setSqlNote(`${up.upserted.toLocaleString('fa-IR')} رکورد در پایگاه داده ثبت شد${up.rejected ? ` — ${up.rejected.toLocaleString('fa-IR')} مورد به‌دلیل دسترسی/اعتبارسنجی رد شد` : ''}. بررسی یکپارچگی: ${integrity.issueCount === 0 ? 'بدون ارجاع شکسته' : `${integrity.issueCount.toLocaleString('fa-IR')} ارجاع شکسته`}.`);
-    } catch (e: Record<string, unknown>) { setSqlNote(`ارسال به پایگاه داده ناموفق بود: ${e?.message || 'خطای ناشناخته'}`); }
+    } catch (error) { setSqlNote(`ارسال به پایگاه داده ناموفق بود: ${error instanceof Error ? error.message : 'خطای ناشناخته'}`); }
     finally { setSqlBusy(false); }
   };
 

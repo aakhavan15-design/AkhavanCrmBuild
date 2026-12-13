@@ -1,4 +1,5 @@
 import type { AppState } from '../types';
+import { getTenantName } from './orgPolicy.ts';
 import { toLatinDigits } from './digits.ts';
 
 /**
@@ -28,22 +29,22 @@ const DEFAULT_CFG: OnboardingConfig = {
   },
 };
 export const getOnboardingConfig = (state?: Pick<AppState, 'settings'> | null): OnboardingConfig => {
-  const c = (state?.settings as Record<string, unknown>)?.orgConfig?.onboarding || {};
+  const c = state?.settings?.orgConfig?.onboarding || {};
   return { ...DEFAULT_CFG, ...c, requiredDocs: Array.isArray(c.requiredDocs) && c.requiredDocs.length ? c.requiredDocs : DEFAULT_CFG.requiredDocs, smsTemplates: { ...DEFAULT_CFG.smsTemplates, ...(c.smsTemplates || {}) } };
 };
 
 // ---------- اعتبارسنجی ----------
 export { toLatinDigits };
-export const normalizeMobile = (m?: string): string | null => { const d = toLatinDigits(String(m || '')).replace(/[\s\-()]/g, ''); const x = d.replace(/^(\+98|0098|98)/, '0'); return /^09\d{9}$/.test(x) ? x : (/^9\d{9}$/.test(x) ? '0' + x : null); };
-export const isValidNationalCode = (code?: string): boolean => {
+export const normalizeMobile = (m?: unknown): string | null => { const d = toLatinDigits(String(m || '')).replace(/[\s\-()]/g, ''); const x = d.replace(/^(\+98|0098|98)/, '0'); return /^09\d{9}$/.test(x) ? x : (/^9\d{9}$/.test(x) ? '0' + x : null); };
+export const isValidNationalCode = (code?: unknown): boolean => {
   const c = toLatinDigits(String(code || '')).trim(); if (!/^\d{10}$/.test(c) || /^(\d)\1{9}$/.test(c)) return false;
   const s = [...c.slice(0, 9)].reduce((a, d, i) => a + +d * (10 - i), 0) % 11; const k = +c[9]; return s < 2 ? k === s : k === 11 - s;
 };
-export const isValidIranIban = (v?: string): boolean => {
+export const isValidIranIban = (v?: unknown): boolean => {
   const s = toLatinDigits(String(v || '')).replace(/\s/g, '').toUpperCase(); if (!/^IR\d{24}$/.test(s)) return false;
   const r = (s.slice(4) + '1827' + s.slice(2, 4)); let rem = 0; for (const ch of r) rem = (rem * 10 + +ch) % 97; return rem === 1;
 };
-const norm = (s?: string) => toLatinDigits(String(s || '')).trim().toLowerCase();
+const norm = (s?: unknown) => toLatinDigits(typeof s === 'string' ? s : '').trim().toLowerCase();
 const log = (d: AppState, action: string, entityType: string, entityId: string, details: string, actorId?: string, now = new Date(), newId: () => string = () => `${Date.now()}`) => {
   if (!d.auditLogs) d.auditLogs = [];
   d.auditLogs.push({ id: newId(), action, entityType, entityId, details, actor: (d.users || []).find((u: Record<string, unknown>) => u.id === actorId)?.name || actorId || 'متقاضی/سیستم', createdAt: now.toISOString() });
@@ -66,7 +67,7 @@ export function submitApplication(draft: AppState, i: ApplicationInput, id: stri
   const v = validateApplication(draft, i); const errors = [...v.errors]; const cfg = getOnboardingConfig(draft);
   for (const d of cfg.requiredDocs) if (d.required && !docs.some(x => x.kind === d.key)) errors.push(`مدرک «${d.label}» الزامی است.`);
   const key = applicationKey(i);
-  if ((draft.onboardingApplications || []).some((a: Record<string, unknown>) => a.idempotencyKey === key && ACTIVE_APP.includes(a.status))) errors.push('درخواست فعالی با همین مشخصات قبلاً ثبت شده است.');
+  if ((draft.onboardingApplications || []).some((a: Record<string, unknown>) => a.idempotencyKey === key && ACTIVE_APP.some(status => status === a.status))) errors.push('درخواست فعالی با همین مشخصات قبلاً ثبت شده است.');
   if (errors.length) return { ok: false, errors };
   if (!draft.onboardingApplications) draft.onboardingApplications = [];
   draft.onboardingApplications.unshift({ id, status: 'SUBMITTED' as ApplicationStatus, firstName: i.firstName!.trim(), lastName: i.lastName!.trim(), mobile: v.mobile, nationalId: toLatinDigits(i.nationalId || '').trim() || undefined, desiredRole: i.desiredRole!.trim(), notes: i.notes?.trim() || undefined, documents: docs, idempotencyKey: key, createdAt: now.toISOString(), history: [{ at: now.toISOString(), status: 'SUBMITTED', note: 'ثبت توسط متقاضی' }], transport: 'LOCAL_DEVICE_ONLY' });
@@ -77,7 +78,7 @@ const APP_FLOW: Record<ApplicationStatus, ApplicationStatus[]> = { SUBMITTED: ['
 export function transitionApplication(draft: AppState, id: string, to: ApplicationStatus, note: string, actorId: string | undefined, now: Date): { ok: boolean; reason?: string } {
   const a = (draft.onboardingApplications || []).find((x: Record<string, unknown>) => x.id === id); if (!a) return { ok: false, reason: 'درخواست یافت نشد.' };
   if (!actorId) return { ok: false, reason: 'کاربر نامعلوم.' };
-  if (!APP_FLOW[a.status as ApplicationStatus].includes(to)) return { ok: false, reason: 'این تغییر وضعیت مجاز نیست.' };
+  if (!APP_FLOW[a.status as ApplicationStatus]?.includes(to)) return { ok: false, reason: 'این تغییر وضعیت مجاز نیست.' };
   if (['NEEDS_INFORMATION', 'REJECTED'].includes(to) && !norm(note)) return { ok: false, reason: 'یادداشت الزامی است.' };
   a.status = to; a.reviewerId = actorId; a.decisionNote = note.trim() || a.decisionNote; a.history.push({ at: now.toISOString(), status: to, note: note.trim() || undefined, by: actorId });
   log(draft, 'APPLICATION_' + to, 'APPLICATION', id, `وضعیت درخواست ${a.firstName} ${a.lastName} → ${APPLICATION_STATUS_LABEL[to as ApplicationStatus]}`, actorId, now);
@@ -92,12 +93,12 @@ export function composeSms(template: string, vars: Record<string, string | undef
 }
 export function queueSms(draft: AppState, p: { to: string; text: string; key: string }, now: Date, newId: () => string): { id: string; duplicate: boolean } {
   if (!draft.messagingLogs) draft.messagingLogs = [];
-  const ex = draft.messagingLogs.find((m: Record<string, unknown>) => m.dedupeKey === p.key); if (ex) return { id: ex.id, duplicate: true };
+  const ex = draft.messagingLogs.find(m => m.dedupeKey === p.key); if (ex) return { id: ex.id, duplicate: true };
   const id = newId();
   draft.messagingLogs.unshift({ id, channelId: 'sms', direction: 'OUTBOUND', sender: getTenantNameSafe(draft), recipient: p.to, content: p.text, status: 'LOCAL_ONLY', reason: SMS_PROVIDER_STATUS.status, timestamp: now.toISOString(), dedupeKey: p.key });
   return { id, duplicate: false };
 }
-const getTenantNameSafe = (d: Record<string, unknown>) => (d?.settings?.orgConfig?.tenantName as string) || 'سازمان';
+const getTenantNameSafe = (d: AppState) => getTenantName(d) || 'سازمان';
 
 /** پیامک اطلاعات ورود: رمز موقت باید توسط سرویس احراز هویت تولید شود؛ بدون آن ساخته/ثبت نمی‌شود (جعل رمز ممنوع). */
 export function prepareCredentialsSms(state: AppState, vars: { username?: string; tempPassword?: string }) {
@@ -118,7 +119,7 @@ export function referToInterview(draft: AppState, appId: string, i: InterviewInp
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(i.time || '')) errors.push('ساعت مصاحبه معتبر نیست.');
   const interviewer = (draft.users || []).find((u: Record<string, unknown>) => u.id === i.interviewerId && (u.isActive ?? u.active) !== false); if (!interviewer) errors.push('مصاحبه‌کننده فعال انتخاب نشده است.');
   const address = (i.address || getOnboardingConfig(draft).interviewAddress || '').trim(); if (!address) errors.push('آدرس محل مصاحبه الزامی است.');
-  if (errors.length) return { ok: false, errors };
+  if (errors.length || !interviewer) return { ok: false, errors };
   const fullName = `${a.firstName} ${a.lastName}`; const taskId = newId();
   if (!draft.tasks) draft.tasks = [];
   draft.tasks.unshift({ id: taskId, title: `مصاحبه استخدامی — ${fullName}`, description: `درخواست همکاری: ${fullName} · شغل: ${a.desiredRole}`, dueDate: i.date, dueTime: i.time, status: 'OPEN', priority: 'NORMAL', slaStatus: 'ON_TRACK', assigneeType: 'USER', assigneeId: interviewer.id, mentions: [], sourceApplicationId: appId, relatedEntity: { type: 'APPLICATION', id: appId, display: `درخواست همکاری: ${fullName}` }, createdAt: now.toISOString() });

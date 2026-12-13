@@ -27,7 +27,7 @@ export function parseRouteMapFilters(query = {}) {
  const supplierIds=values('supplierIds'),brandIds=values('brandIds'),customerCategoryIds=values('customerCategoryIds');
  const supervisorIds=values('supervisorIds');
  if([...productIds,...repIds,...supplierIds,...brandIds,...customerCategoryIds,...supervisorIds].some(x=>x.length>200)||
-   routeIds.some(x=>!/^[0-9a-f-]{36}$/i.test(x)))
+   routeIds.some(x=>!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(x)))
   throw Object.assign(new Error('شناسه فیلتر معتبر نیست.'),{status:400});
  return {from,to,productIds,repIds,routeIds,supplierIds,brandIds,customerCategoryIds,supervisorIds};
 }
@@ -80,7 +80,7 @@ export function createRouteMapAnalytics({sql,run}) {
  const mapSummary=async(auth,{filters,organizationWide=false,financeAllowed=false,financeOrganizationWide=false,returnAllowed=false,receivableAllowed=false,targetAllowed=false}={})=>run(auth,async tx=>{
   const sqlText=`
   WITH AllowedRoutes AS (
-   SELECT r.RouteId,r.RouteCode,r.RouteName,r.TenantId
+   SELECT r.RouteId,r.RouteCode,r.RouteName,r.TenantId,r.SourceSystemCode
    FROM crm.VisitRouteMirror r
    WHERE r.TenantId=@tenant AND r.IsDeleted=0 AND
     (NOT EXISTS(SELECT 1 FROM OPENJSON(@routeJson))
@@ -125,6 +125,9 @@ export function createRouteMapAnalytics({sql,run}) {
     FROM LocationMedians GROUP BY RouteId
   )
   SELECT r.RouteId,r.RouteCode,r.RouteName,
+   CASE WHEN EXISTS(SELECT 1 FROM crm.ErpVisitEventMirror e WHERE e.TenantId=r.TenantId AND e.SourceSystemCode=r.SourceSystemCode AND e.IsDeleted=0) THEN 1 ELSE 0 END AS HasVisitFeed,
+   ${financeAllowed ? `CASE WHEN EXISTS(SELECT 1 FROM crm.InvoiceMirror i WHERE i.TenantId=r.TenantId AND i.SourceSystemCode=r.SourceSystemCode AND i.IsVoided=0 AND i.CurrencyCode='IRR' AND i.StatusCode IN ('POSTED','CONFIRMED','CLOSED')) THEN 1 ELSE 0 END` : '0'} AS HasInvoiceFeed,
+   ${returnAllowed ? `CASE WHEN EXISTS(SELECT 1 FROM crm.SalesReturnMirror sr WHERE sr.TenantId=r.TenantId AND sr.SourceSystemCode=r.SourceSystemCode) THEN 1 ELSE 0 END` : '0'} AS HasReturnFeed,
    COALESCE(s.CustomerCount,0) AS CustomerCount,COALESCE(s.MissingGps,0) AS MissingGps,c.CenterLat,c.CenterLon,
    COALESCE(v.VisitCount,0) AS VisitCount,COALESCE(v.VisitedCount,0) AS VisitedCount,COALESCE(v.OrderOutcomes,0) AS OrderOutcomes
   FROM AllowedRoutes r LEFT JOIN RouteStats s ON s.RouteId=r.RouteId
@@ -141,9 +144,6 @@ export function createRouteMapAnalytics({sql,run}) {
     const matching=new Set(selection.map(row=>String(row.RouteId).toLowerCase()));
     reportRows=rows.filter(row=>matching.has(String(row.RouteId).toLowerCase()));
   }
-  const visitFeed=(await new sql.Request(tx).input('tenant',sql.UniqueIdentifier,auth.tenantId)
-    .query(`SELECT CASE WHEN EXISTS(SELECT 1 FROM crm.ErpVisitEventMirror WHERE TenantId=@tenant AND IsDeleted=0) THEN 1 ELSE 0 END AS HasVisitFeed`))
-    .recordset[0]?.HasVisitFeed===1;
   // Financial query is entirely skipped without the server-side permission.
   let financial=new Map();
   if(financeAllowed) {
@@ -164,7 +164,7 @@ export function createRouteMapAnalytics({sql,run}) {
        AND (NOT EXISTS(SELECT 1 FROM OPENJSON(@categoryJson)) OR a.BusinessCategoryCode IN (SELECT value FROM OPENJSON(@categoryJson)))
        AND EXISTS(SELECT 1 FROM security.fn_RecordReadScope(a.TenantId,N'accounts.view',a.OwnerUserId,a.BranchId,a.TerritoryId,a.TeamId))
     ), FilteredInvoices AS (
-      SELECT i.InvoiceMirrorId,i.AccountId,i.SourceSystemCode,i.GrossAmount,i.InvoiceDate
+      SELECT i.InvoiceMirrorId,i.AccountId,i.SourceSystemCode,i.SalesRepUserId,i.InvoiceDate
       FROM crm.InvoiceMirror i WHERE i.TenantId=@tenant AND i.IsVoided=0 AND i.CurrencyCode='IRR'
        AND i.StatusCode IN ('POSTED','CONFIRMED','CLOSED')
        AND i.InvoiceDate BETWEEN @dateFrom AND @dateTo
@@ -243,17 +243,6 @@ export function createRouteMapAnalytics({sql,run}) {
     returns=new Map((await filtersRequest(tx,auth,filters,organizationWide,financeOrganizationWide)
       .query(returnSql)).recordset.map(x=>[String(x.RouteId).toLowerCase(),x]));
   }
-  const invoiceFeedReady=financeAllowed && (await new sql.Request(tx)
-    .input('tenant',sql.UniqueIdentifier,auth.tenantId)
-    .query(`SELECT CASE WHEN EXISTS(SELECT 1 FROM crm.InvoiceMirror
-      WHERE TenantId=@tenant AND IsVoided=0 AND CurrencyCode='IRR') THEN 1 ELSE 0 END AS HasOfficialInvoices`))
-    .recordset[0]?.HasOfficialInvoices===1;
-  // This is a CURRENT receivable snapshot; never mislabel as historical period balance.
-  // A missing return feed is not evidence that returns are zero.
-  const returnFeedReady=returnAllowed && (await new sql.Request(tx)
-    .input('tenant',sql.UniqueIdentifier,auth.tenantId)
-    .query(`SELECT CASE WHEN EXISTS(SELECT 1 FROM crm.SalesReturnMirror WHERE TenantId=@tenant)
-      THEN 1 ELSE 0 END AS HasOfficialReturnRows`)).recordset[0]?.HasOfficialReturnRows===1;
   let receivables=new Map();
   if(receivableAllowed && filters.repIds.length===0 && filters.productIds.length===0 &&
      filters.supplierIds.length===0 && filters.brandIds.length===0){
@@ -270,9 +259,9 @@ export function createRouteMapAnalytics({sql,run}) {
       .query(balanceSql)).recordset.map(x=>[String(x.RouteId).toLowerCase(),x]));
   }
   const permittedMetrics=['customerCount','visitCount','attentionPercent',
-     ...(financeAllowed&&invoiceFeedReady?['activeCustomerCount','invoiceCount','invoicedSales']:[]),
+     ...(financeAllowed&&reportRows.some(r=>r.HasInvoiceFeed===1)?['activeCustomerCount','invoiceCount','invoicedSales']:[]),
      // Route-level ledger matching is not yet available: do not offer "verified" net sales here.
-     ...(returnAllowed&&returnFeedReady?['returnAmount']:[]),
+     ...(returnAllowed&&reportRows.some(r=>r.HasReturnFeed===1)?['returnAmount']:[]),
      ...(receivableAllowed?['receivableAmount']:[]),
      // Target achievement depends on the same verified net sales and remains unavailable.
   ];
@@ -299,8 +288,11 @@ export function createRouteMapAnalytics({sql,run}) {
     caveats:['مشتری چندمسیره در هر مسیر مستقل شمرده می‌شود؛ مجموع مسیرها لزوماً جمع سازمان نیست.',
       'فروش فاکتور قبل از برگشت جداست. فروش خالص نقشه تا تطبیق مبالغ هر مسیر با دفتر مالی همان دامنه، نامشخص است؛ صرف وجود فاکتور/برگشتی کافی نیست.',
       'مطالبات، در صورت وجود منبع معتبر و مجوز، مانده فعلی است نه مانده تاریخی بازه. سود تنها با بهای تمام‌شده مستند قابل گزارش خواهد بود.',
-      ...(!visitFeed?['پوشش دیتای ویزیت ERP تأیید نشده و نرخ توجه به مسیر قابل محاسبه نیست.']:[])],
+      ...(reportRows.some(r=>r.HasVisitFeed!==1)?['پوشش دیتای ویزیت ERP تأیید نشده و نرخ توجه به مسیر قابل محاسبه نیست.']:[])],
     rows:reportRows.map(r=>{
+      const visitFeed=r.HasVisitFeed===1;
+      const invoiceFeedReady=financeAllowed && r.HasInvoiceFeed===1;
+      const returnFeedReady=returnAllowed && r.HasReturnFeed===1;
       const f=financial.get(String(r.RouteId).toLowerCase());
       const count=Number(r.CustomerCount);
       const key=String(r.RouteId).toLowerCase();
@@ -332,6 +324,12 @@ export function createRouteMapAnalytics({sql,run}) {
      .input('actor',sql.UniqueIdentifier,auth.userId)
      .input('organizationWide',sql.Bit,organizationWide?1:0)
      .input('asOf',sql.Date,date);
+   const routes=(await request().query(`SELECT route.RouteId,route.RouteCode,route.RouteName
+     FROM crm.VisitRouteMirror route WHERE route.TenantId=@tenant AND route.IsDeleted=0
+       AND (@organizationWide=1 OR EXISTS(SELECT 1 FROM crm.VisitRouteStaffMirror mine
+         WHERE mine.TenantId=route.TenantId AND mine.RouteId=route.RouteId AND mine.StaffUserId=@actor
+           AND mine.EffectiveFrom<=@asOf AND (mine.EffectiveTo IS NULL OR mine.EffectiveTo>=@asOf)))
+     ORDER BY route.RouteCode,route.RouteId`)).recordset;
    const staff=(await request().query(`
      SELECT DISTINCT st.ExternalStaffId,st.StaffRoleCode
      FROM crm.VisitRouteStaffMirror st JOIN crm.VisitRouteMirror route
@@ -362,7 +360,7 @@ export function createRouteMapAnalytics({sql,run}) {
               AND st.EffectiveFrom<=@asOf AND (st.EffectiveTo IS NULL OR st.EffectiveTo>=@asOf))))
       ORDER BY a.BusinessCategoryCode`)).recordset;
    const unique=(field)=>[...new Set(products.map(p=>p[field]).filter(Boolean))].map(code=>({id:String(code),name:String(code)}));
-   return {source:'ERP_SQL',salesReps:staff.filter(x=>x.StaffRoleCode==='SALES_REP').map(x=>({id:x.ExternalStaffId,name:x.ExternalStaffId})),
+   return {source:'ERP_SQL',routes:routes.map(r=>({id:r.RouteId,name:r.RouteCode+' · '+r.RouteName})),salesReps:staff.filter(x=>x.StaffRoleCode==='SALES_REP').map(x=>({id:x.ExternalStaffId,name:x.ExternalStaffId})),
      supervisors:staff.filter(x=>x.StaffRoleCode==='SUPERVISOR').map(x=>({id:x.ExternalStaffId,name:x.ExternalStaffId})),
      products:products.map(x=>({id:x.ExternalProductId,name:x.ProductName})),
      suppliers:unique('SupplierExternalId'),brands:unique('BrandExternalId'),
