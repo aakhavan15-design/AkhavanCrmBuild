@@ -223,7 +223,7 @@ export const MODULE_LANDINGS: ModuleLandingDefinition[] = [
       {
         title: 'اسناد و پایش تأمین',
         tiles: [
-
+          tile('audit-procurement', 'پایش تأمین', 'کنترل کیفیت کدینگ کالاهای خرید', '/audit?module=procurement', 'ops.inventory', SearchCheck),
         ],
       },
     ],

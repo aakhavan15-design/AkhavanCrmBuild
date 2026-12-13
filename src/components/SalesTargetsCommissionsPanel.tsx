@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Plus, Save, X, Pencil, CheckCircle2 } from 'lucide-react';
 import type { AppState, CommissionPlan, CommissionTier, SalesTarget } from '../types';
 import { Button } from './ui/Button';
-import { InputControl, Select } from './ui/Input';
+import { InputControl, Select, Textarea } from './ui/Input';
 import { SearchableSelect } from './ui/SearchableSelect';
 import { generateSecureId } from '../lib/secureId';
 import { formatNumber } from '../lib/format';
@@ -234,7 +234,7 @@ export function SalesTargetsCommissionsPanel({ state, updateState, initialView, 
               <InputControl inputMode="decimal" aria-label="ضریب سختی مسیر" placeholder="ضریب مسیر" value={planMultiplier} onChange={e => setPlanMultiplier(e.target.value)} />
             </div>
             <label className="block text-micro font-bold text-text-secondary">پلکان‌ها: حداقل تحقق | حداکثر تحقق (خالی = بدون سقف) | نرخ پورسانت٪</label>
-            <textarea value={planTiers} onChange={e => setPlanTiers(e.target.value)} rows={4} dir="ltr" aria-label="پلکان‌های پورسانت" className="w-full rounded-xl border border-border bg-surface p-2 text-xs font-mono outline-none focus:border-primary"/>
+            <Textarea value={planTiers} onChange={e => setPlanTiers(e.target.value)} rows={4} dir="ltr" aria-label="پلکان‌های پورسانت" className="w-full rounded-xl border border-border bg-surface p-2 text-xs font-mono outline-none focus:border-primary"/>
             <p className="text-micro text-text-secondary">هر خط یک پله است؛ نمونه: 80|99.99|1.5. بازه‌های هم‌پوشان یا نرخ بیش از ۱۰۰٪ پذیرفته نمی‌شود.</p>
             {planError && <p role="alert" className="text-micro text-danger">{planError}</p>}
             <div className="flex justify-end gap-2"><Button size="sm" variant="outline" onClick={resetPlan}>انصراف</Button><Button size="sm" onClick={savePlan}><Save size={13}/>ذخیره نسخه جدید</Button></div>

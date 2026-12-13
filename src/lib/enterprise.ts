@@ -104,7 +104,7 @@ export function mergeAccounts(
     });
 
     // Re-point payments
-    (draft.payments || []).forEach((p: Record<string, unknown>) => {
+    (draft.payments || []).forEach(p => {
       if (p.accountId === dupId || p.customerId === dupId) {
         p.accountId = primaryId;
         p.customerId = primaryId;

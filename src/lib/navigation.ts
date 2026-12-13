@@ -115,6 +115,7 @@ function moduleOwnerOfRoute(pathname: string, search = ''): string | null {
   }
 
   if (pathname === '/audit') {
+    if (auditMod === 'procurement') return 'procurement';
     if (auditMod === 'finance') return 'finance';
     if (auditMod === 'commerce') return 'commerce';
     if (auditMod === 'sales' || auditMod === 'customers') return 'sales';

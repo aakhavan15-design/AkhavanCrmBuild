@@ -9,13 +9,15 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 
 test('هر فضای کاری ورودی پایش مغایرت اختصاصی دارد', () => {
   const landing = read('src/lib/moduleLanding.ts');
-  const ids = ['home', 'customers', 'sales', 'commerce', 'finance', 'work', 'reports', 'organization'];
-  for (const id of ids) {
-    assert.match(landing, new RegExp(`id: '${id}'`));
+  const page = read('src/components/AuditWorkspace.tsx');
+  const sections = landing.split(/^    id: '([a-z]+)',/m);
+  for (const id of ['home','master','sales','commerce','procurement','finance','hr','organization']) {
+    const index = sections.indexOf(id);
+    assert.ok(index > 0, id);
+    const target = sections[index + 1].match(/tile\('audit-[^']+', [^\n]+?'\/audit\?module=([a-z]+)'/);
+    assert.ok(target, id);
+    assert.ok(page.includes(target[1] + ': { title:'), target[1]);
   }
-  assert.match(landing, /module\.groups\.push\(\{[\s\S]*?title: 'پایش و کنترل'/);
-  assert.match(landing, /`\/audit\?module=\$\{module\.id\}`/);
-  assert.match(landing, /tile\([\s\S]*?'پایش مغایرت'/);
 });
 
 test('مسیر مرکز پایش به صفحه واقعی متصل است و موتور یگانه کیفیت داده را مصرف می‌کند', () => {

@@ -196,7 +196,7 @@ export function ModuleLandingWorkspace({ state }: ModuleLandingWorkspaceProps) {
                             />
                           )}
                         </span>
-                        <span className="line-clamp-2 w-full text-[11px] font-semibold leading-4 text-text-main sm:text-xs">
+                        <span className="line-clamp-2 w-full text-caption font-semibold leading-4 text-text-main sm:text-xs">
                           {item.label}
                         </span>
                       </button>

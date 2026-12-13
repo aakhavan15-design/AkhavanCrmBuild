@@ -10,10 +10,12 @@ const quotes = read('src/components/QuotesWorkspace.tsx');
 const customers = read('src/components/CustomersWorkspace.tsx');
 const sales = read('src/components/NegotiationsWorkspace.tsx');
 const tasks = read('src/components/TasksWorkspace.tsx');
-assert.match(layout, /se-floating-header[^'\"`]*\bsticky\b/);
+assert.match(layout, /<FloatingHeader\b/);
+assert.match(read('src/components/header/FloatingHeader.tsx'), /se-floating-header[^'\"`]*\bsticky\b/);
 assert.match(layout, /data-route=/);
 assert.match(drawer, /currentRole\?\.name/);
-assert.match(drawer, /go\('\/tasks\?new=1'\)/);
+assert.match(drawer, /dockActions.task && .*go\('\/tasks'\)/);
+assert.match(read('src/lib/headerQuickActions.ts'), /path: '\/tasks\?new=1'/);
 assert.match(drawer, /go\('\/groups'\)/);
 assert.doesNotMatch(drawer, /bg-success.*rounded-full/); // no fabricated online presence
 assert.match(nav, /h-\[2px\].*bg-primary/);

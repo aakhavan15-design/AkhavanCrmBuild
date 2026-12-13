@@ -623,13 +623,15 @@ export class ClientStorageDataProvider implements DataProvider {
   async updateTask(id: string, patch: Partial<Task>): Promise<Task> {
     let updated: Task | null = null;
     this.updateState(d => {
-      const idx = (d.tasks || []).findIndex(t => t.id === id);
+      if (!d.tasks) return;
+      const idx = d.tasks.findIndex(t => t.id === id);
       if (idx >= 0) {
         d.tasks[idx] = { ...d.tasks[idx], ...patch };
         updated = d.tasks[idx];
       }
     });
-    return updated!;
+    if (!updated) throw new Error('وظیفه یافت نشد.');
+    return updated;
   }
 
   async getInvoices(filter?: any, pagination?: PaginationParams): Promise<PaginatedResult<Invoice>> {

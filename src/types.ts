@@ -453,6 +453,9 @@ export interface AuditLog {
 export type Priority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
 
 export interface Task {
+  ownerId?: string;
+  createdBy?: string;
+  assigneeId?: string;
   id: string;
   title: string;
   status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'OPEN' | string;
@@ -652,6 +655,7 @@ export type RequestType =
   | 'GENERAL';
 
 export interface InternalRequest {
+  approvalSteps?: import('./lib/approvalChain').ApprovalStepState[];
   id: string;
   type: RequestType;
   title: string;
@@ -725,6 +729,8 @@ export interface MessagingChannel {
 }
 
 export interface MessagingLog {
+  reason?: string;
+  dedupeKey?: string;
   id: string;
   channelId: string;
   direction: 'INBOUND' | 'OUTBOUND';
@@ -975,6 +981,8 @@ export interface EmployeePerformanceAssessment {
 }
 
 export interface AppState {
+  articles?: KnowledgeArticle[];
+  internalRequests?: InternalRequest[];
   internalMeetings?: InternalMeeting[];
   financeRequests?: any[];
   approvalSnapshots?: any[];

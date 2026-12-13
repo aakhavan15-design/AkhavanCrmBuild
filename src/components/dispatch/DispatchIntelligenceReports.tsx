@@ -1,3 +1,4 @@
+import { Checkbox } from '../ui/Input';
 import React,{useEffect,useMemo,useState} from 'react';
 import {AuthService} from '../../services/AuthService';
 import {SearchableSelect} from '../ui/SearchableSelect';
@@ -201,7 +202,7 @@ export function DispatchIntelligenceReports({plans}: {plans:Array<Record<string,
      <div className="flex flex-wrap items-center gap-3 text-xs">
       <span className="font-bold text-emerald-700">● فاکتور حمل</span>
       <span className="font-bold text-rose-700">● مطالبات قطعی</span>
-      <label className="flex items-center gap-1"><input type="checkbox" checked={showAllReceivables}
+      <label className="flex items-center gap-1"><Checkbox checked={showAllReceivables}
         disabled={zone?.status!=='AVAILABLE'}
         onChange={e=>setShowAllReceivables(e.target.checked)}/>نمایش همه مطالبات روی نقشه</label>
      </div>
@@ -212,7 +213,7 @@ export function DispatchIntelligenceReports({plans}: {plans:Array<Record<string,
       <p className="text-xs font-bold text-text-main">پیشنهاد وصول داخل محدوده: {formatCount(zone.suggestedCount||0)} مشتری ·
        تعداد مشتریان فاکتوردار بدون GPS: {formatCount(zone.missingGeoStopCount||0)}</p>
       {candidateRows.map(c=><label key={c.customerId} className="flex items-center gap-2 rounded-lg border border-border p-2 text-xs">
-       <input type="checkbox" checked={c.inZone||manualOutsideIds.includes(c.customerId)}
+       <Checkbox checked={c.inZone||manualOutsideIds.includes(c.customerId)}
         disabled={c.inZone||!c.point}
         onChange={e=>setManualOutsideIds(prev=>e.target.checked?[...prev,c.customerId]:prev.filter(x=>x!==c.customerId))}/>
        <span className="min-w-0 flex-1 truncate">{c.name}{c.inZone?' · در محدوده':' · خارج محدوده'}</span>

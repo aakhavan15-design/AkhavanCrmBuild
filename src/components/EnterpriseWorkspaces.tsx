@@ -232,6 +232,7 @@ export function CampaignsWorkspace({ state, updateState }: WorkspaceProps) {
         activeFilters={statusFilter !== 'ALL' ? [{ key: 'status', label: statusLabel(statusFilter), onRemove: () => setStatusFilter('ALL') }] : []}
         onClearAll={() => { setQuery(''); setStatusFilter('ALL'); }} /></div>
 
+      <p className="se-caption">شاخص‌های این صفحه تعداد کمپین‌ها را نشان می‌دهند. فروش منتسب، نرخ تبدیل علّی، بودجه مصرف‌شده و بازده سرمایه‌گذاری به دادهٔ تطبیق‌شده نیاز دارند.</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[{ label: 'کل کمپین‌ها', value: campaigns.length, icon: Megaphone }, { label: 'فعال', value: activeCount, icon: PlayCircle }, { label: 'متوقف', value: pausedCount, icon: PauseCircle }, { label: 'پایان‌یافته', value: completedCount, icon: CheckCircle2 }].map((metric, index) => <div key={metric.label} className="se-card animate-in p-3" style={{ animationDelay: `${index * 45}ms` }}><div className="flex items-center justify-between gap-2"><span className="se-caption">{metric.label}</span><metric.icon size={16} className="text-primary" /></div><strong className="mt-1 block text-xl font-black tabular-nums text-text-main">{metric.value.toLocaleString('fa-IR')}</strong></div>)}
       </div>

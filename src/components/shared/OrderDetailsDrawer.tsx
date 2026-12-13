@@ -1,3 +1,4 @@
+import { formatNumber } from '../../lib/format';
 import { PrintQuoteButton } from '../PrintLayouts';
 import { getActiveDataProvider } from '../../services/dataProvider';
 import React, { useState, useMemo } from 'react';
@@ -285,7 +286,7 @@ export function OrderDetailsDrawer({
                             </div>
                             <div className="text-caption text-text-secondary mt-1 flex items-center gap-3">
                               <span>
-                                تعداد: <strong className="font-mono text-text-main">{nonnegativeAmount(line.quantity)?.toLocaleString('fa-IR') ?? 'نامشخص'}</strong>
+                                تعداد: <strong className="font-mono text-text-main">{nonnegativeAmount(line.quantity) === null ? 'نامشخص' : formatNumber(line.quantity)}</strong>
                               </span>
                               <span>·</span>
                               <span>

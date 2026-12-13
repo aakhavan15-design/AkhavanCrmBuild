@@ -6,7 +6,7 @@ import { useAppStore } from '../lib/storage';
 export function AtmosphereLayer() {
   const { atmosphere } = useTheme();
   const mode = useAppStore(s => s.state?.settings?.performanceMode || 'auto');
-  const lowMemory = typeof navigator !== 'undefined' && ((navigator as Record<string, unknown>).deviceMemory ?? 8) <= 4;
+  const lowMemory = typeof navigator !== 'undefined' && ((navigator as Navigator & {deviceMemory?: number}).deviceMemory ?? 8) <= 4;
   const prefersReducedMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reduced = mode === 'low' || (mode === 'auto' && lowMemory) || prefersReducedMotion;
   return (

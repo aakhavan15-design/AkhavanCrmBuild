@@ -18,11 +18,11 @@ describe('reports dashboard style contracts', () => {
   it('KpiCard supports opt-in compact density and data-backed mini charts', () => {
     assert.ok(existsSync(join(root, 'src/components/charts/KpiCard.tsx')));
     assert.ok(existsSync(join(root, 'src/components/charts/ChartCard.tsx')));
-    const kpi = read('src/components/charts/KpiCard.tsx');
-    assert.ok(kpi.includes("density?: 'comfortable' | 'compact'"));
-    assert.ok(kpi.includes('sparkline?: number[]'));
-    assert.ok(kpi.includes("density = 'comfortable'"));
-    assert.ok(kpi.includes('sparkline && sparkline.length > 1'));
+    const kpi = read('src/components/charts/KpiCard.tsx').replace(/\s/g, '');
+    assert.ok(kpi.includes("density?:'comfortable'|'compact'"));
+    assert.ok(kpi.includes('sparkline?:number[]'));
+    assert.ok(kpi.includes("density='comfortable'"));
+    assert.ok(kpi.includes('sparkline&&sparkline.length>1&&sparkline.every(Number.isFinite)'));
     const hub = read('src/components/ReportsHub.tsx');
     assert.ok(hub.includes('sparkline={metrics.monthlyValues}'));
   });

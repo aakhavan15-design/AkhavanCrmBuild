@@ -67,7 +67,7 @@ export function buildMyWorkQueue(state: AppState, limit = 12): WorkItem[] {
   // Finance requests I requested still open
   for (const r of ((state as Record<string, unknown>).financeRequests || []) as Record<string, unknown>[]) {
     if (r.deletedAt) continue;
-    if (!['SUBMITTED', 'NEEDS_INFO', 'APPROVED', 'ERP_PENDING'].includes(r.status)) continue;
+    if (!['SUBMITTED', 'NEEDS_INFO', 'APPROVED', 'ERP_PENDING'].includes(String(r.status))) continue;
     if (r.requestedBy !== userId && !rbac.hasPermission('finance.view')) continue;
     items.push({
       id: `freq-${r.id}`,
@@ -75,7 +75,7 @@ export function buildMyWorkQueue(state: AppState, limit = 12): WorkItem[] {
       title: `${r.kind === 'PAYMENT_ORDER' ? 'دستور پرداخت' : 'مجوز واریز'} · ${r.payeeName || ''}`,
       subtitle: `وضعیت ${r.status} · سامانه مالی: ${r.erpStatus || '—'}`,
       path: '/finance?tab=requests',
-      dueDate: r.dueDate,
+      dueDate: typeof r.dueDate === 'string' ? r.dueDate : undefined,
       priority: r.status === 'ERP_PENDING' ? 'high' : 'medium',
       source: 'HYBRID',
     });
