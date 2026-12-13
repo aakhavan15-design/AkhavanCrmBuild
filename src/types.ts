@@ -297,6 +297,7 @@ export interface Customer {
 export type Account = Customer;
 
 export interface Invoice {
+  source?: string;
   quoteId?: string;
   quoteNumber?: string;
   createdAt?: string;
@@ -330,6 +331,7 @@ export interface Invoice {
 }
 
 export interface Payment {
+  source?: string;
   deletedAt?: string | null;
   ownerId?: string;
   createdBy?: string;
@@ -380,6 +382,7 @@ export interface Cheque {
 }
 
 export interface PaymentAllocation {
+  source?: string;
   id: string;
   paymentId: string;
   invoiceId: string;
