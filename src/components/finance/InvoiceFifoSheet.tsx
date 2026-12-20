@@ -81,7 +81,7 @@ export function InvoiceFifoSheet({ invoiceId, invoiceNumber, locale, onClose }: 
       ) : data.status === 'RESTRICTED' ? (
         <p role="status" className="p-3 text-sm text-text-secondary">ریز بهای تمام‌شده به مجوز مالی در سطح سازمان نیاز دارد.</p>
       ) : data.status === 'UNMAPPED' || data.status === 'AMBIGUOUS' ? (
-        <p role="status" className="p-3 text-sm text-text-secondary">برای این شناسه، فاکتور قطعی و یکتا در آینهٔ ERP پیدا نشد.</p>
+        <p role="status" className="p-3 text-sm text-text-secondary">برای این شناسه، فاکتور قطعی و یکتا در آینهٔ سامانه مالی پیدا نشد.</p>
       ) : <>
         <p className="mb-2 text-caption text-text-secondary">
           فاکتور <bdi>{data.invoice?.number}</bdi> · {formatAppDate(data.invoice?.date, locale)} ·
@@ -98,7 +98,7 @@ export function InvoiceFifoSheet({ invoiceId, invoiceNumber, locale, onClose }: 
         {data.hasMore && <p role="status" className="mb-2 text-caption text-warning">نمایش به نخستین ۲۵۰ ردیف محدود است.</p>}
         <DataTable tableId="invoice-fifo-evidence" title="ردیف‌های فاکتور" rows={data.rows} columns={[...columns, evidenceColumn]}
           getRowId={row => row.lineId} exportFileName="invoice_fifo_evidence"
-          emptyTitle={hasRows ? 'ردیفی یافت نشد' : 'فاکتور در آینهٔ ERP ردیف قابل نمایش ندارد'}
+          emptyTitle={hasRows ? 'ردیفی یافت نشد' : 'فاکتور در آینهٔ سامانه مالی ردیف قابل نمایش ندارد'}
           emptyDescription="پس از دریافت ردیف‌های رسمی، تطبیق بهای تمام‌شده در همین نما انجام می‌شود." />
         {selectedLine && <section className="mt-3 space-y-2 rounded-xl border border-border p-3" aria-label="شواهد برداشت ردیف">
           <h3 className="text-sm font-bold">لایه‌های برداشت <bdi>{selectedLine.name}</bdi></h3>

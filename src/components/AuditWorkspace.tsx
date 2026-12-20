@@ -251,7 +251,7 @@ export function AuditWorkspace({ state }: { state: AppState }) {
               <Select aria-label="فیلتر شدت" value={severity} onChange={e => setSeverity(e.target.value as QualitySeverity | 'ALL')}>
                 <option value="ALL">همه شدت‌ها</option><option value="HIGH">بالا</option><option value="MEDIUM">متوسط</option><option value="LOW">کم</option>
               </Select>
-              <label className="flex min-h-10 min-w-[180px] flex-1 items-center gap-2 rounded-xl border border-border bg-surface px-3">
+              <label className="flex min-h-10 min-w-(--size-180) flex-1 items-center gap-2 rounded-xl border border-border bg-surface px-3">
                 <Filter size={14} className="text-text-muted" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="جست‌وجوی شرح، سند یا قانون..." className="min-w-0 flex-1 bg-transparent text-xs text-text-main outline-none" />
               </label>
               <button type="button" onClick={() => { setSelectedDomain('ALL'); setSeverity('ALL'); setQuery(''); }} className="min-h-10 rounded-xl border border-border px-3 text-xs font-bold text-text-secondary">پاک‌سازی فیلتر</button>

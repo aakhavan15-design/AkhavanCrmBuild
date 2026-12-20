@@ -71,7 +71,7 @@ export function InventoryTab({ state }: { state: AppState }) {
     <Card className="space-y-4">
       <div>
         <h2 className="font-black text-text-main">کاتالوگ و وضعیت موجودی</h2>
-        <p className="mt-1 text-xs leading-6 text-text-secondary">کالاها فقط‌خواندنی‌اند. قیمت و موجودی نمایش داده‌شده از رکورد CRM خوانده می‌شود. تازگی اتصال ERP راستی‌آزمایی نشده است.</p>
+        <p className="mt-1 text-xs leading-6 text-text-secondary">کالاها فقط‌خواندنی‌اند. قیمت و موجودی نمایش داده‌شده از رکورد سامانهٔ ارتباط با مشتری خوانده می‌شود. تازگی اتصال سامانه مالی راستی‌آزمایی نشده است.</p>
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Input label="جست‌وجوی کالا" value={query} placeholder="نام، کد، گروه یا برند"
@@ -112,7 +112,7 @@ export function InventoryTab({ state }: { state: AppState }) {
                       {(product.category || brandLabel) && <span className="mt-1 block font-normal text-text-secondary">{[product.category, brandLabel].filter(Boolean).join(' · ')}</span>}
                     </th>
                     <td className="p-3 text-text-secondary" dir="auto">{product.sku || product.code || '—'}</td>
-                    <td className="p-3">{isSample ? <Badge variant="warning">آزمایشی</Badge> : 'رکورد CRM'}</td>
+                    <td className="p-3">{isSample ? <Badge variant="warning">آزمایشی</Badge> : 'رکورد سامانهٔ ارتباط با مشتری'}</td>
                     <td className="p-3">{money(readKnownAmount(product.unitPrice ?? product.basePrice))}</td>
                     <td className="p-3" data-testid="product-tax-rate">
                       {tax === null ? 'نامشخص' : tax === 0 ? <Badge variant="success">معاف (۰٪)</Badge> : `${tax.toLocaleString('fa-IR')}٪`}
@@ -367,7 +367,7 @@ export function CreditTab({ state }: { state: AppState }) {
         </table>
         {!customers.length && <p className="p-3 text-xs text-text-secondary">مشتری قابل مشاهده‌ای وجود ندارد.</p>}
       </div>
-      <p className="mt-3 text-caption text-text-secondary">سررسید از ماندهٔ دفتری و فاکتورهای معتبر تخمین زده می‌شود. تخصیص‌های CRM فقط برای بررسی نمونه‌های دریافت استفاده می‌شوند.</p>
+      <p className="mt-3 text-caption text-text-secondary">سررسید از ماندهٔ دفتری و فاکتورهای معتبر تخمین زده می‌شود. تخصیص‌های سامانهٔ ارتباط با مشتری فقط برای بررسی نمونه‌های دریافت استفاده می‌شوند.</p>
     </Card>
   );
 }

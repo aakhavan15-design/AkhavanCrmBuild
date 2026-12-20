@@ -35,8 +35,8 @@ export function DataQualityPanel({ state }: { state: AppState }) {
 
   return <Card padding="lg" className="space-y-3" aria-labelledby="dq-heading">
     <div>
-      <h2 id="dq-heading" className="flex items-center gap-2 text-sm font-black"><SearchCheck size={16} className="text-primary" /> کنترل کیفیت داده ERP</h2>
-      <p className="mt-1 text-xs leading-6 text-text-secondary">اشتباهات احتمالی داده‌های دریافتی از ERP: مشتری تکراری، کد ملی/موبایل نامعتبر، مشتری بدون مسیر یا خارج از محدودهٔ مسیر، گروه‌بندی کالا، ماهیت و کدینگ حساب‌ها و ناسازگاری شرح و حساب اسناد. «قطعی» یعنی نقض قاعدهٔ محاسباتی؛ «نیازمند بازبینی» یعنی هشدار هیوریستیک و تصمیم با انسان است. اینجا هیچ داده‌ای تغییر نمی‌کند.</p>
+      <h2 id="dq-heading" className="flex items-center gap-2 text-sm font-black"><SearchCheck size={16} className="text-primary" /> کنترل کیفیت داده سامانه مالی</h2>
+      <p className="mt-1 text-xs leading-6 text-text-secondary">اشتباهات احتمالی داده‌های دریافتی از سامانه مالی: مشتری تکراری، کد ملی/موبایل نامعتبر، مشتری بدون مسیر یا خارج از محدودهٔ مسیر، گروه‌بندی کالا، ماهیت و کدینگ حساب‌ها و ناسازگاری شرح و حساب اسناد. «قطعی» یعنی نقض قاعدهٔ محاسباتی؛ «نیازمند بازبینی» یعنی هشدار هیوریستیک و تصمیم با انسان است. اینجا هیچ داده‌ای تغییر نمی‌کند.</p>
     </div>
 
     <div className="flex flex-wrap gap-2" role="tablist" aria-label="حوزه">

@@ -675,19 +675,19 @@ export function QuotesWorkspace({ state, updateState }: QuotesWorkspaceProps) {
         )}
       </Card>
 
-      <section className="rounded-xl border border-border bg-surface p-3 space-y-2" aria-label="سبد پیشنهاد فروش CPQ از سفارش‌های ERP">
-        <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-text-main">سبد پیشنهاد فروش CPQ</h3><span className="text-micro text-text-secondary">{formatCount(eligibleErpOrders.length)} سفارش ERP واجد شرایط</span></div>
-        <p className="text-micro text-text-secondary">در این مسیر سفارش ERP فقط مبنای پیشنهاد و مذاکره است؛ Quote سفارش رسمی ERP ایجاد نمی‌کند.</p>
+      <section className="rounded-xl border border-border bg-surface p-3 space-y-2" aria-label="سبد پیشنهاد فروش قیمت‌گذاری از سفارش‌های سامانه مالی">
+        <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-text-main">سبد پیشنهاد فروش قیمت‌گذاری</h3><span className="text-micro text-text-secondary">{formatCount(eligibleErpOrders.length)} سفارش سامانه مالی واجد شرایط</span></div>
+        <p className="text-micro text-text-secondary">در این مسیر سفارش سامانه مالی فقط مبنای پیشنهاد و مذاکره است؛ پیشنهاد فروش سفارش رسمی سامانه مالی ایجاد نمی‌کند.</p>
         <div className="divide-y divide-border max-h-[28rem] overflow-auto">
           {eligibleErpOrders.map(order => {
             const account = state.accounts.find(item => item.id === (order.accountId ?? order.customerId));
             const key = String(order.externalOrderId ?? order.externalId ?? order.id);
             return <div key={String(order.id)} className="py-2 flex items-center justify-between gap-2">
               <div className="min-w-0"><div className="text-caption font-bold text-text-main truncate">{String(order.orderNumber ?? order.documentNumber ?? key)}</div><div className="text-micro text-text-secondary truncate">{account?.name || 'مشتری نامشخص'} · {String(order.status ?? order.statusCode ?? 'وضعیت نامشخص')}</div></div>
-              <Button size="sm" variant="outline" onClick={() => { setSourceOrderId(key); setIsWizardOpen(true); }}>پیشنهاد CPQ</Button>
+              <Button size="sm" variant="outline" onClick={() => { setSourceOrderId(key); setIsWizardOpen(true); }}>پیشنهاد قیمت‌گذاری</Button>
             </div>;
           })}
-          {eligibleErpOrders.length === 0 && <p className="py-3 text-caption text-text-secondary">سفارش ERP واجد شرایط مذاکره در داده مجاز موجود نیست.</p>}
+          {eligibleErpOrders.length === 0 && <p className="py-3 text-caption text-text-secondary">سفارش سامانه مالی واجد شرایط مذاکره در داده مجاز موجود نیست.</p>}
         </div>
       </section>
 

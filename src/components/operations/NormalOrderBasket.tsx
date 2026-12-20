@@ -151,7 +151,7 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
   useEffect(() => {
     if (!acknowledgeDraft) return;
     resetEditor();
-    setSavedNotice('پیش‌نویس در پایگاه دادهٔ CRM تأیید شد. هنوز به ERP ارسال نشده است.');
+    setSavedNotice('پیش‌نویس در پایگاه دادهٔ سامانهٔ ارتباط با مشتری تأیید شد. هنوز به سامانه مالی ارسال نشده است.');
   }, [acknowledgeDraft]);
   const openNew = () => {
     if (!canCreate) return;
@@ -210,8 +210,8 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
     const packSize = safePositiveInt(selectedProduct.unitsPerCarton);
     const calculated = calculateNormalOrderLine({ enteredQuantity: addQuantity, quantityMode: addMode, unitsPerCarton: packSize, unitPrice: price });
     if (!calculated.valid) {
-      const message = calculated.reason === 'PACK_SIZE_UNKNOWN' ? 'ضریب تعداد در کارتن از ERP دریافت نشده؛ حالت واحد پایه را انتخاب کنید.'
-        : calculated.reason === 'ERP_CLASS_PRICE_UNAVAILABLE' ? `قیمت کلاس «${selectedClassLabel}» این کالا از ERP دریافت نشده است.`
+      const message = calculated.reason === 'PACK_SIZE_UNKNOWN' ? 'ضریب تعداد در کارتن از سامانه مالی دریافت نشده؛ حالت واحد پایه را انتخاب کنید.'
+        : calculated.reason === 'ERP_CLASS_PRICE_UNAVAILABLE' ? `قیمت کلاس «${selectedClassLabel}» این کالا از سامانه مالی دریافت نشده است.`
         : 'تعداد یا قیمت کالا نامعتبر است؛ مقدار پیش‌فرض جایگزین نمی‌شود.';
       setNotice(message); return;
     }
@@ -276,7 +276,7 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
       draft.auditLogs.push({
         id: generateSecureId('audit-order'), action: editingId ? 'CRM_ORDER_DRAFT_UPDATED' : 'CRM_ORDER_DRAFT_CREATED',
         entityType: 'SALES_ORDER_DRAFT', entityId: built.record.id,
-        details: sourceOrderId ? 'پیش‌نویس اصلاحی سفارش ERP ذخیره شد؛ سفارش اصلی تغییر نکرد.' : 'پیش‌نویس سفارش عادی CRM ذخیره شد؛ ارسال ERP انجام نشده است.',
+        details: sourceOrderId ? 'پیش‌نویس اصلاحی سفارش سامانه مالی ذخیره شد؛ سفارش اصلی تغییر نکرد.' : 'پیش‌نویس سفارش عادی سامانهٔ ارتباط با مشتری ذخیره شد؛ ارسال سامانه مالی انجام نشده است.',
         actor: String(draft.currentUserId || ''), createdAt: new Date().toISOString(),
       });
     });
@@ -307,9 +307,9 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-bold font-mono text-text-main">{String(order.orderNumber || (isDraft ? 'پیش‌نویس CRM' : 'شماره سفارش نامشخص'))}</span>
-            <Badge color={isDraft ? 'warning' : 'neutral'}>{isDraft ? (order.origin === 'ERP_AMENDMENT' ? 'پیش‌نویس اصلاح ERP' : 'پیش‌نویس CRM') : 'ERP'}</Badge>
-            {isDraft && <span className="text-micro text-warning">ارسال‌نشده به ERP</span>}
+            <span className="font-bold font-mono text-text-main">{String(order.orderNumber || (isDraft ? 'پیش‌نویس سامانهٔ ارتباط با مشتری' : 'شماره سفارش نامشخص'))}</span>
+            <Badge color={isDraft ? 'warning' : 'neutral'}>{isDraft ? (order.origin === 'ERP_AMENDMENT' ? 'پیش‌نویس اصلاح سامانه مالی' : 'پیش‌نویس سامانهٔ ارتباط با مشتری') : 'ERP'}</Badge>
+            {isDraft && <span className="text-micro text-warning">ارسال‌نشده به سامانه مالی</span>}
           </div>
           <span className="block text-mini text-text-secondary mt-0.5">{String(order.notes || order.sourceOrderNumber || 'سفارش ثبت شده')}</span>
         </div>
@@ -319,11 +319,11 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
         <Button size="sm" variant="outline" onClick={() => setExpandedOrderId(expandedOrderId === String(order.id) ? null : String(order.id))}>{expandedOrderId === String(order.id) ? 'بستن جزئیات' : 'مشاهده اقلام'}</Button>
         {isDraft && canCreate && <Button size="sm" variant="outline" onClick={() => openOrderDraft(order, true)}>ویرایش پیش‌نویس</Button>}
         {!isDraft && canCreate && isNegotiableErpOrder(order) && <Button size="sm" variant="outline" onClick={() => openOrderDraft(order, false)}>ویرایش در سبد عادی</Button>}
-        {relevant && <Button size="sm" onClick={() => onOpenCpq(externalId)}>پیشنهاد فروش CPQ</Button>}
+        {relevant && <Button size="sm" onClick={() => onOpenCpq(externalId)}>پیشنهاد فروش قیمت‌گذاری</Button>}
       </div>
       {expandedOrderId === String(order.id) && <div className="rounded-lg bg-canvas p-2 space-y-1.5">
         <div className="text-micro text-text-secondary">مشتری: {String(account?.name || 'نامشخص')} · منبع: {source} · شناسه: {externalId || 'نامشخص'}</div>
-        {Array.isArray(order.lines) && order.lines.length ? order.lines.map((line: RecordRow, index: number) => <div key={String(line.id ?? index)} className="flex items-center justify-between gap-2 border-t border-border/60 py-1.5"><span className="text-caption text-text-main">{String(line.productName ?? line.name ?? line.externalProductId ?? 'کالای نامشخص')}</span><span className="text-caption font-mono text-text-secondary">{String(line.quantity ?? '—')} × {orderMoney(line.unitPrice, line.currencyCode ?? line.currency ?? order.currencyCode ?? order.currency)}</span></div>) : <p className="text-caption text-text-secondary">ردیف‌های سفارش از ERP دریافت نشده‌اند.</p>}
+        {Array.isArray(order.lines) && order.lines.length ? order.lines.map((line: RecordRow, index: number) => <div key={String(line.id ?? index)} className="flex items-center justify-between gap-2 border-t border-border/60 py-1.5"><span className="text-caption text-text-main">{String(line.productName ?? line.name ?? line.externalProductId ?? 'کالای نامشخص')}</span><span className="text-caption font-mono text-text-secondary">{String(line.quantity ?? '—')} × {orderMoney(line.unitPrice, line.currencyCode ?? line.currency ?? order.currencyCode ?? order.currency)}</span></div>) : <p className="text-caption text-text-secondary">ردیف‌های سفارش از سامانه مالی دریافت نشده‌اند.</p>}
       </div>}
       {relevant && <PurchaseProductHints key={`${state.currentUserId}:${accountId}:${source}`} account={accountId} source={source} excludeProductIds={existingProducts} />}
     </article>;
@@ -335,16 +335,16 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
   return (
     <section className="space-y-3" aria-label="سبد سفارش عادی">
       <div className="flex items-center justify-between gap-2">
-        <div><h3 className="text-sm font-bold text-text-main">سبد سفارش عادی ERP</h3><p className="text-micro text-text-secondary">مشاهده سفارش ERP و ثبت پیش‌نویس عادی یا اصلاحی؛ CPQ مسیر مستقل پیشنهاد فروش است.</p></div>
+        <div><h3 className="text-sm font-bold text-text-main">سبد سفارش عادی سامانه مالی</h3><p className="text-micro text-text-secondary">مشاهده سفارش سامانه مالی و ثبت پیش‌نویس عادی یا اصلاحی؛ قیمت‌گذاری مسیر مستقل پیشنهاد فروش است.</p></div>
         {canCreate && <Button size="sm" onClick={openNew}>+ سفارش جدید</Button>}
       </div>
-      {crmDrafts.length > 0 && <div className="space-y-2"><div className="text-caption font-bold text-warning">پیش‌نویس‌های CRM · هنوز در ERP ثبت نشده‌اند</div>{crmDrafts.map(order => renderOrder(order, true))}</div>}
-      <div className="space-y-2"><div className="flex items-center justify-between gap-2"><span className="text-caption font-bold text-text-main">سفارش‌های رسمی ERP</span><span className="text-micro text-text-secondary">{formatCount(erpOrders.length)} سفارش</span></div>{erpOrders.map(order => renderOrder(order, false))}</div>
+      {crmDrafts.length > 0 && <div className="space-y-2"><div className="text-caption font-bold text-warning">پیش‌نویس‌های سامانهٔ ارتباط با مشتری · هنوز در سامانه مالی ثبت نشده‌اند</div>{crmDrafts.map(order => renderOrder(order, true))}</div>}
+      <div className="space-y-2"><div className="flex items-center justify-between gap-2"><span className="text-caption font-bold text-text-main">سفارش‌های رسمی سامانه مالی</span><span className="text-micro text-text-secondary">{formatCount(erpOrders.length)} سفارش</span></div>{erpOrders.map(order => renderOrder(order, false))}</div>
       {erpOrders.length === 0 && crmDrafts.length === 0 && <p className="py-6 text-center text-xs text-text-secondary">سفارشی برای نمایش وجود ندارد.</p>}
 
       {savedNotice && <p role="status" className="rounded-lg border border-success-border bg-success-soft p-3 text-caption text-success">{savedNotice}</p>}
-      <Modal isOpen={editorOpen} onClose={resetEditor} title={editorMode === 'NEW' ? 'ثبت سفارش عادی' : editorMode === 'ERP_AMENDMENT' ? 'پیش‌نویس اصلاح سفارش ERP' : 'ویرایش پیش‌نویس سفارش'} subtitle="فی هر واحد پایه و همه مبالغ به ریال است؛ قیمت کالا از کلاس منتخب ERP خوانده می‌شود." size="2xl" hasUnsavedChanges={!pendingDraft} footer={<div className="w-full space-y-2"><div className="grid grid-cols-2 sm:grid-cols-5 gap-2 rounded-lg bg-canvas p-2 text-center"><div><span className="block text-micro text-text-secondary">اقلام</span><b className="text-caption">{formatCount(lines.length)}</b></div><div><span className="block text-micro text-text-secondary">کارتن</span><b className="text-caption">{totalCartons === null ? '—' : formatCount(totalCartons)}</b></div><div><span className="block text-micro text-text-secondary">واحد پایه</span><b className="text-caption">{formatCount(totalUnits)}</b></div><div><span className="block text-micro text-text-secondary">وزن</span><b className="text-caption">{orderWeight}</b></div><div><span className="block text-micro text-text-secondary">قابل پرداخت</span><b className="text-caption font-mono">{lineErrors.length === 0 ? orderMoney(totalAmount, 'IRR') : 'نامشخص'}</b></div></div><div className="flex items-center justify-between gap-2"><Button size="sm" variant="outline" onClick={resetEditor}>{pendingDraft ? 'بستن' : 'انصراف'}</Button>{failedDraft ? <Button size="sm" onClick={() => void syncStatus.syncNow()}>تلاش مجدد برای ذخیره</Button> : <Button size="sm" onClick={saveDraft} disabled={!orderCanSave || Boolean(pendingDraft)} loading={Boolean(pendingDraft)}>ذخیره پیش‌نویس CRM</Button>}</div></div>}>
-        {pendingDraft && <p role={failedDraft ? 'alert' : 'status'} className="mb-2 rounded-lg border border-border bg-canvas p-3 text-caption">{failedDraft ? 'پایگاه دادهٔ CRM هنوز ذخیره را تأیید نکرده است. پیش‌نویس در صف ارسال مانده است.' : 'در انتظار تأیید ذخیره از پایگاه دادهٔ CRM…'}</p>}
+      <Modal isOpen={editorOpen} onClose={resetEditor} title={editorMode === 'NEW' ? 'ثبت سفارش عادی' : editorMode === 'ERP_AMENDMENT' ? 'پیش‌نویس اصلاح سفارش سامانه مالی' : 'ویرایش پیش‌نویس سفارش'} subtitle="فی هر واحد پایه و همه مبالغ به ریال است؛ قیمت کالا از کلاس منتخب سامانه مالی خوانده می‌شود." size="2xl" hasUnsavedChanges={!pendingDraft} footer={<div className="w-full space-y-2"><div className="grid grid-cols-2 sm:grid-cols-5 gap-2 rounded-lg bg-canvas p-2 text-center"><div><span className="block text-micro text-text-secondary">اقلام</span><b className="text-caption">{formatCount(lines.length)}</b></div><div><span className="block text-micro text-text-secondary">کارتن</span><b className="text-caption">{totalCartons === null ? '—' : formatCount(totalCartons)}</b></div><div><span className="block text-micro text-text-secondary">واحد پایه</span><b className="text-caption">{formatCount(totalUnits)}</b></div><div><span className="block text-micro text-text-secondary">وزن</span><b className="text-caption">{orderWeight}</b></div><div><span className="block text-micro text-text-secondary">قابل پرداخت</span><b className="text-caption font-mono">{lineErrors.length === 0 ? orderMoney(totalAmount, 'IRR') : 'نامشخص'}</b></div></div><div className="flex items-center justify-between gap-2"><Button size="sm" variant="outline" onClick={resetEditor}>{pendingDraft ? 'بستن' : 'انصراف'}</Button>{failedDraft ? <Button size="sm" onClick={() => void syncStatus.syncNow()}>تلاش مجدد برای ذخیره</Button> : <Button size="sm" onClick={saveDraft} disabled={!orderCanSave || Boolean(pendingDraft)} loading={Boolean(pendingDraft)}>ذخیره پیش‌نویس سامانهٔ ارتباط با مشتری</Button>}</div></div>}>
+        {pendingDraft && <p role={failedDraft ? 'alert' : 'status'} className="mb-2 rounded-lg border border-border bg-canvas p-3 text-caption">{failedDraft ? 'پایگاه دادهٔ سامانهٔ ارتباط با مشتری هنوز ذخیره را تأیید نکرده است. پیش‌نویس در صف ارسال مانده است.' : 'در انتظار تأیید ذخیره از پایگاه دادهٔ سامانهٔ ارتباط با مشتری…'}</p>}
         <fieldset disabled={Boolean(pendingDraft)} className="min-w-0 space-y-3 pb-3">
           {sourceOrderId && <div className="rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-caption text-warning">این یک پیش‌نویس CRM برای سفارش {sourceOrderNumber || sourceOrderId} است. سفارش رسمی ERP تغییر نمی‌کند و هنوز ارسال/تأیید نشده است.</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -353,7 +353,7 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
           </div>
 
           <div className="rounded-xl border border-border bg-canvas p-3 space-y-2">
-            <div className="flex items-center justify-between gap-2"><b className="text-xs">افزودن کالا</b><span className="text-micro text-text-secondary">قیمت مرجع فقط از ERP</span></div>
+            <div className="flex items-center justify-between gap-2"><b className="text-xs">افزودن کالا</b><span className="text-micro text-text-secondary">قیمت مرجع فقط از سامانه مالی</span></div>
             <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_120px_112px_auto] gap-2 items-end">
               <SearchableSelect label="کالا" ariaLabel="انتخاب کالا برای سفارش" placeholder="انتخاب کالا…" value={selectedProductId} options={productOptions} onChange={value => { setSelectedProductId(value); const product = products.find(item => String(item.id) === value); setAddMode(safePositiveInt(product?.unitsPerCarton) ? 'CARTON' : 'BASE_UNIT'); setAddQuantity(1); }} className="w-full" />
               <Select label="نوع تعداد" value={addMode} onChange={event => setAddMode(event.target.value as NormalOrderQuantityMode)}>
@@ -374,12 +374,12 @@ export function NormalOrderBasket({ state, updateState, erpOrders, crmDrafts, cu
               return <article key={line.id} className={`rounded-xl border p-2.5 space-y-2 transition-colors duration-200 ${invalid ? 'border-warning/40 bg-warning-soft/30' : 'border-border bg-surface'}`}>
                 <div className="flex items-center justify-between gap-2"><div className="min-w-0"><b className="block truncate text-caption">{line.productName}</b><span className="text-micro text-text-secondary">{line.productCode || 'کد کالا نامشخص'} · فی پایه: {orderMoney(safePositiveInt(line.unitPrice), line.currencyCode)}</span></div><Button size="sm" variant="ghost" onClick={() => setLines(previous => previous.filter(item => item.id !== line.id))}>حذف</Button></div>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2"><div><label className="mb-1 block text-micro font-semibold">{line.quantityMode === 'CARTON' ? 'تعداد کارتن' : 'تعداد واحد پایه'}</label><NumericField value={entered} onCommit={next => updateLineQuantity(line.id, next)} ariaLabel={`تعداد ${line.productName}`} /></div><div className="text-left"><span className="block text-micro text-text-secondary">{line.quantityMode === 'CARTON' ? `${line.cartonQuantity ?? '—'} × ${line.unitsPerCarton ?? '؟'} = ${line.quantity} واحد پایه` : `${line.quantity} واحد پایه`}</span><bdi className="text-caption font-bold tabular-nums">{orderMoney(safePositiveInt(line.lineTotal), line.currencyCode)}</bdi></div></div>
-                {invalid && <p className="text-micro text-warning">قلم معتبر نیست؛ محصول، ضریب بسته‌بندی، قیمت مرجع ERP و واحد پول ریالی را بررسی کنید.</p>}
+                {invalid && <p className="text-micro text-warning">قلم معتبر نیست؛ محصول، ضریب بسته‌بندی، قیمت مرجع سامانه مالی و واحد پول ریالی را بررسی کنید.</p>}
               </article>;
             })}
             {lines.length === 0 && <p className="rounded-xl border border-dashed border-border p-4 text-center text-caption text-text-secondary">هنوز قلمی به سبد اضافه نشده است.</p>}
           </div>
-          <div><label className="mb-1 block text-caption font-semibold">یادداشت سفارش</label><InputControl value={notes} onChange={event => setNotes(event.target.value)} aria-label="یادداشت سفارش" placeholder="یادداشت داخلی CRM (اختیاری)" /></div>
+          <div><label className="mb-1 block text-caption font-semibold">یادداشت سفارش</label><InputControl value={notes} onChange={event => setNotes(event.target.value)} aria-label="یادداشت سفارش" placeholder="یادداشت داخلی سامانهٔ ارتباط با مشتری (اختیاری)" /></div>
           {notice && <p role="alert" className="rounded-lg bg-warning-soft px-3 py-2 text-caption text-warning">{notice}</p>}
         </fieldset>
       </Modal>

@@ -167,7 +167,7 @@ export function auditErpDataQuality(state: Rec, options: QualityOptions = {}): Q
     if (nid !== undefined && nid !== null && String(nid).trim() !== '') {
       const r = checkIranNationalId(nid);
       if (!r.valid) add({ ruleCode: 'CUST_NATIONAL_ID_INVALID', domain: 'CUSTOMER', severity: 'HIGH', confidence: 'DETERMINISTIC', entityType: 'customer', entityId: c.id, entityLabel: label(c),
-        message: r.kind ? 'کد/شناسهٔ ملی چک‌سام معتبر ندارد.' : 'طول کد ملی نه ۱۰ رقم است نه ۱۱ رقم.', evidence: { value: String(nid), length: digitsOnly(nid).length }, suggestion: 'اصلاح در ERP و همگام‌سازی مجدد.' });
+        message: r.kind ? 'کد/شناسهٔ ملی چک‌سام معتبر ندارد.' : 'طول کد ملی نه ۱۰ رقم است نه ۱۱ رقم.', evidence: { value: String(nid), length: digitsOnly(nid).length }, suggestion: 'اصلاح در سامانه مالی و همگام‌سازی مجدد.' });
     }
     for (const m of mobilesOf(c)) {
       if (!normalizeIranMobile(m)) add({ ruleCode: 'CUST_MOBILE_INVALID', domain: 'CUSTOMER', severity: 'MEDIUM', confidence: 'DETERMINISTIC', entityType: 'customer', entityId: c.id, entityLabel: label(c), message: 'شمارهٔ موبایل ناقص/نامعتبر است.', evidence: { value: m } });
@@ -191,7 +191,7 @@ export function auditErpDataQuality(state: Rec, options: QualityOptions = {}): Q
     if (g.ids.size < 2) continue;
     const ids = [...g.ids].sort();
     add({ ruleCode: g.rule, domain: 'CUSTOMER', severity: g.hard ? 'HIGH' : 'MEDIUM', confidence: g.hard ? 'DETERMINISTIC' : 'HEURISTIC', entityType: 'customer', entityId: ids[0],
-      entityLabel: ids.map(i => label(byId.get(i)!)).join(' ، '), message: `${ids.length} مشتری با یک ${g.hard ? 'شناسهٔ یکسان' : 'نام یکسان'} ثبت شده‌اند.`, evidence: { key: key.slice(2), customerIds: ids }, suggestion: 'ادغام یا اصلاح در ERP.' });
+      entityLabel: ids.map(i => label(byId.get(i)!)).join(' ، '), message: `${ids.length} مشتری با یک ${g.hard ? 'شناسهٔ یکسان' : 'نام یکسان'} ثبت شده‌اند.`, evidence: { key: key.slice(2), customerIds: ids }, suggestion: 'ادغام یا اصلاح در سامانه مالی.' });
   }
 
   /* ═════ مسیر/زون مشتری ═════ */
@@ -254,14 +254,14 @@ export function auditErpDataQuality(state: Rec, options: QualityOptions = {}): Q
   /* ═════ کالا: گروه‌بندی و ناسازگاری‌ها ═════ */
   const products = arr(state.externalProducts).filter(alive);
   coverage.products = products.length;
-  if (!products.length) notEvaluated.push({ domain: 'PRODUCT', reason: 'کالایی (externalProducts) در داده موجود نیست.' });
+  if (!products.length) notEvaluated.push({ domain: 'PRODUCT', reason: 'کالایی در داده موجود نیست.' });
   else {
     const pl = (p: Rec) => String(p.name || p.code || p.id);
     const grp = (p: Rec) => norm(p.category ?? p.groupName ?? p.productGroupId);
     for (const p of products) if (!grp(p)) add({ ruleCode: 'PROD_NO_GROUP', domain: 'PRODUCT', severity: 'MEDIUM', confidence: 'DETERMINISTIC', entityType: 'product', entityId: p.id, entityLabel: pl(p), message: 'کالا گروه ندارد.' });
     const codeMap = new Map<string, string[]>();
     for (const p of products) { const k = norm(p.sku || p.code); if (k) codeMap.set(k, [...(codeMap.get(k) || []), p.id]); }
-    for (const [k, ids] of codeMap) if (ids.length > 1) add({ ruleCode: 'PROD_DUPLICATE_CODE', domain: 'PRODUCT', severity: 'HIGH', confidence: 'DETERMINISTIC', entityType: 'product', entityId: ids[0], entityLabel: ids.join(' ، '), message: `${ids.length} کالا کد/SKU یکسان دارند.`, evidence: { code: k, productIds: ids } });
+    for (const [k, ids] of codeMap) if (ids.length > 1) add({ ruleCode: 'PROD_DUPLICATE_CODE', domain: 'PRODUCT', severity: 'HIGH', confidence: 'DETERMINISTIC', entityType: 'product', entityId: ids[0], entityLabel: ids.join(' ، '), message: `${ids.length} کالا کد/شناسهٔ کالا یکسان دارند.`, evidence: { code: k, productIds: ids } });
     for (const p of products) {
       const price = Number(p.basePrice ?? p.unitPrice), cost = Number(p.costPrice);
       if (Number.isFinite(price) && price <= 0) add({ ruleCode: 'PROD_PRICE_NONPOSITIVE', domain: 'PRODUCT', severity: 'MEDIUM', confidence: 'DETERMINISTIC', entityType: 'product', entityId: p.id, entityLabel: pl(p), message: 'قیمت پایه صفر یا منفی است.', evidence: { price } });
@@ -283,7 +283,7 @@ export function auditErpDataQuality(state: Rec, options: QualityOptions = {}): Q
         if (topG !== g && share >= o.productMajority && (!best || share > best.share)) best = { token: t, group: topG, share, n: total };
       }
       if (best) add({ ruleCode: 'PROD_GROUP_SUSPECT', domain: 'PRODUCT', severity: 'MEDIUM', confidence: 'HEURISTIC', entityType: 'product', entityId: p.id, entityLabel: pl(p),
-        message: `کالاهای با عبارت «${best.token}» عمدتاً در گروه «${best.group}» هستند ولی این کالا در «${g}» ثبت شده.`, evidence: { token: best.token, currentGroup: g, majorityGroup: best.group, share: Math.round(best.share * 100) / 100, samples: best.n }, suggestion: 'بازبینی گروه کالا در ERP.' });
+        message: `کالاهای با عبارت «${best.token}» عمدتاً در گروه «${best.group}» هستند ولی این کالا در «${g}» ثبت شده.`, evidence: { token: best.token, currentGroup: g, majorityGroup: best.group, share: Math.round(best.share * 100) / 100, samples: best.n }, suggestion: 'بازبینی گروه کالا در سامانه مالی.' });
     }
   }
 
@@ -291,7 +291,7 @@ export function auditErpDataQuality(state: Rec, options: QualityOptions = {}): Q
   const coa = arr(state.coaMirror);
   coverage.accounts = coa.length;
   const natureRules = o.natureRules || DEFAULT_NATURE_RULES;
-  if (!coa.length) notEvaluated.push({ domain: 'COA', reason: 'کدینگ حسابداری (coaMirror) در داده موجود نیست.' });
+  if (!coa.length) notEvaluated.push({ domain: 'COA', reason: 'کدینگ حسابداری در داده موجود نیست.' });
   else {
     const byCode = new Map<string, Rec[]>();
     for (const a of coa) byCode.set(String(a.code), [...(byCode.get(String(a.code)) || []), a]);
@@ -309,7 +309,7 @@ export function auditErpDataQuality(state: Rec, options: QualityOptions = {}): Q
       const rule = natureRules.find(r => hasAny(name, r.keywords));
       if (rule && a.nature && a.nature !== 'BOTH' && a.nature !== rule.expected) {
         add({ ruleCode: 'COA_NATURE_MISMATCH', domain: 'COA', severity: 'HIGH', confidence: 'HEURISTIC', entityType: 'ledgerAccount', entityId: a.id, entityLabel: al(a),
-          message: `«${a.name}» با ماهیت ${natureFa(a.nature)} ثبت شده؛ حساب‌هایی از نوع «${rule.label}» معمولاً ${natureFa(rule.expected)} هستند.`, evidence: { nature: a.nature, expected: rule.expected, group: rule.label }, suggestion: 'بازبینی ماهیت حساب در ERP.' });
+          message: `«${a.name}» با ماهیت ${natureFa(a.nature)} ثبت شده؛ حساب‌هایی از نوع «${rule.label}» معمولاً ${natureFa(rule.expected)} هستند.`, evidence: { nature: a.nature, expected: rule.expected, group: rule.label }, suggestion: 'بازبینی ماهیت حساب در سامانه مالی.' });
       }
     }
   }
@@ -317,7 +317,7 @@ export function auditErpDataQuality(state: Rec, options: QualityOptions = {}): Q
   /* ═════ اسناد حسابداری ═════ */
   const lines = arr(state.journalLines).filter(l => alive(l) && !l.isVoided && !['VOID','VOIDED','CANCELLED','CANCELED','REJECTED'].includes(String(l.status || '').toUpperCase()));
   coverage.journalLines = lines.length;
-  if (!lines.length) notEvaluated.push({ domain: 'JOURNAL', reason: 'سطر سند حسابداری (journalLines) در داده موجود نیست.' });
+  if (!lines.length) notEvaluated.push({ domain: 'JOURNAL', reason: 'سطر سند حسابداری در داده موجود نیست.' });
   else {
     const acctById = new Map<string, Rec>(), acctByCode = new Map<string, Rec>();
     for (const a of coa) { acctById.set(String(a.id), a); acctByCode.set(String(a.code), a); }

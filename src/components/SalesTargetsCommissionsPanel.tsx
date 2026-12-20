@@ -248,7 +248,7 @@ export function SalesTargetsCommissionsPanel({ state, updateState, initialView, 
           </div>
         </div>
       )}
-      <p className="text-micro text-text-secondary">ذخیره این تعاریف در مجموعه‌های SQL-backed انجام می‌شود؛ هیچ هدف یا پورسانتی بدون فروش خالص تطبیق‌شده به‌عنوان قطعی گزارش نمی‌شود.</p>
+      <p className="text-micro text-text-secondary">ذخیره این تعاریف در مجموعه‌های متصل به پایگاه دادهٔ مرکزی انجام می‌شود؛ هیچ هدف یا پورسانتی بدون فروش خالص تطبیق‌شده به‌عنوان قطعی گزارش نمی‌شود.</p>
     </section>
   );
 }

@@ -363,7 +363,7 @@ export function FinanceWorkspace({ state, updateState }: FinanceWorkspaceProps) 
 
       {/* نوار حکم ۸ ثانیه‌ای مالی */}
       <VerdictStrip
-        verdict={totalOverdue === null ? 'سررسید مطالبات نامشخص است؛ مانده بدهکار یا فاکتور ERP برای تخمین موجود نیست' : totalOverdue > 0 ? `حدود ${(totalOverdue).toLocaleString('fa-IR')} ریال از مطالبات (تخمینی) سررسیدگذشته است` : `وضعیت تسویه و وصولی‌ها در شرایط مطلوب قرار دارد`}
+        verdict={totalOverdue === null ? 'سررسید مطالبات نامشخص است؛ مانده بدهکار یا فاکتور سامانه مالی برای تخمین موجود نیست' : totalOverdue > 0 ? `حدود ${formatNumber(totalOverdue)} ریال از مطالبات (تخمینی) سررسیدگذشته است` : `وضعیت تسویه و وصولی‌ها در شرایط مطلوب قرار دارد`}
         magnitude={`کل مطالبات دفتری: ${ledgerReceivablesText}${ledgerReceivables.kind === 'OK' ? ' ریال' : ''}`}
         tone={totalOverdue === null ? 'warning' : totalOverdue > 0 ? 'warning' : 'success'}
         actionLabel="بررسی مطالبات"
@@ -425,8 +425,8 @@ export function FinanceWorkspace({ state, updateState }: FinanceWorkspaceProps) 
           >
             <p className="text-micro text-text-secondary mb-2">
               {hasEstimate
-                ? `تخمینی: مانده دفتری هر مشتری از آخرین فاکتور به عقب پوشش داده می‌شود؛ تخصیص CRM استفاده نشده.${agingEstimate.unattributed > 0 ? ` مبلغ بدون فاکتور/سررسید مرتبط (خارج از بازه‌ها): ${agingEstimate.unattributed.toLocaleString('fa-IR')} ریال.` : ''}`
-                : ledgerReceivables.kind === 'OK' && ledgerReceivables.debtorCount > 0 ? 'مانده بدهکار دفتری هست ولی فاکتور ERP قابل‌انتساب برای این مشتریان در دسترس نیست.' : 'نامشخص: مشتری دارای مانده بدهکار در دفتر مالی نیست یا گردش مالی هنوز دریافت نشده است.'}
+                ? `تخمینی: مانده دفتری هر مشتری از آخرین فاکتور به عقب پوشش داده می‌شود؛ تخصیص سامانهٔ ارتباط با مشتری استفاده نشده.${agingEstimate.unattributed > 0 ? ` مبلغ بدون فاکتور/سررسید مرتبط (خارج از بازه‌ها): ${formatNumber(agingEstimate.unattributed)} ریال.` : ''}`
+                : ledgerReceivables.kind === 'OK' && ledgerReceivables.debtorCount > 0 ? 'مانده بدهکار دفتری هست ولی فاکتور سامانه مالی قابل‌انتساب برای این مشتریان در دسترس نیست.' : 'نامشخص: مشتری دارای مانده بدهکار در دفتر مالی نیست یا گردش مالی هنوز دریافت نشده است.'}
             </p>
             {agingEstimate.customers.length > 0 && (
               <div className="space-y-2 mb-3" data-testid="aging-customer-detail">
@@ -443,7 +443,7 @@ export function FinanceWorkspace({ state, updateState }: FinanceWorkspaceProps) 
                           <span className="font-mono">{formatNumber(c.covered)} از {formatNumber(c.invoiceTotal)}</span>
                         </li>
                       ))}
-                      {cust.covered.length === 0 && <li className="text-micro text-text-secondary">فاکتور ERP برای این مشتری موجود نیست</li>}
+                      {cust.covered.length === 0 && <li className="text-micro text-text-secondary">فاکتور سامانه مالی برای این مشتری موجود نیست</li>}
                       {cust.unattributed > 0 && cust.covered.length > 0 && <li className="text-micro text-warning">{formatNumber(cust.unattributed)} ریال بدون فاکتور یا سررسید معتبر</li>}
                     </ul>
                   </div>
@@ -656,7 +656,7 @@ export function FinanceWorkspace({ state, updateState }: FinanceWorkspaceProps) 
       {/* مودال‌های عملیاتی */}
       {showPaymentOrder && canCreatePaymentOrder && (
         <Modal isOpen onClose={() => setShowPaymentOrder(false)} title="ثبت دستور پرداخت">
-          <p className="mb-3 text-xs text-text-secondary">درخواست در CRM ثبت می‌شود. اجرای پرداخت در سامانه مالی انجام می‌شود.</p>
+          <p className="mb-3 text-xs text-text-secondary">درخواست در سامانهٔ ارتباط با مشتری ثبت می‌شود. اجرای پرداخت در سامانه مالی انجام می‌شود.</p>
           {paymentOrderError && <p role="alert" className="mb-3 text-xs text-danger">{paymentOrderError}</p>}
           <DynamicFormRenderer
             schema={FINANCE_REQUEST_SCHEMA}

@@ -237,11 +237,11 @@ def test_order_acknowledgement(browser, origin, width):
         quantity.press("Tab")
         dialog.get_by_role("button", name="افزودن", exact=True).click()
         expect(dialog.get_by_text(re.compile(r"۱۲[٬,]۰۰۰ ریال")).first).to_be_visible()
-        dialog.get_by_role("button", name="ذخیره پیش‌نویس CRM").click()
-        expect(dialog.get_by_text("پایگاه دادهٔ CRM هنوز ذخیره را تأیید نکرده است.", exact=False)).to_be_visible()
+        dialog.get_by_role("button", name="ذخیره پیش‌نویس سامانهٔ ارتباط با مشتری").click()
+        expect(dialog.get_by_text("پایگاه دادهٔ سامانهٔ ارتباط با مشتری هنوز ذخیره را تأیید نکرده است.", exact=False)).to_be_visible()
         dialog.get_by_role("button", name="تلاش مجدد برای ذخیره").click()
         expect(dialog).to_have_count(0)
-        expect(page.get_by_text("پیش‌نویس در پایگاه دادهٔ CRM تأیید شد.", exact=False)).to_be_visible()
+        expect(page.get_by_text("پیش‌نویس در پایگاه دادهٔ سامانهٔ ارتباط با مشتری تأیید شد.", exact=False)).to_be_visible()
         assert len(attempts) == 2 and attempts[0] == attempts[1], attempts
         assert not errors, errors
         print(f"PASS draft save and retry {width}px · same record ID and visible acknowledgment")

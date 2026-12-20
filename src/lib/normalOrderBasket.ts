@@ -112,7 +112,7 @@ export function buildNormalOrderDraftRecord(input: {
       ownerId: input.ownerId,
       createdAt: input.createdAt || now,
       updatedAt: now,
-      notes: input.notes || (sourceOrderId ? 'پیش‌نویس اصلاح سفارش ERP؛ سفارش اصلی تغییر نکرده است.' : 'پیش‌نویس سفارش عادی CRM؛ هنوز به ERP ارسال نشده است.'),
+      notes: input.notes || (sourceOrderId ? 'پیش‌نویس اصلاح سفارش سامانه مالی؛ سفارش اصلی تغییر نکرده است.' : 'پیش‌نویس سفارش عادی سامانهٔ ارتباط با مشتری؛ هنوز به سامانه مالی ارسال نشده است.'),
     }
   };
 }

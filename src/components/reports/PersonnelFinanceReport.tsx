@@ -26,7 +26,7 @@ export function PersonnelFinanceReport({ state }: {state:AppState}) {
   const [draft,setDraft]=useState(period);
   const key=JSON.stringify([state.currentUserId,scope,serverVersion]);
   const query=useDataQuery(async provider=>{
-    if(provider.name!=='SQLSERVER_BACKEND') throw new Error('این گزارش به دفتر رسمی و پرونده پرسنلی SQL نیاز دارد.');
+    if(provider.name!=='SQLSERVER_BACKEND') throw new Error('این گزارش به دفتر رسمی و پرونده پرسنلی پایگاه دادهٔ مرکزی نیاز دارد.');
     const [snapshot,ledger]=await Promise.all([provider.getStateSnapshot(),provider.getDetailSubsidiaryBalances(scope)]);
     const users=(snapshot.collections.users||[]).filter(u=>typeof u.id==='string'&&(u.isActive??u.active)!==false);
     const people=await Promise.all(users.map(async u=>{

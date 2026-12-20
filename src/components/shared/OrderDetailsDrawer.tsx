@@ -472,7 +472,7 @@ export function OrderDetailsDrawer({
                   <div className={`text-base font-bold font-mono mt-1 ${relatedRemaining === null ? 'text-text-secondary' : 'text-danger'}`} data-testid={relatedRemaining === null ? 'order-remaining-unknown' : 'order-remaining'}>
                     {relatedRemaining === null ? 'نامشخص' : `${formatCurrency(relatedRemaining)} ریال`}
                   </div>
-                  <span className="text-micro text-text-secondary block mt-0.5">مانده دفتری مشتری از آخرین فاکتور به عقب (LIFO) بین فاکتورها پخش می‌شود</span>
+                  <span className="text-micro text-text-secondary block mt-0.5">مانده دفتری مشتری از آخرین فاکتور به عقب (از جدید به قدیم) بین فاکتورها پخش می‌شود</span>
                 </div>
               </div>
 

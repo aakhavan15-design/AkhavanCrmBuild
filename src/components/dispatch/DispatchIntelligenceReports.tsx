@@ -151,7 +151,7 @@ export function DispatchIntelligenceReports({plans}: {plans:Array<Record<string,
      <div className="h-3 overflow-hidden rounded-full bg-border">
       <div className="h-full rounded-full bg-rose-600" style={{width:`${gross>0&&returns!==null?Math.min(100,Math.max(0,returns/gross*100)):0}%`}}/>
      </div>
-     <p className="text-xs text-text-secondary">{productFiltered?'برگشتی برند/تأمین‌کننده بدون تطبیق سطر برگشت از منبع ERP نامشخص است.':'فروش خالص رسمی نیازمند تطبیق با دفتر است؛ این نوار فقط نسبت برگشتی متصل به فاکتور را نشان می‌دهد.'}</p>
+     <p className="text-xs text-text-secondary">{productFiltered?'برگشتی برند/تأمین‌کننده بدون تطبیق سطر برگشت از منبع سامانه مالی نامشخص است.':'فروش خالص رسمی نیازمند تطبیق با دفتر است؛ این نوار فقط نسبت برگشتی متصل به فاکتور را نشان می‌دهد.'}</p>
     </div>
     <div className="space-y-3 rounded-2xl border border-border bg-surface p-4">
      <strong className="text-sm text-text-main">۲ · عملکرد فروشندگان</strong>

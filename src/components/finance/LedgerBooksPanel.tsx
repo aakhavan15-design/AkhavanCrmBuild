@@ -77,7 +77,7 @@ export function LedgerBooksPanel({ viewer }: { viewer?: string | null }) {
             <ul className="divide-y divide-border">
               {ready.items.map(row => <li key={JSON.stringify([row.accountCode,row.detailCode])}>
                 <button type="button" className="min-h-11 w-full rounded-lg p-2 text-start hover:bg-hover" onClick={() => setSelected(row)}>
-                  <span className="block wrap-break-word font-bold">{row.title || 'حساب ERP'} <bdi>{row.accountCode}</bdi></span>
+                  <span className="block wrap-break-word font-bold">{row.title || 'حساب سامانه مالی'} <bdi>{row.accountCode}</bdi></span>
                   <span className="block wrap-break-word text-caption text-text-secondary">
                     {row.detailCode && <>تفصیلی <bdi>{row.detailCode}</bdi> · </>}
                     {row.party && <>{row.party} · </>}

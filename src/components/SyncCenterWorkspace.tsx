@@ -107,7 +107,7 @@ export function SyncCenterWorkspace({ state }: SyncCenterWorkspaceProps) {
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 id="collection-inventory-heading" className="text-sm font-black">موجودی مجموعه‌های داده</h2>
-            <p className="mt-1 text-xs leading-6 text-text-secondary">شمارش از {sync.isSqlActive ? 'پایگاه دادهٔ CRM' : 'داده‌های محلی همین دستگاه'} می‌آید. تازگی منبع ERP و درصد نگاشت برای این مجموعه‌ها هنوز در دسترس نیست.</p>
+            <p className="mt-1 text-xs leading-6 text-text-secondary">شمارش از {sync.isSqlActive ? 'پایگاه دادهٔ سامانهٔ ارتباط با مشتری' : 'داده‌های محلی همین دستگاه'} می‌آید. تازگی منبع سامانه مالی و درصد نگاشت برای این مجموعه‌ها هنوز در دسترس نیست.</p>
           </div>
           <Button type="button" size="sm" variant="outline" disabled={inventoryLoading} onClick={() => void reloadInventory()} icon={<RefreshCw size={14} />}>
             بازخوانی شمارش
@@ -137,17 +137,17 @@ export function SyncCenterWorkspace({ state }: SyncCenterWorkspaceProps) {
       <section aria-labelledby="erp-overview-heading" className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 id="erp-overview-heading" className="text-sm font-black">سوابق ورود داده از ERP</h2>
-            <p className="mt-1 text-xs text-text-secondary">آخرین دستهٔ ثبت‌شده برای حداکثر ۲۵ اتصال ورودی CRM.</p>
+            <h2 id="erp-overview-heading" className="text-sm font-black">سوابق ورود داده از سامانه مالی</h2>
+            <p className="mt-1 text-xs text-text-secondary">آخرین دستهٔ ثبت‌شده برای حداکثر ۲۵ اتصال ورودی سامانهٔ ارتباط با مشتری.</p>
           </div>
           <Button type="button" size="sm" variant="outline" disabled={erpLoading} onClick={() => void reloadErp()}>
             بازخوانی سوابق
           </Button>
         </div>
-        {erpLoading && <p role="status" className="text-xs text-text-secondary">در حال دریافت سوابق ERP…</p>}
+        {erpLoading && <p role="status" className="text-xs text-text-secondary">در حال دریافت سوابق سامانه مالی…</p>}
         {!erpLoading && (!erp || erp.status === 'UNAVAILABLE') &&
-          <p role="alert" className="text-xs text-danger">سوابق ورود ERP در دسترس نیست.</p>}
-        {erp?.status === 'RESTRICTED' && <p className="text-xs text-text-secondary">مجوز مشاهدهٔ سوابق ERP را ندارید.</p>}
+          <p role="alert" className="text-xs text-danger">سوابق ورود سامانه مالی در دسترس نیست.</p>}
+        {erp?.status === 'RESTRICTED' && <p className="text-xs text-text-secondary">مجوز مشاهدهٔ سوابق سامانه مالی را ندارید.</p>}
         {erp?.status === 'EMPTY' && <p className="text-xs text-text-secondary">اتصال ورودی ثبت نشده است.</p>}
         {erp?.status === 'AVAILABLE' && (
           <ul className="space-y-2">

@@ -69,7 +69,7 @@ export const ETL_RULES: Record<ErpEntityType, Rule[]> = {
   PRODUCT: [
     // کف/تعداد در کارتن/کلاس‌های قیمت اختیاری‌اند؛ اگر آمدند باید عدد صحیح مثبت ریالی باشند (رکورد نامعتبر در staging می‌ماند و قیمت معتبر قبلی را عوض نمی‌کند).
     r => (isBlank(r.unitsPerCarton) || normalizeErpPositiveInt(r.unitsPerCarton) !== null ? null : ['PRODUCT_UNITS_PER_CARTON_INVALID', 'تعداد در کارتن باید عدد صحیح مثبت باشد؛ خالی = نامعلوم (۱ فرض نمی‌شود).']),
-    r => (isBlank(r.currencyCode) || ['IRR', 'RIAL', 'RIALS', 'ریال'].includes(String(r.currencyCode).trim().toUpperCase()) ? null : ['PRODUCT_CURRENCY_NOT_IRR', 'تمام قیمت‌های سامانه باید از ERP و به ریال باشند.']),
+    r => (isBlank(r.currencyCode) || ['IRR', 'RIAL', 'RIALS', 'ریال'].includes(String(r.currencyCode).trim().toUpperCase()) ? null : ['PRODUCT_CURRENCY_NOT_IRR', 'تمام قیمت‌های سامانه باید از سامانه مالی و به ریال باشند.']),
     r => {
       const bad = [1, 2, 3, 4, 5].filter(i => !isBlank(r[`priceClass${i}`]) && normalizeErpPositiveInt(r[`priceClass${i}`]) === null);
       return bad.length ? ['PRODUCT_PRICE_CLASS_INVALID', `قیمت کلاس ${bad.join('، ')} باید عدد صحیح مثبت (ریال) باشد؛ صفر/منفی/اعشار پذیرفته نمی‌شود.`] : null;
@@ -102,7 +102,7 @@ export const ETL_RULES: Record<ErpEntityType, Rule[]> = {
     anyOf(['routeExternalId'], 'VISIT_TOUR_ROUTE_MISSING'),
     anyOf(['salesRepExternalId'], 'VISIT_TOUR_REP_MISSING'),
     r => {
-      if (!Array.isArray(r.stops) || r.stops.length === 0) return ['VISIT_TOUR_STOPS_MISSING', 'تور ERP باید حداقل یک ایستگاه معتبر داشته باشد.'];
+      if (!Array.isArray(r.stops) || r.stops.length === 0) return ['VISIT_TOUR_STOPS_MISSING', 'تور سامانه مالی باید حداقل یک ایستگاه معتبر داشته باشد.'];
       const stops = r.stops as Array<Record<string, unknown>>;
       const seenSequences = new Set<number>();
       const seenCustomers = new Set<string>();
@@ -110,9 +110,9 @@ export const ETL_RULES: Record<ErpEntityType, Rule[]> = {
         const customerId = String(stop?.externalCustomerId ?? '').trim();
         const sequence = Number(stop?.stopSequence);
         if (!customerId || !Number.isSafeInteger(sequence) || sequence < 1)
-          return ['VISIT_TOUR_STOP_INVALID', 'شناسه مشتری و ترتیب مثبت ایستگاه در تور ERP الزامی است.'];
+          return ['VISIT_TOUR_STOP_INVALID', 'شناسه مشتری و ترتیب مثبت ایستگاه در تور سامانه مالی الزامی است.'];
         if (seenSequences.has(sequence) || seenCustomers.has(customerId))
-          return ['VISIT_TOUR_STOP_DUPLICATE', 'ترتیب ایستگاه یا مشتری تکراری در تور ERP پذیرفته نمی‌شود.'];
+          return ['VISIT_TOUR_STOP_DUPLICATE', 'ترتیب ایستگاه یا مشتری تکراری در تور سامانه مالی پذیرفته نمی‌شود.'];
         seenSequences.add(sequence);
         seenCustomers.add(customerId);
       }

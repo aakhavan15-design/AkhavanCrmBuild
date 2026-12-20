@@ -144,7 +144,7 @@ export function QuotePricingStep({ products, priceClassLabels, priceClassCode, o
       : l.state === 'POSITIVE' ? `بالاتر از کلاس منتخب: ${formatSignedAmount(l.variance)} ${l.currencyCode || 'واحد پول نامشخص'}` : 'برابر کلاس منتخب';
 
   const pendingLine = byKey.get('pending');
-  const cartonLabel = (u: number | null | undefined, mode: 'CARTON' | 'BASE_UNIT') => mode === 'BASE_UNIT' ? 'تعداد (واحد پایه)' : u ? `تعداد کارتن (هر کارتن ${fa(u)} واحد)` : 'تعداد کارتن نامعتبر؛ تعداد در بسته از ERP نیامده';
+  const cartonLabel = (u: number | null | undefined, mode: 'CARTON' | 'BASE_UNIT') => mode === 'BASE_UNIT' ? 'تعداد (واحد پایه)' : u ? `تعداد کارتن (هر کارتن ${fa(u)} واحد)` : 'تعداد کارتن نامعتبر؛ تعداد در بسته از سامانه مالی نیامده';
 
   return (
     <div className="space-y-3">

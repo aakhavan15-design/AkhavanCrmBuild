@@ -10,6 +10,7 @@ import { EmptyState } from './ui/EmptyState';
 import { Modal } from './ui/Modal';
 import { DataTable, DataTableColumn, DetailField, DetailGroup } from './ui/DataTable';
 import { FilterGroup, FilterSelection } from '../lib/tableEngine';
+import { formatCount } from '../lib/format';
 import { cn, formatAppDate, generateId } from '../lib/utils';
 import { DynamicFormRenderer } from './shared/DynamicFormRenderer';
 import { CUSTOMER_FORM_SCHEMA } from '../services/dynamicFormEngine';
@@ -146,7 +147,7 @@ export function CustomersWorkspace({ state, updateState }: CustomersWorkspacePro
       return false;
     }
     const visibleMatches = matches.filter(match => visibleAccounts.some(account => account.id === match.account.id));
-    const softWarn = visibleMatches.length ? ` هشدار: ${visibleMatches.length.toLocaleString('fa-IR')} مشتری با تلفن/نام مشابه وجود دارد؛ پیش از ارسال به ERP بررسی شود.` : '';
+    const softWarn = visibleMatches.length ? ` هشدار: ${formatCount(visibleMatches.length)} مشتری با تلفن/نام مشابه وجود دارد؛ پیش از ارسال به سامانه مالی بررسی شود.` : '';
     const newAccount: Account = {
       id: newId,
       name: customerName,
@@ -184,7 +185,7 @@ export function CustomersWorkspace({ state, updateState }: CustomersWorkspacePro
       if (!draft.auditLogs) draft.auditLogs = [];
       draft.auditLogs.push({
         id: generateId(), action: 'CREATE', entityType: 'ACCOUNT', entityId: newId,
-        details: `پیش‌نویس محلی مشتری «${customerName}» ثبت شد؛ کد رسمی فقط پس از تأیید ERP صادر می‌شود.`,
+        details: `پیش‌نویس محلی مشتری «${customerName}» ثبت شد؛ کد رسمی فقط پس از تأیید سامانه مالی صادر می‌شود.`,
         actor: creator.name, createdAt: new Date().toISOString()
       });
     });
@@ -196,7 +197,7 @@ export function CustomersWorkspace({ state, updateState }: CustomersWorkspacePro
       alwaysQueue: true,
     });
     setShowCreateModal(false);
-    setSuccessNotice(`پیش‌نویس «${customerName}» در سامانه ثبت شد؛ هنوز مشتری رسمی نیست و پس از ارسال و تأیید ERP کد می‌گیرد.${softWarn}`);
+    setSuccessNotice(`پیش‌نویس «${customerName}» در سامانه ثبت شد؛ هنوز مشتری رسمی نیست و پس از ارسال و تأیید سامانه مالی کد می‌گیرد.${softWarn}`);
   };
 
   const columns = useMemo<DataTableColumn<Account>[]>(() => [

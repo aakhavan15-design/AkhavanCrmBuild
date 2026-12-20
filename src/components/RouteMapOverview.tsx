@@ -245,7 +245,7 @@ export function RouteMapOverview(){
   <Card padding="lg" className="relative z-(--z-popover) space-y-3">
    <div className="flex flex-wrap items-start justify-between gap-2">
     <div><h2 className="text-base font-black text-text-main">اطلس هوشمند مسیرهای فروش</h2>
-     <p className="mt-1 text-xs text-text-secondary">هر حباب یک مسیر رسمی ERP است؛ مشتری بدون مختصات در آمار می‌ماند.</p></div>
+     <p className="mt-1 text-xs text-text-secondary">هر حباب یک مسیر رسمی سامانه مالی است؛ مشتری بدون مختصات در آمار می‌ماند.</p></div>
     <div className="flex items-center gap-2">
      <button type="button" onClick={()=>setExpandedFilters(!expandedFilters)}
       className="min-h-10 rounded-xl border border-border px-3 text-xs font-bold text-primary">
@@ -293,7 +293,7 @@ export function RouteMapOverview(){
    </div>
   </Card>
   {error&&<div role="alert" className="rounded-xl border border-warning/30 bg-warning-soft p-3 text-xs text-warning">{error} <button type="button" className="min-h-10 px-2 font-bold" onClick={()=>setSummaryAttempt(attempt=>attempt+1)}>تلاش دوباره</button></div>}
-  {loading&&<p role="status" className="text-xs text-text-secondary">در حال واکشی گزارش مجاز مسیرها از SQL...</p>}
+  {loading&&<p role="status" className="text-xs text-text-secondary">در حال واکشی گزارش مجاز مسیرها از پایگاه دادهٔ مرکزی...</p>}
   {report&&<div className="space-y-3">
    <div className="flex flex-wrap gap-2 text-xs">
     <span className="rounded-lg border border-border px-2 py-1">مسیر قابل مشاهده: {fa(rows.length)}</span>
@@ -347,7 +347,7 @@ export function RouteMapOverview(){
   </div>}
   {detailOpen&&<div className="fixed inset-0 z-(--z-modal) flex items-end justify-center bg-black/30 sm:items-stretch sm:justify-end"
     role="presentation" onClick={()=>setDetailOpen(false)}>
-   <div className="max-h-[94dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-4 shadow-2xl sm:max-h-full sm:w-[min(600px,90vw)] sm:rounded-none"
+   <div className="max-h-(--vp-route-details) w-full overflow-y-auto rounded-t-3xl bg-white p-4 shadow-2xl sm:max-h-full sm:w-[min(600px,90vw)] sm:rounded-none"
      role="dialog" aria-modal="true" aria-label="جزئیات مسیر" onClick={e=>e.stopPropagation()}>
     <div className="sticky top-0 z-10 mb-3 flex items-center justify-between gap-2 bg-white pb-2">
      <div><h3 className="text-base font-black text-text-main">{selectedSummary?.routeName||'جزئیات مسیر'}</h3>
@@ -388,7 +388,7 @@ export function RouteMapOverview(){
       {visibleCustomers.slice(0,visibleLimit).map(c=><div key={c.id} className="rounded-xl border border-border p-3">
        <div className="flex items-center justify-between gap-2">
         <div className="min-w-0"><strong className="block truncate text-sm text-text-main">{c.name}</strong>
-         {c.noVisitRecordedEver===true&&<span className="mt-1 block text-micro text-orange-700">فاقد سابقه ویزیت ثبت‌شده در داده مجاز ERP</span>}
+         {c.noVisitRecordedEver===true&&<span className="mt-1 block text-micro text-orange-700">فاقد سابقه ویزیت ثبت‌شده در داده مجاز سامانه مالی</span>}
          <p className="mt-1 text-micro text-text-secondary">{c.code||'بدون کد'}{c.subRouteCode?' · زیرمسیر '+c.subRouteCode:''}</p></div>
         <span className={`rounded-full px-2 py-1 text-micro ${detailColor(c.status)}`}>{statusLabels[c.status]}</span>
        </div>

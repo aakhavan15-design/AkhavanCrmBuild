@@ -80,28 +80,28 @@ export function BaseDefinitionsWorkspace({ state, updateState }: Props) {
       { title: 'تخصیص زون‌ها', rows: rows('zoneAssignments'), available: Array.isArray(raw.zoneAssignments), owner: 'CRM' },
       { title: 'تعاریف معیار جغرافیایی', rows: rows('geoMetricDefinitions'), available: Array.isArray(raw.geoMetricDefinitions), owner: 'CRM' }
     ],
-    suppliers: [{ title: 'تأمین‌کنندگان ERP', rows: supplierRows, available: true, owner: 'ERP · فقط‌خواندنی', route: '/accounts' }],
-    sellers: [{ title: 'فروشندگان و ویزیتورهای متصل به مسیر', rows: sellerRows, available: Array.isArray(raw.erpVisitRouteStaff), owner: 'ERP · فقط‌خواندنی', route: '/geo-intelligence' }],
+    suppliers: [{ title: 'تأمین‌کنندگان سامانه مالی', rows: supplierRows, available: true, owner: 'سامانه مالی · فقط‌خواندنی', route: '/accounts' }],
+    sellers: [{ title: 'فروشندگان و ویزیتورهای متصل به مسیر', rows: sellerRows, available: Array.isArray(raw.erpVisitRouteStaff), owner: 'سامانه مالی · فقط‌خواندنی', route: '/geo-intelligence' }],
     distributors: [{ title: 'توزیع‌کنندگان', rows: distributorRows, available: Array.isArray(raw.accounts) || Array.isArray(raw.distributors), owner: 'مطابق منبع هر رکورد' }],
-    drivers: [{ title: 'رانندگان', rows: rows('drivers'), available: Array.isArray(raw.drivers), owner: 'مطابق منبع ERP/CRM', route: '/operations?tab=dispatch' }],
+    drivers: [{ title: 'رانندگان', rows: rows('drivers'), available: Array.isArray(raw.drivers), owner: 'مطابق منبع سامانه مالی و سامانهٔ ارتباط با مشتری', route: '/operations?tab=dispatch' }],
     'product-groups': [
-      { title: 'گروه‌های کالا', rows: rows('productGroups'), available: Array.isArray(raw.productGroups), owner: 'ERP · فقط‌خواندنی' },
-      { title: 'برندها', rows: rows('productBrands'), available: Array.isArray(raw.productBrands), owner: 'ERP · فقط‌خواندنی' }
+      { title: 'گروه‌های کالا', rows: rows('productGroups'), available: Array.isArray(raw.productGroups), owner: 'سامانه مالی · فقط‌خواندنی' },
+      { title: 'برندها', rows: rows('productBrands'), available: Array.isArray(raw.productBrands), owner: 'سامانه مالی · فقط‌خواندنی' }
     ],
-    'payment-mappings': [{ title: 'نگاشت ماهیت پرداخت', rows: rows('paymentNatureMappings'), available: Array.isArray(raw.paymentNatureMappings), owner: 'ERP/CRM · مطابق مالکیت نگاشت', route: '/finance?tab=treasury' }],
+    'payment-mappings': [{ title: 'نگاشت ماهیت پرداخت', rows: rows('paymentNatureMappings'), available: Array.isArray(raw.paymentNatureMappings), owner: 'سامانه مالی و سامانهٔ ارتباط با مشتری · مطابق مالکیت نگاشت', route: '/finance?tab=treasury' }],
     'detail-groups': [
-      { title: 'گروه‌های تفصیلی', rows: rows('detailGroups'), available: Array.isArray(raw.detailGroups), owner: 'ERP · فقط‌خواندنی', route: '/finance' },
-      { title: 'نگاشت هویت به تفصیلی', rows: rows('accountMapRules'), available: Array.isArray(raw.accountMapRules), owner: 'CRM · مجوزدار', route: '/finance' }
+      { title: 'گروه‌های تفصیلی', rows: rows('detailGroups'), available: Array.isArray(raw.detailGroups), owner: 'سامانه مالی · فقط‌خواندنی', route: '/finance' },
+      { title: 'نگاشت هویت به تفصیلی', rows: rows('accountMapRules'), available: Array.isArray(raw.accountMapRules), owner: 'سامانهٔ ارتباط با مشتری · مجوزدار', route: '/finance' }
     ],
     'expense-budgets': [
-      { title: 'بودجه‌های هزینه', rows: rows('expenseBudgets'), available: Array.isArray(raw.expenseBudgets), owner: 'CRM · نسخه‌دار', route: '/finance' },
-      { title: 'گروه‌های گزارش هزینه', rows: rows('reportBuckets'), available: Array.isArray(raw.reportBuckets), owner: 'ERP/CRM · مطابق منبع', route: '/finance' }
+      { title: 'بودجه‌های هزینه', rows: rows('expenseBudgets'), available: Array.isArray(raw.expenseBudgets), owner: 'سامانهٔ ارتباط با مشتری · نسخه‌دار', route: '/finance' },
+      { title: 'گروه‌های گزارش هزینه', rows: rows('reportBuckets'), available: Array.isArray(raw.reportBuckets), owner: 'سامانه مالی و سامانهٔ ارتباط با مشتری · مطابق منبع', route: '/finance' }
     ],
     'salary-definitions': [
-      { title: 'پروفایل‌های حقوق', rows: rows('salaryProfiles'), available: Array.isArray(raw.salaryProfiles), owner: 'CRM · سیاست حقوق', route: '/finance' },
-      { title: 'استحقاق مرخصی', rows: rows('leaveEntitlements'), available: Array.isArray(raw.leaveEntitlements), owner: 'CRM · سیاست پرسنلی', route: '/onboarding' }
+      { title: 'پروفایل‌های حقوق', rows: rows('salaryProfiles'), available: Array.isArray(raw.salaryProfiles), owner: 'سامانهٔ ارتباط با مشتری · سیاست حقوق', route: '/finance' },
+      { title: 'استحقاق مرخصی', rows: rows('leaveEntitlements'), available: Array.isArray(raw.leaveEntitlements), owner: 'سامانهٔ ارتباط با مشتری · سیاست پرسنلی', route: '/onboarding' }
     ],
-    'credit-policies': [{ title: 'سیاست‌های اعتبار', rows: rows('creditPolicies'), available: Array.isArray(raw.creditPolicies), owner: 'CRM/ERP · مطابق منبع', route: '/operations?tab=credit' }]
+    'credit-policies': [{ title: 'سیاست‌های اعتبار', rows: rows('creditPolicies'), available: Array.isArray(raw.creditPolicies), owner: 'سامانهٔ ارتباط با مشتری و سامانه مالی · مطابق منبع', route: '/operations?tab=credit' }]
   };
   const genericLabel = (row: any) => String(row.name ?? row.title ?? row.label ?? row.fullName ?? row.zoneName ?? row.routeName ?? row.accountName ?? row.code ?? row.id ?? '—');
   const genericCode = (row: any) => String(row.code ?? row.erpCode ?? row.externalId ?? row.status ?? '—');
@@ -160,7 +160,7 @@ export function BaseDefinitionsWorkspace({ state, updateState }: Props) {
               )) : <p className="text-micro text-ink-soft">رکوردی از منبع دادهٔ متصل دریافت نشده است.</p>}
             </Card>
           ))}
-          <p className="text-micro text-ink-soft">کدینگ‌های آینه‌شده از منبع مرجع فقط‌خواندنی‌اند؛ نگاشت‌های CRM باید از مسیر مالکیت و مجوز همان ماژول ویرایش شوند.</p>
+          <p className="text-micro text-ink-soft">کدینگ‌های آینه‌شده از منبع مرجع فقط‌خواندنی‌اند؛ نگاشت‌های سامانهٔ ارتباط با مشتری باید از مسیر مالکیت و مجوز همان ماژول ویرایش شوند.</p>
         </div>
       )}
 
@@ -183,7 +183,7 @@ export function BaseDefinitionsWorkspace({ state, updateState }: Props) {
               )) : <p className="text-micro text-ink-soft">رکوردی از منبع مرجع برای نمایش وجود ندارد.</p>}
             </Card>
           ))}
-          <p className="text-micro text-ink-soft">مسیرها و تورهای دریافتی از منبع مرجع در CRM فقط‌خواندنی هستند.</p>
+          <p className="text-micro text-ink-soft">مسیرها و تورهای دریافتی از منبع مرجع در سامانهٔ ارتباط با مشتری فقط‌خواندنی هستند.</p>
         </div>
       )}
 
@@ -203,7 +203,7 @@ export function BaseDefinitionsWorkspace({ state, updateState }: Props) {
               {section.route && <Link to={section.route} className="inline-flex text-micro font-bold text-primary pt-1">بازکردن فضای مالک</Link>}
             </Card>;
           })}
-          <p className="text-micro text-ink-soft">تعاریف ERP فقط‌خواندنی‌اند. دکمهٔ ایجاد فقط برای موجودیت‌های CRM-owned و دارای فرم/endpoint واقعی نمایش داده می‌شود؛ برای این فهرست عمومی هیچ CRUD ساختگی فعال نیست.</p>
+          <p className="text-micro text-ink-soft">تعاریف سامانه مالی فقط‌خواندنی‌اند. دکمهٔ ایجاد فقط برای موجودیت‌های تحت مالکیت سامانهٔ ارتباط با مشتری و دارای فرم/endpoint واقعی نمایش داده می‌شود؛ برای این فهرست عمومی هیچ CRUD ساختگی فعال نیست.</p>
         </div>
       )}
 

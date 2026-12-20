@@ -176,7 +176,7 @@ export function ModuleLandingWorkspace({ state }: ModuleLandingWorkspaceProps) {
                         title={item.description}
                         aria-label={`${item.label}؛ ${item.description}${planned ? '؛ در دست تکمیل' : ''}`}
                         className={cn(
-                          'group flex min-w-0 min-h-touch flex-col items-center gap-1.5 rounded-2xl px-1 py-1.5 text-center transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[.97] cursor-pointer',
+                          'group flex min-w-0 min-h-touch flex-col items-center gap-1.5 rounded-2xl px-1 py-1.5 text-center transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-(--scale-press) cursor-pointer',
                           planned && 'opacity-70 hover:opacity-95'
                         )}
                       >

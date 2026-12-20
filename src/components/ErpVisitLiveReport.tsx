@@ -34,7 +34,7 @@ async function authorizedGet<T>(url:string,signal:AbortSignal):Promise<T>{
  const response=await fetch(url,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},signal});
  if(!response.ok){
   const error=await response.json().catch(()=>({}));
-  throw new Error(error.error?.message||'خواندن اطلاعات ERP ناموفق بود.');
+  throw new Error(error.error?.message||'خواندن اطلاعات سامانه مالی ناموفق بود.');
  }
  return response.json() as Promise<T>;
 }
@@ -124,8 +124,8 @@ export function ErpVisitLiveReport({canManage=false}:{canManage?:boolean}){
  ];
  return <Card padding="lg" className="space-y-4" >
   <header className="space-y-2">
-   <h2 className="text-base font-black text-text-main">نقشه و گزارش رسمی مسیر و تور ERP</h2>
-   <p className="text-xs leading-6 text-text-secondary">نمای فقط‌خواندنی و محدود به مجوز SQL: مسیر اصلی، زیرمسیر، فروشنده‌ها، سرپرست، تور تاریخ انتخاب‌شده، ویزیت‌ها و GPS.</p>
+   <h2 className="text-base font-black text-text-main">نقشه و گزارش رسمی مسیر و تور سامانه مالی</h2>
+   <p className="text-xs leading-6 text-text-secondary">نمای فقط‌خواندنی و محدود به مجوز پایگاه دادهٔ مرکزی: مسیر اصلی، زیرمسیر، فروشنده‌ها، سرپرست، تور تاریخ انتخاب‌شده، ویزیت‌ها و موقعیت‌یاب.</p>
   </header>
   <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
    <label className="text-xs font-bold text-text-secondary">تاریخ تور<input type="date" value={date} onChange={e=>setDate(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-border bg-canvas px-3"/></label>
@@ -134,12 +134,12 @@ export function ErpVisitLiveReport({canManage=false}:{canManage?:boolean}){
       options={routes.map(r=>({value:r.RouteId,label:r.RouteCode+' — '+r.RouteName+' ('+fa(r.VisibleCustomerCount||0)+' مشتری مجاز)'}))}/>
    </label>
   </div>
-  {loading&&<p role="status" className="text-xs text-text-secondary">در حال دریافت اطلاعات مجاز از SQL...</p>}
+  {loading&&<p role="status" className="text-xs text-text-secondary">در حال دریافت اطلاعات مجاز از پایگاه دادهٔ مرکزی...</p>}
   {error&&<p role="alert" className="rounded-xl border border-warning/30 bg-warning-soft p-3 text-xs text-warning">{error}</p>}
-  {!error&&!loading&&!routes.length&&<p className="text-xs text-text-secondary">مسیر قابل مشاهده‌ای در SQL موجود نیست یا برای شما تعریف نشده است.</p>}
+  {!error&&!loading&&!routes.length&&<p className="text-xs text-text-secondary">مسیر قابل مشاهده‌ای در پایگاه دادهٔ مرکزی موجود نیست یا برای شما تعریف نشده است.</p>}
   {detail&&selected&&<>
    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-    {[['مشتری',customers.length],['ایستگاه رسمی امروز',officialStops.length],['ویزیت ثبت‌شده',visits.length],['GPS دریافت‌شده',gps.length]].map(([label,value])=>
+    {[['مشتری',customers.length],['ایستگاه رسمی امروز',officialStops.length],['ویزیت ثبت‌شده',visits.length],['موقعیت‌یاب دریافت‌شده',gps.length]].map(([label,value])=>
       <div key={String(label)} className="rounded-xl border border-border bg-canvas p-3"><div className="text-xs text-text-secondary">{label}</div><strong className="text-lg">{fa(Number(value))}</strong></div>)}
    </div>
    <div className="flex flex-wrap gap-2 text-xs">
@@ -147,7 +147,7 @@ export function ErpVisitLiveReport({canManage=false}:{canManage?:boolean}){
     <span className="rounded-lg border border-border p-2">سرپرستان: {detail.staff.filter(s=>s.StaffRoleCode==='SUPERVISOR').map(s=>s.ExternalStaffId).join('، ')||'ثبت نشده'}</span>
     <span className="rounded-lg border border-border p-2">زیرمسیرها: {[...new Set(customers.map(c=>c.SubRouteCode).filter(Boolean))].join('، ')||'ثبت نشده'}</span>
    </div>
-   {detail.limits?.mayBeTruncated&&<p className="text-xs text-warning">بخشی از ویزیت‌ها یا GPS به سقف واکشی صفحه رسید؛ نتیجه کامل نیست.</p>}
+   {detail.limits?.mayBeTruncated&&<p className="text-xs text-warning">بخشی از ویزیت‌ها یا موقعیت‌یاب به سقف واکشی صفحه رسید؛ نتیجه کامل نیست.</p>}
    <p className="rounded-xl border border-warning/30 bg-warning-soft p-3 text-xs leading-6 text-text-main">
     پیشنهاد محدوده ۷۰٪ مشتریان صرفاً تحلیل است و هنوز تأیید مدیریتی ندارد؛ تشخیص خروج از مرز، نیازمند بررسی علت، دقت GPS و تأیید مرز رسمی تحلیلی است.
     {anomaly&&<> مشتری مشکوک خارج از مرز: {fa(anomaly.customersOutside.length)}؛ ویزیت خارج از مرز: {fa(anomaly.visitsOutside.length)}؛ مختصات نامشخص: {fa(anomaly.unknownCustomers.length+anomaly.unknownVisits.length)}.</>}
@@ -171,11 +171,11 @@ export function ErpVisitLiveReport({canManage=false}:{canManage?:boolean}){
         setDetail(current=>current?{...current,analysisBoundary:{
           version:result.VersionNumber,status:'DRAFT',method:editedGeometry?'MANUAL':'AUTO_80_PERCENT',
           geometry:boundary,coveragePercent:actualCoveragePercent,sourceCount:suggested.validCustomerCount}}:current);
-        setEditedGeometry(null);setSaveMessage('نسخه پیشنهادی مرز در SQL ذخیره شد؛ برای قطعی‌شدن به بازبینی مدیریتی نیاز دارد.');
+        setEditedGeometry(null);setSaveMessage('نسخه پیشنهادی مرز در پایگاه دادهٔ مرکزی ذخیره شد؛ برای قطعی‌شدن به بازبینی مدیریتی نیاز دارد.');
       }catch(e){setSaveMessage(e instanceof Error?e.message:'خطای ثبت مرز');}
       finally{setSaving(false);}
     }} className="min-h-10 rounded-xl bg-primary px-3 text-xs font-bold text-white disabled:opacity-50">
-     {saving?'در حال ثبت…':'ثبت نسخه مرز در SQL'}
+     {saving?'در حال ثبت…':'ثبت نسخه مرز در پایگاه دادهٔ مرکزی'}
     </button>}
     {saveMessage&&<span role="status" className="text-xs text-text-secondary">{saveMessage}</span>}
    </div>
@@ -192,7 +192,7 @@ export function ErpVisitLiveReport({canManage=false}:{canManage?:boolean}){
    <div className="flex flex-wrap gap-3 text-xs">
     <label><Checkbox checked={showCustomers} onChange={e=>setShowCustomers(e.target.checked)}/> مشتریان</label>
     <label><Checkbox checked={showVisits} onChange={e=>setShowVisits(e.target.checked)}/> ویزیت‌ها</label>
-    <label><Checkbox checked={showGps} onChange={e=>setShowGps(e.target.checked)}/> GPS فروشنده</label>
+    <label><Checkbox checked={showGps} onChange={e=>setShowGps(e.target.checked)}/> موقعیت‌یاب فروشنده</label>
    </div>
    <GeoZoneMapEditor
     key={selected.RouteId+date+':'+(detail.analysisBoundary?.version??'proposal')}
@@ -203,7 +203,7 @@ export function ErpVisitLiveReport({canManage=false}:{canManage?:boolean}){
    {anomaly&&<div className="grid gap-2 sm:grid-cols-2">
     <section className="rounded-xl border border-border p-3 text-xs">
      <h3 className="font-black text-text-main">مشتریان مشکوک خارج از محدوده پیشنهادی</h3>
-     <p className="my-2 text-text-secondary">احتمال اشتباه GPS مشتری یا انتساب مسیر؛ نیازمند بررسی انسانی، نه حذف خودکار.</p>
+     <p className="my-2 text-text-secondary">احتمال اشتباه موقعیت‌یاب مشتری یا انتساب مسیر؛ نیازمند بررسی انسانی، نه حذف خودکار.</p>
      {anomaly.customersOutside.length===0?<p>موردی در مختصات موجود تشخیص داده نشد.</p>:<ul className="max-h-48 space-y-1 overflow-auto">
       {anomaly.customersOutside.slice(0,50).map(customer=><li key={customer.id} className="flex justify-between gap-2">
        <span>{customer.name}</span><Link className="font-bold text-primary" to={'/accounts/'+encodeURIComponent(customer.id)}>جزئیات</Link>
@@ -212,7 +212,7 @@ export function ErpVisitLiveReport({canManage=false}:{canManage?:boolean}){
     </section>
     <section className="rounded-xl border border-border p-3 text-xs">
      <h3 className="font-black text-text-main">ویزیت‌های مشکوک خارج از محدوده</h3>
-     <p className="my-2 text-text-secondary">مختصات زمان ویزیت با محدوده پیشنهادی مقایسه شده؛ دقت GPS و زمان ثبت باید بررسی شود.</p>
+     <p className="my-2 text-text-secondary">مختصات زمان ویزیت با محدوده پیشنهادی مقایسه شده؛ دقت موقعیت‌یاب و زمان ثبت باید بررسی شود.</p>
      {anomaly.visitsOutside.length===0?<p>موردی در مختصات موجود تشخیص داده نشد.</p>:<ul className="max-h-48 space-y-1 overflow-auto">
       {anomaly.visitsOutside.slice(0,50).map(visit=><li key={visit.id} className="flex justify-between gap-2">
        <span>ویزیت {visit.id}</span>{visit.customerId&&<Link className="font-bold text-primary" to={'/accounts/'+encodeURIComponent(visit.customerId)}>پرونده مشتری</Link>}

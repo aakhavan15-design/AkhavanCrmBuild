@@ -1289,7 +1289,7 @@ export function SettingsWorkspace({ state, updateState, mode = 'settings' }: Set
             <div className="mb-4 grid grid-cols-1 gap-3 rounded-xl border border-border bg-canvas p-4 sm:grid-cols-2">
               <p className="text-caption text-text-secondary sm:col-span-2">سیاست‌های فروش برای جلوگیری از نرخ مالیات، مدت اعتبار یا شرایط پرداخت فرضی. مقدار خالی به معنی تعریف‌نشدن سیاست است.</p>
               <div>
-                <label className="mb-1 block text-xs font-bold text-text-main" htmlFor="quote-tax-rate">نرخ مالیات جایگزین (فقط کالای بدون نرخ ERP، درصد)</label>
+                <label className="mb-1 block text-xs font-bold text-text-main" htmlFor="quote-tax-rate">نرخ مالیات جایگزین (فقط کالای بدون نرخ سامانه مالی، درصد)</label>
                 <InputControl id="quote-tax-rate" type="number" min="0" max="100" step="0.01" value={state.settings?.orgConfig?.taxRatePercent ?? ''} onChange={e => handleOrgPolicyNumber('taxRatePercent', e.target.value)} onBlur={e => recordOrgPolicyAudit('taxRatePercent', e.target.value)}  />
                 <label className="mb-1 mt-3 block text-xs font-bold text-text-main" htmlFor="quote-margin-floor">کف مارجین ناخالص سفارش (درصد)</label>
                 <InputControl id="quote-margin-floor" type="number" min="0" max="100" step="0.1" value={state.settings?.orgConfig?.quoteMarginFloorPercent ?? ''} onChange={e => handleOrgPolicyNumber('quoteMarginFloorPercent', e.target.value)} onBlur={e => recordOrgPolicyAudit('quoteMarginFloorPercent', e.target.value)}  placeholder="پیش‌فرض ۱۵" />

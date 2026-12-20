@@ -99,7 +99,7 @@ export function MoneyEvidenceSheet({ selection, period, onClose, onSelect }: {
           <li key={row.lineId ?? row.journalId} className="grid gap-2 py-3 text-caption sm:grid-cols-[minmax(0,1fr)_auto]">
             <div className="min-w-0 space-y-1 wrap-break-word">
               <p className="font-bold">سند <bdi>{row.documentNumber || row.externalJournalId}</bdi> · {formatAppDate(row.date)}</p>
-              <p className="text-text-secondary">شناسهٔ ERP <bdi>{row.externalJournalId}</bdi></p>
+              <p className="text-text-secondary">شناسهٔ سامانه مالی <bdi>{row.externalJournalId}</bdi></p>
               {row.issue && <p className="text-warning">{issueLabels[row.issue] ?? 'نیازمند بررسی'}</p>}
               {row.accountCode && <p>{row.accountTitle || 'حساب'} <bdi>{row.accountCode}</bdi>
                 {row.detailCode && <> · تفصیلی <bdi>{row.detailCode}</bdi></>}

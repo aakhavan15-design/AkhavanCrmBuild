@@ -109,8 +109,8 @@ export const MODULE_LANDINGS: ModuleLandingDefinition[] = [
       {
         title: 'کالا و بازار',
         tiles: [
-          tile('master-price-classes', 'نام کلاس‌های قیمت', 'تعریف نام پنج کلاس قیمت (در صورت ندادن نام از ERP)', '/definitions?tab=price-classes', 'settings', Tag),
-          tile('master-product-prices', 'کالا، کف و قیمت‌ها', 'کف قیمت، تعداد در کارتن و ۵ کلاس قیمت از ERP', '/definitions?tab=products', 'accounts', Scale),
+          tile('master-price-classes', 'نام کلاس‌های قیمت', 'تعریف نام پنج کلاس قیمت (در صورت ندادن نام از سامانه مالی)', '/definitions?tab=price-classes', 'settings', Tag),
+          tile('master-product-prices', 'کالا، کف و قیمت‌ها', 'کف قیمت، تعداد در کارتن و ۵ کلاس قیمت از سامانه مالی', '/definitions?tab=products', 'accounts', Scale),
           tile('master-customers', 'مشتریان و کلاس قیمت', 'فهرست مشتریان و کلاس قیمت پیش‌فرض هر مشتری', '/definitions?tab=customers', 'accounts', Users),
           tile('master-promotions', 'طرح پروموشن و بودجه', 'پیشنهادهای تشویقی و کمپین‌ها', '/marketing', 'marketing', Megaphone),
         ],
@@ -191,7 +191,7 @@ export const MODULE_LANDINGS: ModuleLandingDefinition[] = [
         tiles: [
           tile('dispatch', 'برنامه پخش', 'برنامه‌ریزی خودروها، ظرفیت و مسیر ارسال', '/operations?tab=dispatch', 'ops.dispatch', Truck),
           tile('geo', 'هوش مکانی و زون‌ها', 'محدوده‌های جغرافیایی و پوشش مشتریان', '/geo-intelligence', 'geo_intelligence', MapPinned),
-          tile('dist-route-planning', 'تور و مسیر ویزیت ERP', 'مسیر و تور رسمی از ERP؛ بررسی مکانی فقط ابزار کمکی است', '/geo-intelligence?mode=operations', 'geo_intelligence', Route),
+          tile('dist-route-planning', 'تور و مسیر ویزیت سامانه مالی', 'مسیر و تور رسمی از سامانه مالی؛ بررسی مکانی فقط ابزار کمکی است', '/geo-intelligence?mode=operations', 'geo_intelligence', Route),
           tile('dist-operations', 'یکپارچگی عملیات توزیع', 'فاکتور، موجودی، خودرو، راننده و تسویه', '/planned?item=dist-operations', 'ops.dispatch', Layers),
         ],
       },

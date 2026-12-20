@@ -108,7 +108,7 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
     setProjectTitle(`پیشنهاد فروش سفارش ${String(sourceOrder.orderNumber ?? sourceOrder.documentNumber ?? sourceOrderId)}`);
     setStep(2);
     if (mapped.unmappedCount > 0) {
-      toast.warning(`${mapped.unmappedCount} قلم از ${mapped.sourceLineCount} قلم سفارش ERP به کالای مرجع یا قیمت ریالی نگاشت نشد؛ ثبت پیشنهاد تا رفع مغایرت متوقف است.`);
+      toast.warning(`${mapped.unmappedCount} قلم از ${mapped.sourceLineCount} قلم سفارش سامانه مالی به کالای مرجع یا قیمت ریالی نگاشت نشد؛ ثبت پیشنهاد تا رفع مغایرت متوقف است.`);
     }
   }, [isOpen, sourceOrderId, sourceOrder, state.externalProducts, visibleAccounts, draftState?.sourceOrderId, draftState?.lines, priceClassCode]);
 
@@ -174,8 +174,8 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
     if (creationBusy.current) return;
     if (!guard(state, updateState, 'quotes', 'CREATE', 'صدور پیش‌فاکتور')) return;
     if (!selectedCustomerId || !visibleAccounts.some(account => account.id === selectedCustomerId) || lines.length === 0) return;
-    if (sourceOrderId && (!sourceOrder || !isNegotiableErpOrder(sourceOrder as Record<string, unknown>))) { toast.warning('سفارش ERP دیگر واجد شرایط مذاکره نیست؛ پیشنهاد ساخته نشد.'); return; }
-    if (sourceOrderId && sourceOrderLineCount > 0 && sourceOrderUnmappedCount > 0) { toast.warning(`${sourceOrderUnmappedCount} قلم سفارش ERP هنوز نگاشت معتبر ندارد؛ ثبت پیشنهاد متوقف شد.`); return; }
+    if (sourceOrderId && (!sourceOrder || !isNegotiableErpOrder(sourceOrder as Record<string, unknown>))) { toast.warning('سفارش سامانه مالی دیگر واجد شرایط مذاکره نیست؛ پیشنهاد ساخته نشد.'); return; }
+    if (sourceOrderId && sourceOrderLineCount > 0 && sourceOrderUnmappedCount > 0) { toast.warning(`${sourceOrderUnmappedCount} قلم سفارش سامانه مالی هنوز نگاشت معتبر ندارد؛ ثبت پیشنهاد متوقف شد.`); return; }
     if (invalidPricingLine || lines.some(line => !line.erpClassCurrencyCode) || orderBalance.currencyMismatch) { notifyInvalidLine(); return; }
     if (![subtotal, totalCost, discountVal, grandTotal].every(Number.isSafeInteger) || subtotal < 0 || grandTotal <= 0) { toast.error('مبلغ سفارش از محدوده عدد صحیح امن خارج است؛ مقادیر را کاهش دهید.'); return; }
     if (!discountValid) {
@@ -183,7 +183,7 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
       return;
     }
     if (applyTax && !taxKnown) {
-      updateState(draft => { if (!draft.notifications) draft.notifications = []; draft.notifications.push({ id: generateId(), title: 'نرخ مالیات تعریف نشده است', message: 'نرخ مالیات دست‌کم یک کالا از ERP نیامده است؛ نرخ کالا را در تعریف کالا از ERP بگیرید یا نرخ جایگزین را در تنظیمات تعریف کنید. نرخ فرضی اعمال نشد.', type: 'WARNING', read: false, createdAt: new Date().toISOString(), linkTab: 'settings' }); });
+      updateState(draft => { if (!draft.notifications) draft.notifications = []; draft.notifications.push({ id: generateId(), title: 'نرخ مالیات تعریف نشده است', message: 'نرخ مالیات دست‌کم یک کالا از سامانه مالی نیامده است؛ نرخ کالا را در تعریف کالا از سامانه مالی بگیرید یا نرخ جایگزین را در تنظیمات تعریف کنید. نرخ فرضی اعمال نشد.', type: 'WARNING', read: false, createdAt: new Date().toISOString(), linkTab: 'settings' }); });
       return;
     }
     if (validUntilDays.trim() !== '' && (!Number.isInteger(Number(validUntilDays)) || Number(validUntilDays) <= 0)) {
@@ -192,7 +192,7 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
     }
     if (!state.currentUserId) return;
     // نبود قیمت کلاس برای حتی یک قلم، تراز را ناقص می‌کند و اجازه ثبت پیشنهاد نمی‌دهد.
-    if (orderBalance.excludedLineCount > 0) { toast.error(`${formatNumber(orderBalance.excludedLineCount)} قلم قیمت کلاس منتخب ریالی و معتبر ندارد؛ ابتدا قیمت مرجع کالا را از ERP دریافت کنید.`); return; }
+    if (orderBalance.excludedLineCount > 0) { toast.error(`${formatNumber(orderBalance.excludedLineCount)} قلم قیمت کلاس منتخب ریالی و معتبر ندارد؛ ابتدا قیمت مرجع کالا را از سامانه مالی دریافت کنید.`); return; }
     // تراز منفی هشدار دارد، اما امکان ثبت پیشنهاد برای بررسی و جبران در اقلام دیگر حفظ می‌شود.
     if (negativeBalance) {
       const parts = [
@@ -306,7 +306,7 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
     <Modal
       isOpen={isOpen}
       onClose={()=>{if(!creating)onClose();}}
-      title="پیشنهاد فروش CPQ"
+      title="پیشنهاد فروش قیمت‌گذاری"
       subtitle={`مرحله ${step} از ۴`}
       size="xl"
       footer={
@@ -389,7 +389,7 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
 
         {step === 2 && (
           <>
-          {sourceOrder && <div className="rounded-lg border border-primary/20 bg-primary/5 p-2 text-caption text-text-secondary">پیشنهاد فروش CPQ برای سفارش ERP <b className="font-mono text-primary">{String(sourceOrder.orderNumber ?? sourceOrder.documentNumber ?? sourceOrder.externalOrderId ?? sourceOrder.id)}</b> · سفارش اصلی بدون تغییر باقی می‌ماند. {sourceOrderLineCount > 0 ? `${formatNumber(sourceOrderLineCount - sourceOrderUnmappedCount)} از ${formatNumber(sourceOrderLineCount)} قلم نگاشت شد.` : 'ردیف‌های سفارش از منبع دریافت نشده‌اند؛ اقلام را دستی اضافه کنید.'}</div>}
+          {sourceOrder && <div className="rounded-lg border border-primary/20 bg-primary/5 p-2 text-caption text-text-secondary">پیشنهاد فروش قیمت‌گذاری برای سفارش سامانه مالی <b className="font-mono text-primary">{String(sourceOrder.orderNumber ?? sourceOrder.documentNumber ?? sourceOrder.externalOrderId ?? sourceOrder.id)}</b> · سفارش اصلی بدون تغییر باقی می‌ماند. {sourceOrderLineCount > 0 ? `${formatNumber(sourceOrderLineCount - sourceOrderUnmappedCount)} از ${formatNumber(sourceOrderLineCount)} قلم نگاشت شد.` : 'ردیف‌های سفارش از منبع دریافت نشده‌اند؛ اقلام را دستی اضافه کنید.'}</div>}
           <QuotePricingStep
             products={state.externalProducts || []}
             priceClassLabels={priceClassLabels}
@@ -419,7 +419,7 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
                   <Checkbox id="applyTax" checked={applyTax} disabled={!taxKnown} onChange={(e) => setApplyTax(e.target.checked)} className="w-4" />
                   <label htmlFor="applyTax" className="text-xs font-bold text-text-main cursor-pointer">{!taxKnown ? 'نرخ مالیات کالا نامشخص است' : `اعمال مالیات به‌تفکیک نرخ کالا (${taxResult.byRate.map(r => `${formatNumber(r.rate)}٪`).join('، ') || '—'})`}</label>
                 </div>
-                {!taxKnown && lines.length > 0 && <p className="mt-1 text-micro text-warning">نرخ فرضی اعمال نمی‌شود؛ نرخ مالیات این کالا(ها) از ERP نیامده است.</p>}
+                {!taxKnown && lines.length > 0 && <p className="mt-1 text-micro text-warning">نرخ فرضی اعمال نمی‌شود؛ نرخ مالیات این کالا(ها) از سامانه مالی نیامده است.</p>}
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -446,7 +446,7 @@ export function QuoteWizardModal({ isOpen, onClose, sourceOrderId, state, update
               <div className="w-12 h-12 bg-success text-white rounded-full flex items-center justify-center mx-auto shadow-md">
                 <CheckCircle2 size={24} />
               </div>
-              <h3 className="text-base font-bold text-success">پیشنهاد فروش در CRM ذخیره شد</h3>
+              <h3 className="text-base font-bold text-success">پیشنهاد فروش در سامانهٔ ارتباط با مشتری ذخیره شد</h3>
               <p className="text-xs text-text-secondary">شماره پیگیری: <span className="font-mono font-bold text-text-main">{createdQuote.quoteNumber}</span></p>
             </div>
             <div className="border border-border rounded-2xl p-4 bg-canvas max-h-(--size-340) overflow-y-auto">
