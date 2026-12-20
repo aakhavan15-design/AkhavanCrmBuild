@@ -50,8 +50,8 @@ const operations = readFileSync('src/components/OperationsControlWorkspace.tsx',
 assert.match(operations, /<NormalOrderBasket/);
 assert.match(operations, /sourceSystemCode \|\| ''\)\.toUpperCase\(\) !== 'CRM'/);
 assert.match(operations, /پیش‌نویس‌های CRM در KPI و گزارش رسمی سفارش‌های ERP وارد نمی‌شوند/);
-assert.match(basket, /پیش‌نویس اصلاح سفارش ERP/);
-assert.match(basket, /ذخیره پیش‌نویس CRM/);
-assert.match(basket, /ارسال‌نشده به ERP/);
+assert.match(basket, /پیش‌نویس اصلاح سفارش سامانه مالی/);
+assert.match(basket, /ذخیره پیش‌نویس سامانهٔ ارتباط با مشتری/);
+assert.match(basket, /ارسال‌نشده به سامانه مالی/);
 
 console.log('PASS normal order basket quantity, rial, draft and ERP-boundary contracts');

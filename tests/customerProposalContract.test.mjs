@@ -28,7 +28,7 @@ assert.equal(proposalStatusOf({ id: 'n', origin: 'CRM_LOCAL', isLocalDraft: true
 assert.equal(proposalStatusOf({ id: 'e', code: 'C-1', origin: 'ERP' }), 'ERP_CONFIRMED');
 assert.equal(proposalStatusOf({ id: 'u' }), null);
 assert.equal(proposalStatusOf({ id: 'u', code: 'LOCAL-CODE' }), null);
-assert.ok(CUSTOMER_PROPOSAL_STATUS_LABEL.LOCAL_DRAFT.includes('ERP'));
+assert.ok(CUSTOMER_PROPOSAL_STATUS_LABEL.LOCAL_DRAFT.includes('سامانه مالی'));
 
 // بدنهٔ پیشنهاد مطابق قرارداد سرور
 const uuid = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
