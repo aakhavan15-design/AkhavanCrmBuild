@@ -713,3 +713,38 @@ test('sales targets and commission policies have independent row and approval sc
   assert.equal((await service.sync(seller, { deletes: { salesTargets: ['other'] } })).rejected[0].reason, 'FORBIDDEN');
   assert.equal((await service.sync(manager, { singletons: { salesTargets: targets } })).rejected[0].reason, 'INVALID_SINGLETON');
 });
+
+test('legacy singleton collections cannot override scoped rows or change stored repair evidence', async () => {
+  const driver = new MemoryEntityDriver();
+  const service = createEntityService({ driver, registry, hasPermission: async () => false });
+  await driver.apply(auth.tenantId, auth.userId, {
+    upserts: { invoices: [{ __id: 'scoped-1', json: { id: 'scoped-1' } }] }, deletes: {},
+    singletons: { invoices: [{ id: 'legacy-1' }], Invoices: [{ id: 'legacy-2' }], settings: { locale: 'fa' } },
+  });
+  const result = await service.snapshot(auth);
+  assert.equal(result.collections.invoices, undefined);
+  assert.deepEqual(result.singletons, { settings: { locale: 'fa' } });
+  assert.deepEqual((await driver.load(auth.tenantId, auth.userId)).singletons.invoices, [{ id: 'legacy-1' }]);
+  assert.equal((await service.sync(auth, { singletons: { Invoices: [] } })).rejected[0].reason, 'INVALID_SINGLETON');
+});
+
+test('catalog projection preserves authorized sale classes and isolates ERP cost evidence', async () => {
+  const driver = new MemoryEntityDriver();
+  const product = { id: 'item', sku: 'A', basePrice: 100, costPrice: 75, rawImport: { unitCost: 75 },
+    inventoryValueFifo: 750, priceClasses: { PRICE_CLASS_1: { unitPrice: 100, label: 'عادی', unitCost: 75 } } };
+  const importer = createEntityService({ registry, driver, hasPermission: allow });
+  const saved = await importer.sync(auth, { upserts: { externalProducts: [product], productCosts: [{ id: 'cost', amount: 75 }] } });
+  assert.equal(saved.upserted, 2);
+  const reader = (...codes) => createEntityService({ registry, driver, hasPermission: async (_, code, scope) =>
+    codes.includes(code) && (code !== 'catalog.cost.view' || scope?.organizationWide === true) });
+  const sales = reader('quotes.view', 'settings.manage');
+  const snapshot = await sales.snapshot(auth);
+  assert.deepEqual(snapshot.collections.externalProducts[0], { id: 'item', sku: 'A', basePrice: 100,
+    priceClasses: { PRICE_CLASS_1: { unitPrice: 100, label: 'عادی' } } });
+  assert.equal(snapshot.collections.productCosts, undefined);
+  assert.deepEqual((await reader().snapshot(auth)).collections.externalProducts, [{ id: 'item', sku: 'A' }]);
+  assert.equal((await sales.sync(auth, { upserts: { externalProducts: snapshot.collections.externalProducts } })).upserted, 0);
+  const financial = await reader('catalog.cost.view').snapshot(auth);
+  assert.deepEqual(financial.collections.externalProducts, [product]);
+  assert.equal(financial.collections.productCosts[0].amount, 75);
+});

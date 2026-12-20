@@ -297,13 +297,16 @@ app.post('/api/v1/auth/login', async (req, res, next) => {
       return res.status(403).json({ error: { code: 'ROLE_NOT_ASSIGNED', message: 'برای این حساب کاربری نقش فعال تعریف نشده است.' }, correlationId: req.correlationId });
     }
     const first = profile[0];
-    const permissions = [...new Set(profile.filter((row) => row.PermissionCode && row.FieldAccess !== 'HIDDEN').map((row) => String(row.PermissionCode).trim().toLowerCase()))];
+    const operationGrants = profile.filter(row => row.PermissionCode && !row.FieldCode && (
+      row.FieldAccess === 'DO' || (row.FieldAccess === 'SEE' && String(row.PermissionCode).toLowerCase().endsWith('.view'))
+    ));
+    const permissions = [...new Set(operationGrants.map(row => String(row.PermissionCode).trim().toLowerCase()))];
     const fieldPermissions = {};
     for (const row of profile) {
       if (row.PermissionCode && row.FieldCode && row.FieldAccess) fieldPermissions[`${String(row.PermissionCode).toLowerCase()}.${row.FieldCode}`] = row.FieldAccess;
     }
     const scopeRank = { ORG: 0, BRANCH: 1, TERRITORY: 2, TEAM: 3, OWNER: 4 };
-    const scopes = profile.map((row) => row.ScopeCode).filter((scope) => Object.hasOwn(scopeRank, scope));
+    const scopes = operationGrants.map((row) => row.ScopeCode).filter((scope) => Object.hasOwn(scopeRank, scope));
     const visibilityScope = scopes.length ? scopes.reduce((strictest, scope) => scopeRank[scope] > scopeRank[strictest] ? scope : strictest, scopes[0]) : 'OWNER';
     const token = issueToken({ tenantId: user.TenantId, userId: user.UserId, userName: user.UserName });
     res.json({ accessToken: token, tokenType: 'Bearer', expiresIn: 3600, user: {

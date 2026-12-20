@@ -6,6 +6,10 @@
       "read": "authenticated",
       "write": "settings.manage"
     },
+    "catalogCosts": {
+      "read": "catalog.cost.view",
+      "write": "erp.mirror.import"
+    },
     "people": {
       "read": "authenticated",
       "write": "users.manage"
@@ -135,6 +139,9 @@
         "customerId": "accounts",
         "ownerId": "users"
       }
+    },
+    "productCosts": {
+      "profile": "catalogCosts"
     },
     "externalProducts": {
       "profile": "reference"

@@ -3,6 +3,7 @@
 // data is always persisted, and `profile()` reports which typed columns the product actually needs next.
 // Drivers: memory (tests), file (local dev without SQL Server), mssql (production, RLS via SESSION_CONTEXT).
 import fs from 'node:fs';
+import { projectCatalogProduct } from './catalogProjection.mjs';
 import { collectionReceiptMatchesSql } from './collectionReceiptEvidence.mjs';
 import { CHAT_COLLECTIONS, isConversationMember, canChangeConversation, canChangeConversationMessage } from './conversationScope.mjs';
 import path from 'node:path';
@@ -579,11 +580,13 @@ export class MssqlEntityDriver {
 /* ------------------------------ service ------------------------------ */
 export function createEntityService({ driver, registry, hasPermission, excludeFixtures = false }) {
   const can = async (auth, code, scope) => code === 'authenticated' || Boolean(await hasPermission(auth, code, scope));
+  const collectionNames = new Map(Object.keys(registry.collections).map(name => [name.toLowerCase(), name]));
+  const isRegisteredCollection = name => collectionNames.has(name.toLowerCase());
   const readableCache = async (auth) => {
     const memo = new Map();
     return async (name) => {
       const code = policyOf(name, registry).read;
-      if (!memo.has(code)) memo.set(code, await can(auth, code));
+      if (!memo.has(code)) memo.set(code, await can(auth, code, { organizationWide: code === 'catalog.cost.view' }));
       return memo.get(code);
     };
   };
@@ -625,7 +628,7 @@ export function createEntityService({ driver, registry, hasPermission, excludeFi
       if (driver.kind === 'mssql') for (const name of PRIVATE_PERSONNEL_COLLECTIONS) storedCollections[name] ??= [];
     }
     for (const [name, list] of Object.entries(storedCollections)) {
-      if (isSalesPolicy(name) && !SALES_POLICY_COLLECTIONS.includes(name)) {
+      if (isRegisteredCollection(name) && collectionNames.get(name.toLowerCase()) !== name) {
         hidden.push(name);
         continue;
       }
@@ -633,16 +636,25 @@ export function createEntityService({ driver, registry, hasPermission, excludeFi
         const visible = isSalesPolicy(name) && driver.kind !== 'mssql' && !mayReadAllSalesPolicies
           ? list.filter(row => row.scopeType === 'USER' && (row.scopeId ?? row.userId) === auth.userId && (!row.userId || row.userId === auth.userId))
           : list;
-        collections[name] = excludeFixtures ? visible.filter(row => !isMarkedFixture(row, recordId(row, name, registry))) : visible;
+        const rows = excludeFixtures ? visible.filter(row => !isMarkedFixture(row, recordId(row, name, registry))) : visible;
+        if (name === 'externalProducts' && rows.length && !await canRead('productCosts')) {
+          const salesPrices = await can(auth, 'quotes.view') || await can(auth, 'quotes.create') || await can(auth, 'finance.view');
+          collections[name] = rows.map(row => projectCatalogProduct(row, salesPrices));
+        } else {
+          collections[name] = rows;
+        }
       } else hidden.push(name);
     }
-    const singletons = chatOnly ? {} : excludeFixtures
-      ? Object.fromEntries(Object.entries(full.singletons).filter(([key, value]) =>
-          !isMarkedFixture(value, key) && !(Array.isArray(value) && value.some(row => isMarkedFixture(row)))
-        ))
-      : full.singletons;
-    for (const name of Object.keys(singletons)) if (CHAT_COLLECTIONS.has(name.toLowerCase()) || name.toLowerCase() === 'attachments'
-      || personnelPartitions.includes(name.toLowerCase()) || commercialPartitions.includes(name.toLowerCase()) || isSalesPolicy(name)) delete singletons[name];
+    // A legacy singleton cannot represent the per-row scope of a registered collection.
+    // Keep its stored value for authorized repair without overlaying it on scoped snapshot rows.
+    const singletons = {};
+    if (!chatOnly) {
+      for (const [name, value] of Object.entries(full.singletons)) {
+        if (isRegisteredCollection(name) || CHAT_COLLECTIONS.has(name.toLowerCase())) continue;
+        if (excludeFixtures && (isMarkedFixture(value, name) || (Array.isArray(value) && value.some(row => isMarkedFixture(row))))) continue;
+        singletons[name] = value;
+      }
+    }
     return { collections, singletons, serverVersion: full.version, hiddenCollections: hidden, generatedAt: now() };
   }
 
@@ -654,8 +666,10 @@ export function createEntityService({ driver, registry, hasPermission, excludeFi
     const writable = new Map();
     const privateNames = new Map(['groups', 'messages', 'attachments', 'collectionPromises', 'erpVisitRoutes', 'erpVisitTours', 'erpVisitRouteCustomers', 'erpVisitRouteStaff', 'erpVisitNoOrderReasons', 'erpVisitEvents', 'erpSalesRepGpsLogs', ...PRIVATE_PERSONNEL_COLLECTIONS, ...COMMERCIAL_COLLECTIONS, ...SALES_POLICY_COLLECTIONS]
       .map(name => [name.toLowerCase(), name]));
-    const canonical = name => !privateNames.has(name.toLowerCase()) || privateNames.get(name.toLowerCase()) === name;
+    const canonical = name => (collectionNames.get(name.toLowerCase()) ?? privateNames.get(name.toLowerCase()) ?? name) === name;
     const canWrite = async (name) => {
+      // A filtered catalog row cannot safely replace the complete ERP record.
+      if (name === 'externalProducts' && !await can(auth, 'catalog.cost.view', { organizationWide: true })) return false;
       const code = policyOf(name, registry).write;
       const organizationWide = isSalesPolicy(name);
       const key = organizationWide ? `${code}:org` : code;
@@ -703,7 +717,7 @@ export function createEntityService({ driver, registry, hasPermission, excludeFi
       }); total+=deletes[name].length;
     }
     for (const [key, value] of Object.entries(change?.singletons || {})) {
-      if (!NAME_RE.test(key) || privateNames.has(key.toLowerCase())) { rejected.push({ collection: key, reason: 'INVALID_SINGLETON' }); continue; }
+      if (!NAME_RE.test(key) || isRegisteredCollection(key) || privateNames.has(key.toLowerCase())) { rejected.push({ collection: key, reason: 'INVALID_SINGLETON' }); continue; }
       const code = policyOf(key, registry).write;
       // singletons (settings, locale, flags) follow the strictest write rule: settings.manage
       const needed = code === 'authenticated' ? 'authenticated' : code;
