@@ -49,8 +49,9 @@ export * from './jalali.ts';
 export function formatAppDate(dateStr?: string, locale?: unknown, format: 'short' | 'full' | 'numeric' | 'month-year' = 'short'): string {
   if (!dateStr) return 'تعیین نشده';
   try {
-    const calendarType = locale?.calendar || 'jalali';
-    const numberFormat = locale?.numberFormat || 'persian';
+    const config = locale && typeof locale === 'object' ? locale : {};
+    const calendarType = 'calendar' in config && config.calendar === 'gregorian' ? 'gregorian' : 'jalali';
+    const numberFormat = 'numberFormat' in config && config.numberFormat === 'latin' ? 'latin' : 'persian';
     return formatLocalizedDate(dateStr, calendarType, { format, numberFormat });
   } catch {
     return dateStr;

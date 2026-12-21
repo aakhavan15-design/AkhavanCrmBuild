@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { executePayrollRun, simulatePerformanceAdjustment } from '../src/services/payrollEngine.ts';
+import { executePayrollRun, resolveCommissionPlanForSeller, simulatePerformanceAdjustment } from '../src/services/payrollEngine.ts';
 
 const base = { advanceRequests: [], invoices: [], salesTargets: [], commissionPlans: [], salaryProfiles: [] };
 
@@ -40,14 +40,21 @@ test('F0-10: simulator without penalty rate is UNAVAILABLE; unknown compliance e
 test('commissions require verified ledger net-sales facts even with positive invoice gross',()=>{
  const state={...base, users:[{id:'u1',name:'الف',monthlySalaryRials:120_000_000,isActive:true}],
   invoices:[{id:'i1',ownerId:'u1',date:'2026-11-03',status:'POSTED',totalAmount:1_000_000_000}],
-  salesTargets:[{userId:'u1',periodMonth:'2026-11',revenueTargetRials:800_000_000}],
+  salesTargets:[{userId:'u1',scopeType:'USER',approvalStatus:'APPROVED',periodMonth:'2026-11',revenueTargetRials:800_000_000}],
   commissionPlans:[{isActive:true,routeDifficultyMultiplier:1,tiers:[{minAchievementPercent:100,commissionRatePercent:2}]}]};
  const noLedger=executePayrollRun(state,'2026-11','admin',30);
  assert.equal(noLedger.payslips[0].commissionRials??0,0);
  const verified=executePayrollRun(state,'2026-11','admin',30,{
   ledgerReconciled:true,periodMonth:'2026-11',netSalesBySeller:{u1:1_000_000_000}
  });
- assert.ok((verified.payslips[0].commissionRials??0)>0);
+ assert.equal(verified.payslips[0].commissionCalculationStatus, 'CALCULATED');
+ assert.equal(verified.payslips[0].commissionRials, 20_000_000);
+ const unapproved = executePayrollRun({
+  ...state, salesTargets: state.salesTargets.map(target => ({ ...target, approvalStatus: 'DRAFT' })),
+ }, '2026-11', 'admin', 30, {
+  ledgerReconciled: true, periodMonth: '2026-11', netSalesBySeller: { u1: 1_000_000_000 },
+ });
+ assert.equal(unapproved.payslips[0].commissionCalculationStatus, 'TARGET_MISSING');
  const wrongMonth=executePayrollRun(state,'2026-11','admin',30,{
   ledgerReconciled:true,periodMonth:'2026-10',netSalesBySeller:{u1:1_000_000_000}
  });
@@ -68,4 +75,15 @@ test('approved advance without approved amount is never deducted using requested
  const result=executePayrollRun(state,'2026-11','admin',30);
  assert.equal(result.payslips[0].advanceDeductionRials,0);
  assert.deepEqual(result.settledAdvanceIds,[]);
+});
+
+test('commission plans require a valid month and identifiable scope', () => {
+  const company = { id: 'company', scopeType: 'COMPANY', isActive: true };
+  const team = { id: 'team', scopeType: 'TEAM', isActive: true };
+  const seller = { id: 'seller' };
+  assert.equal(resolveCommissionPlanForSeller([company, team], seller, '2026-11'), company);
+  assert.equal(resolveCommissionPlanForSeller([company], seller, '2026-13'), undefined);
+  const matching = { ...team, scopeId: 't1' };
+  assert.equal(resolveCommissionPlanForSeller([company, matching], { ...seller, teamId: 't1' }, '2026-11'), matching);
+  assert.equal(resolveCommissionPlanForSeller([matching, { ...matching, id: 'duplicate' }], { ...seller, teamId: 't1' }, '2026-11'), undefined);
 });

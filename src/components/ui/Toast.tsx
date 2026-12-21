@@ -77,7 +77,7 @@ function ToastViewport() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-h,64px)+12px)] z-[300] flex flex-col items-center gap-2 px-3 sm:bottom-6"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-h,64px)+12px)] z-(--z-toast) flex flex-col items-center gap-2 px-3 sm:bottom-6"
       aria-live="polite"
       aria-relevant="additions"
     >

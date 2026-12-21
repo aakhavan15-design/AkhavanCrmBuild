@@ -1,3 +1,4 @@
+import { quoteLineAmount } from '../lib/taxRate';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppState } from '../types';
@@ -88,11 +89,11 @@ export function HomeWorkspace({ state }: { state: AppState }) {
             inv =>
               isReceivableInvoice(inv) &&
               rbac.canActOnRecord('finance', 'VIEW', {
-                ownerId: (inv as Record<string, unknown>).ownerId as string | undefined,
-                branchId: (inv as Record<string, unknown>).branchId as string | undefined,
-                territoryId: (inv as Record<string, unknown>).territoryId as string | undefined,
-                teamId: (inv as Record<string, unknown>).teamId as string | undefined,
-                tenantId: (inv as Record<string, unknown>).tenantId as string | undefined,
+                ownerId: inv.ownerId,
+                branchId: inv.branchId,
+                territoryId: inv.territoryId,
+                teamId: inv.teamId,
+                tenantId: inv.tenantId,
               }) &&
               (!inv.accountId && !inv.customerId ? true : visibleAccountIds.has(String(inv.accountId || inv.customerId)))
           )
@@ -146,12 +147,12 @@ export function HomeWorkspace({ state }: { state: AppState }) {
     );
     const totals = new Map<string, number>();
     visibleInvoices.forEach(inv => {
-      const lines = (inv as Record<string, unknown>).lines as Array<Record<string, unknown>> | undefined;
+      const lines = inv.lines;
       if (Array.isArray(lines) && lines.length > 0) {
         lines.forEach(line => {
           const cat = (line.productId ? productCategory.get(String(line.productId)) : undefined) || 'فروش عمومی';
-          const amt = Number(line.lineTotal) || (Number(line.unitPrice) * Number(line.quantity)) || 0;
-          if (amt > 0) totals.set(cat, (totals.get(cat) || 0) + amt);
+          const amt = quoteLineAmount(line);
+          if (amt !== null && amt > 0) totals.set(cat, (totals.get(cat) || 0) + amt);
         });
       } else if (Number(inv.totalAmount) > 0) {
         totals.set('فروش عمومی', (totals.get('فروش عمومی') || 0) + Number(inv.totalAmount));

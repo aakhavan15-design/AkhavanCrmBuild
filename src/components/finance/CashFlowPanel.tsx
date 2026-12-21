@@ -138,7 +138,7 @@ export function CashFlowPanel() {
         </div>
         <p className="text-caption text-text-secondary">{SCENARIOS.find(item=>item.value===scenario)?.description}</p>
         <p className="text-caption text-text-secondary">
-          {data?.chequeEvidence === 'ERP_MIRROR' ? 'چک‌ها از آینهٔ ERP با وضعیت نگاشت‌شده خوانده شده‌اند.' : 'چک‌های برنامهٔ خزانه هنوز با آینهٔ ERP تطبیق داده نشده‌اند.'}
+          {data?.chequeEvidence === 'ERP_MIRROR' ? 'چک‌ها از آینهٔ سامانه مالی با وضعیت نگاشت‌شده خوانده شده‌اند.' : 'چک‌های برنامهٔ خزانه هنوز با آینهٔ سامانه مالی تطبیق داده نشده‌اند.'}
         </p>
         {(data?.unverifiedCheques ?? 0) > 0 && <p className="text-caption text-warning">
           {formatCount(data?.unverifiedCheques)} چک با مبلغ یا وضعیت تأییدنشده در برآورد لحاظ نشده است.

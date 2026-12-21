@@ -97,7 +97,7 @@ test('entity service: permissions filter reads and block writes; limits enforced
   const snap = await svc.snapshot(auth);
   assert.ok(snap.collections.accounts);
   assert.equal(snap.collections.invoices, undefined);
-  assert.deepEqual(snap.hiddenCollections, ['invoices']);
+  assert.deepEqual(new Set(snap.hiddenCollections), new Set(['invoices', 'onboardingApplications', 'collectionPromises']));
   const evil = await full.sync(auth, { upserts: { 'bad name; DROP': [{ id: 'z' }] } });
   assert.equal(evil.rejected[0].reason, 'INVALID_COLLECTION');
   const noId = await full.sync(auth, { upserts: { accounts: [{ name: 'no id' }] } });
@@ -107,7 +107,9 @@ test('entity service: permissions filter reads and block writes; limits enforced
 test('tenant isolation: one tenant never sees another tenant rows', async () => {
   const svc = createEntityService({ driver: new MemoryEntityDriver(), registry, hasPermission: allow });
   await svc.sync({ tenantId: 'A', userId: 'u' }, { upserts: { accounts: [{ id: 'a1' }] } });
-  assert.equal(Object.keys((await svc.snapshot({ tenantId: 'B', userId: 'u' })).collections).length, 0);
+  const otherTenant = await svc.snapshot({ tenantId: 'B', userId: 'u' });
+  assert.ok(Object.values(otherTenant.collections).every(rows => rows.length === 0));
+  assert.deepEqual(otherTenant.singletons, {});
 });
 
 test('chat refresh returns only active conversation memberships and their messages', async () => {
@@ -146,7 +148,7 @@ test('collection counts distinguish granted empty, populated and denied partitio
   assert.equal(result.collections.externalProducts, 0);
   assert.equal(result.collections.invoices, undefined);
   assert.equal(result.collections.payments, undefined);
-  assert.deepEqual(new Set(result.hiddenCollections), new Set(['invoices', 'payments']));
+  assert.deepEqual(new Set(result.hiddenCollections), new Set(['invoices', 'payments', 'onboardingApplications', 'collectionPromises']));
   assert.equal((await viewer.counts(auth)).collections.externalProducts, undefined);
 });
 
@@ -605,6 +607,9 @@ test('partial server rejections remain pending and do not report a successful pu
   assert.equal(status.lastSyncedAt, null);
   assert.deepEqual(store.getState().state.invoices, [{ id: 'i1' }]);
   assert.equal((await service.snapshot(auth)).collections.accounts.length, 1);
+  assert.equal(engine.isRecordAcknowledged('accounts', 'a1', { id: 'a1' }), true);
+  assert.equal(engine.isRecordAcknowledged('accounts', 'a1', { id: 'a1', name: 'unsaved edit' }), false);
+  assert.equal(engine.isRecordAcknowledged('invoices', 'i1', { id: 'i1' }), false);
   engine.stop();
 });
 
@@ -673,4 +678,111 @@ test('a failing server never loses local data and recovers with backoff', async 
   assert.equal(await engine.flush(), true);
   assert.equal((await svc.snapshot(auth)).collections.accounts.length, 2);
   engine.stop();
+});
+
+test('sales targets and commission policies have independent row and approval scope', async () => {
+  const driver = new MemoryEntityDriver();
+  const seller = { ...auth, userId: 'seller' };
+  const manager = { ...auth, userId: 'manager' };
+  const approver = { ...auth, userId: 'approver' };
+  const service = createEntityService({
+    driver, registry,
+    hasPermission: async (actor, permission, scope) => {
+      if (permission === 'settings.manage') return actor.userId === approver.userId;
+      if (permission === 'internal.view') return !scope?.organizationWide || actor.userId !== seller.userId;
+      if (permission === 'internal.manage') return !scope?.organizationWide || actor.userId !== seller.userId;
+      return false;
+    },
+  });
+  const targets = [
+    { id: 'mine', scopeType: 'USER', scopeId: seller.userId, userId: seller.userId },
+    { id: 'other', scopeType: 'USER', scopeId: manager.userId, userId: manager.userId },
+    { id: 'company', scopeType: 'COMPANY' },
+    { id: 'conflict', scopeType: 'USER', scopeId: seller.userId, userId: manager.userId },
+  ];
+  const plans = [targets[0], targets[1]];
+  assert.equal((await service.sync(manager, { upserts: { salesTargets: targets, commissionPlans: plans } })).upserted, 6);
+  const own = await service.snapshot(seller);
+  assert.deepEqual(own.collections.salesTargets.map(row => row.id), ['mine']);
+  assert.deepEqual(own.collections.commissionPlans.map(row => row.id), ['mine']);
+  assert.equal((await service.snapshot(manager)).collections.salesTargets.length, 4);
+
+  const approved = { ...targets[0], approvalStatus: 'APPROVED', approvedBy: approver.userId };
+  assert.equal((await service.sync(manager, { upserts: { salesTargets: [approved] } })).rejected[0].reason, 'FORBIDDEN_APPROVAL');
+  assert.equal((await service.sync(approver, { upserts: { salesTargets: [approved] } })).upserted, 1);
+  assert.equal((await service.sync(seller, { deletes: { salesTargets: ['other'] } })).rejected[0].reason, 'FORBIDDEN');
+  assert.equal((await service.sync(manager, { singletons: { salesTargets: targets } })).rejected[0].reason, 'INVALID_SINGLETON');
+});
+
+test('legacy singleton collections cannot override scoped rows or change stored repair evidence', async () => {
+  const driver = new MemoryEntityDriver();
+  const service = createEntityService({ driver, registry, hasPermission: async () => false });
+  await driver.apply(auth.tenantId, auth.userId, {
+    upserts: { invoices: [{ __id: 'scoped-1', json: { id: 'scoped-1' } }] }, deletes: {},
+    singletons: { invoices: [{ id: 'legacy-1' }], Invoices: [{ id: 'legacy-2' }], settings: { locale: 'fa' } },
+  });
+  const result = await service.snapshot(auth);
+  assert.equal(result.collections.invoices, undefined);
+  assert.deepEqual(result.singletons, { settings: { locale: 'fa' } });
+  assert.deepEqual((await driver.load(auth.tenantId, auth.userId)).singletons.invoices, [{ id: 'legacy-1' }]);
+  assert.equal((await service.sync(auth, { singletons: { Invoices: [] } })).rejected[0].reason, 'INVALID_SINGLETON');
+});
+
+test('ERP reference snapshots enforce each organizational field permission independently', async () => {
+  const driver = new MemoryEntityDriver();
+  const product = { id: 'item', sku: 'A', basePrice: 100, costPrice: 75, stock: 10, rawImport: { unitCost: 75 },
+    inventoryValueFifo: 750, priceClasses: { PRICE_CLASS_1: { unitPrice: 100, label: 'عادی', unitCost: 75 } } };
+  const cost = { id: 'cost', unitCost: 75, rawImport: { stock: 10 } };
+  const movement = { id: 'move', qty: 10, unitCost: 75, totalCost: 750 };
+  const importer = createEntityService({ registry, driver, hasPermission: allow });
+  const saved = await importer.sync(auth, { upserts: { externalProducts: [product], productCosts: [cost], stockMovements: [movement] } });
+  assert.equal(saved.upserted, 3);
+  const permissions = ['erp.product.sale_price.view','erp.product.purchase_cost.view','erp.inventory.quantity.view','erp.inventory.value.view'];
+  for (let mask = 0; mask < 16; mask++) {
+    const grants = permissions.filter((_, i) => mask & (1 << i));
+    const service = createEntityService({ registry, driver, hasPermission: async (_, code, scope) =>
+      ['settings.manage', 'quotes.view', 'finance.view', 'catalog.cost.view'].includes(code) ||
+      (grants.includes(code) && scope?.organizationWide === true) });
+    const { collections } = await service.snapshot(auth);
+    const [row] = collections.externalProducts;
+    assert.equal(row.sku, 'A');
+    assert.equal(row.basePrice, mask & 1 ? 100 : undefined);
+    assert.equal(row.costPrice, mask & 2 ? 75 : undefined);
+    assert.equal(row.stock, mask & 4 ? 10 : undefined);
+    assert.equal(row.inventoryValueFifo, mask & 8 ? 750 : undefined);
+    assert.equal(row.rawImport, undefined);
+    assert.deepEqual(row.priceClasses, mask & 1 ? { PRICE_CLASS_1: { unitPrice: 100, label: 'عادی' } } : undefined);
+    assert.deepEqual(collections.productCosts, mask & 2 ? [{ id: 'cost', unitCost: 75 }] : undefined);
+    assert.equal(collections.stockMovements?.[0].qty, mask & 4 ? 10 : undefined);
+    assert.equal(collections.stockMovements?.[0].unitCost, (mask & 6) === 6 ? 75 : undefined);
+    assert.equal(collections.stockMovements?.[0].totalCost, (mask & 12) === 12 ? 750 : undefined);
+    const change = await service.sync(auth, { upserts: { externalProducts: [row] }, deletes: { productCosts: ['cost'] } });
+    assert.equal(change.upserted, 0);
+    assert.equal(change.deleted, 0);
+  }
+  assert.deepEqual((await importer.snapshot(auth)).collections.externalProducts, [product]);
+});
+
+test('a scoped quote edit preserves confidential ERP evidence without echoing it', async () => {
+  const driver = new MemoryEntityDriver();
+  const writer = createEntityService({ driver, registry, hasPermission:allow });
+  const seller = createEntityService({ driver, registry, hasPermission:async (_, code) =>
+    ['quotes.view','quotes.create','erp.product.sale_price.view'].includes(code) });
+  const quote = {id:'offer',status:'DRAFT',totalAmount:100,marginPercent:25,marginCompleteness:'KNOWN',
+    pricingSnapshot:{productCosts:{p:75}},lines:[{id:'line',productId:'p',unitPrice:100,costPrice:75}]};
+  assert.equal((await writer.sync(auth,{upserts:{quotes:[quote]}})).upserted,1);
+  const [shown] = (await seller.snapshot(auth)).collections.quotes;
+  assert.equal(shown.erpReviewVersion,'1');
+  assert.equal(shown.lines[0].costPrice,undefined);
+  assert.equal(shown.pricingSnapshot.productCosts,undefined);
+  assert.equal(shown.marginPercent,undefined);
+  shown.notes = 'پیگیری';
+  shown.lines[0].costPrice = 1;
+  assert.equal((await seller.sync(auth,{upserts:{quotes:[shown]}})).upserted,1);
+  const [saved] = (await writer.snapshot(auth)).collections.quotes;
+  assert.equal(saved.lines[0].costPrice,75);
+  assert.equal(saved.pricingSnapshot.productCosts.p,75);
+  assert.equal(saved.marginPercent,25);
+  assert.equal(saved.notes,'پیگیری');
+  assert.equal(saved.erpReviewVersion,undefined);
 });

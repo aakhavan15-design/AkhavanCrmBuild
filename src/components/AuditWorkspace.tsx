@@ -1,3 +1,5 @@
+import { SearchableSelect } from './ui/SearchableSelect';
+import { Select } from './ui/Input';
 import React, { useMemo, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
@@ -34,6 +36,7 @@ const SEVERITY_META: Record<QualitySeverity, { label: string; tone: string }> = 
   LOW: { label: 'کم', tone: 'text-text-secondary bg-sunken border-border' },
 };
 const CONTROL_CATALOG: Record<string, Array<{ label: string; domain?: QualityDomain }>> = {
+  procurement: [{ label: 'کدینگ کالای خرید', domain: 'PRODUCT' }, { label: 'تطبیق سفارش خرید با رسید تأمین' }],
   customers: [
     { label: 'کد ملی و شناسه اقتصادی', domain: 'CUSTOMER' }, { label: 'مشتری تکراری', domain: 'CUSTOMER' },
     { label: 'شماره تماس نامعتبر', domain: 'CUSTOMER' }, { label: 'تخصیص مسیر و زون', domain: 'ROUTE' },
@@ -75,6 +78,7 @@ const CONTROL_CATALOG: Record<string, Array<{ label: string; domain?: QualityDom
   ],
 };
 const MODULES: Record<string, { title: string; subtitle: string; domains: QualityDomain[]; scope: string }> = {
+  procurement: { title: 'پایش تأمین', subtitle: 'کیفیت اطلاعات کالای خرید', domains: ['PRODUCT'], scope: 'کالاهای قابل مشاهده' },
   home: { title: 'پایش سلامت سازمان', subtitle: 'نمای تجمیعی کنترل کیفیت داده‌های قابل ارزیابی در سامانه', domains: ['CUSTOMER','ROUTE','PRODUCT','COA','JOURNAL'], scope: 'تمام حوزه‌های دارای موتور کنترل' },
   customers: { title: 'پایش مغایرت مشتریان', subtitle: 'کنترل هویت، اطلاعات تماس، تکراری‌ها و تخصیص مسیر مشتریان', domains: ['CUSTOMER','ROUTE'], scope: 'مشتریان و مسیرهای مشتری' },
   sales: { title: 'پایش مغایرت فروش', subtitle: 'نمایش کنترل‌های داده‌ای مرتبط با مشتری و کالا؛ کنترل تراکنش فروش در مرحله اتصال بعدی', domains: ['CUSTOMER','PRODUCT'], scope: 'داده پایه مرتبط با فروش' },
@@ -241,13 +245,13 @@ export function AuditWorkspace({ state }: { state: AppState }) {
               <span className="rounded-full bg-primary/8 px-2.5 py-1 text-micro font-bold text-primary">{fa(findings.length)} مورد قابل نمایش</span>
             </div>
             <div className="flex flex-wrap gap-2">
-              <select aria-label="فیلتر حوزه" value={selectedDomain} onChange={e => setSelectedDomain(e.target.value as QualityDomain | 'ALL')} className="min-h-10 rounded-xl border border-border bg-surface px-3 text-xs text-text-main">
-                <option value="ALL">همه حوزه‌ها</option>{allowedDomains.map(d => <option key={d} value={d}>{DOMAIN_META[d].label}</option>)}
-              </select>
-              <select aria-label="فیلتر شدت" value={severity} onChange={e => setSeverity(e.target.value as QualitySeverity | 'ALL')} className="min-h-10 rounded-xl border border-border bg-surface px-3 text-xs text-text-main">
+              <SearchableSelect ariaLabel="فیلتر حوزه" value={selectedDomain}
+                options={[{ value: 'ALL', label: 'همه حوزه‌ها' }, ...allowedDomains.map(domain => ({value: domain, label: DOMAIN_META[domain].label}))]}
+                onChange={value => setSelectedDomain(allowedDomains.find(domain => domain === value) ?? 'ALL')} />
+              <Select aria-label="فیلتر شدت" value={severity} onChange={e => setSeverity(e.target.value as QualitySeverity | 'ALL')}>
                 <option value="ALL">همه شدت‌ها</option><option value="HIGH">بالا</option><option value="MEDIUM">متوسط</option><option value="LOW">کم</option>
-              </select>
-              <label className="flex min-h-10 min-w-[180px] flex-1 items-center gap-2 rounded-xl border border-border bg-surface px-3">
+              </Select>
+              <label className="flex min-h-10 min-w-(--size-180) flex-1 items-center gap-2 rounded-xl border border-border bg-surface px-3">
                 <Filter size={14} className="text-text-muted" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="جست‌وجوی شرح، سند یا قانون..." className="min-w-0 flex-1 bg-transparent text-xs text-text-main outline-none" />
               </label>
               <button type="button" onClick={() => { setSelectedDomain('ALL'); setSeverity('ALL'); setQuery(''); }} className="min-h-10 rounded-xl border border-border px-3 text-xs font-bold text-text-secondary">پاک‌سازی فیلتر</button>
@@ -265,7 +269,7 @@ export function AuditWorkspace({ state }: { state: AppState }) {
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-xs font-bold text-text-main">{issue.entityLabel}</span><span className="text-micro text-text-muted">شناسه رکورد: {issue.entityId}</span><span className="text-micro text-text-muted">قانون: {issue.ruleCode}</span></div>
                   <p className="text-xs leading-6 text-text-secondary">{issue.message}</p>
                   {issue.suggestion && <p className="text-xs leading-6 text-primary">پیشنهاد بررسی: {issue.suggestion}</p>}
-                  {issue.evidence && <details className="text-micro text-text-muted"><summary className="cursor-pointer py-1 font-bold">مشاهده شواهد فنی</summary><pre className="mt-1 overflow-x-auto rounded-lg bg-sunken p-2 text-[10px]" dir="ltr">{JSON.stringify(issue.evidence, null, 2)}</pre></details>}
+                  {issue.evidence && <details className="text-micro text-text-muted"><summary className="cursor-pointer py-1 font-bold">مشاهده شواهد فنی</summary><pre className="mt-1 overflow-x-auto rounded-lg bg-sunken p-2 text-micro" dir="ltr">{JSON.stringify(issue.evidence, null, 2)}</pre></details>}
                 </article>)}
               </div>}
             {findings.length > 100 && <p className="text-center text-micro text-text-muted">۱۰۰ مورد اول نمایش داده شده‌اند؛ برای بررسی کامل باید صفحه‌بندی سمت سرور به موتور افزوده شود.</p>}

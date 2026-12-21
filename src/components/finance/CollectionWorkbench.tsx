@@ -156,7 +156,7 @@ export function CollectionWorkbench({ state, accounts, profiles, balances, aging
     </Card>}
     {verifiedByRecorder.size > 0 && <details className="rounded-xl border border-border bg-surface p-3">
       <summary className="min-h-11 cursor-pointer py-2 text-sm font-bold">نتیجهٔ تطبیق وصول به تفکیک ثبت‌کننده</summary>
-      <p className="text-caption text-text-secondary">شمار رسیدهای یکتای ERP که در آخرین دریافت سرور همچنان با تعهدهای قابل مشاهده منطبق‌اند.</p>
+      <p className="text-caption text-text-secondary">شمار رسیدهای یکتای سامانه مالی که در آخرین دریافت سرور همچنان با تعهدهای قابل مشاهده منطبق‌اند.</p>
       <ul className="divide-y divide-border text-caption">
         {[...verifiedByRecorder].sort((a,b) => b[1].size - a[1].size).map(([id, receipts]) =>
           <li key={id} className="flex justify-between gap-2 py-2"><span>{names.get(id) ?? 'ثبت‌کنندهٔ نامشخص'}</span><strong>{formatCount(receipts.size)} رسید منطبق</strong></li>)}
@@ -195,10 +195,10 @@ export function CollectionWorkbench({ state, accounts, profiles, balances, aging
               <p className="font-semibold">{formatMoney(promise.promisedAmount)} · {formatAppDate(promise.promisedDate, state.settings?.locale)}</p>
               <p className="text-text-secondary">{promise.receiptEvidence ? 'نیازمند راستی‌آزمایی مجدد سند'
                 : promise.promisedDate < today ? 'سررسید گذشته؛ نیازمند بررسی' : 'در انتظار پیگیری'}</p>
-              <Button type="button" variant="ghost" size="sm" onClick={() => setReceipt(promise)}>بررسی سند ERP</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setReceipt(promise)}>بررسی سند سامانه مالی</Button>
             </li>)}</ul>}
         </DetailGroup>
-        {(closedByAccount.get(row.profile.accountId) || []).length > 0 && <DetailGroup title="تعهدهای دارای مدرک ERP">
+        {(closedByAccount.get(row.profile.accountId) || []).length > 0 && <DetailGroup title="تعهدهای دارای مدرک سامانه مالی">
           <ul className="space-y-2">{closedByAccount.get(row.profile.accountId)?.map(promise => <li key={promise.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-canvas p-2 text-caption">
             <strong>{formatMoney(promise.promisedAmount)} · {formatAppDate(promise.promisedDate, state.settings?.locale)}</strong>
             <Button type="button" variant="ghost" size="sm" onClick={() => setReceipt(promise)}>مشاهدهٔ مدرک</Button>
@@ -214,7 +214,7 @@ export function CollectionWorkbench({ state, accounts, profiles, balances, aging
     {receipt && <CollectionReceiptSheet key={receipt.id} promise={receipt}
       locale={state.settings?.locale} canEdit={canPromise(receipt.accountId)}
       onClose={() => setReceipt(null)}
-      onRecorded={() => { onNotice('سند ERP ثبت و تعهد بسته شد. وضعیت واریز بانکی جداگانه بررسی می‌شود.'); setReceipt(null); }} />}
+      onRecorded={() => { onNotice('سند سامانه مالی ثبت و تعهد بسته شد. وضعیت واریز بانکی جداگانه بررسی می‌شود.'); setReceipt(null); }} />}
     {batch && <BatchCollectionFollowUp
       accounts={batch.map(row => ({ id: row.profile.accountId, name: row.profile.accountName }))}
       assignees={assignees} currentUserId={state.currentUserId || ''}

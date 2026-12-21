@@ -40,3 +40,8 @@ for (const f of ['FinanceWorkspace', 'ReportEnginePanels']) assert.ok(readFileSy
 console.log('invoiceLifoRemaining OK');
 assert.ok(catalog.includes('product-fifo-value') && !/function\s+\w*[Ff]ifo/.test(catalog), 'ارزش FIFO فقط نمایش از دیتابیس است');
 console.log('fifoDisplay OK');
+assert.equal(computeQuoteTax([{ lineTotal: null }], 0, P, 9).amount, null);
+assert.equal(computeQuoteTax([{ unitPrice: 100, quantity: null }], 0, P, 9).amount, null);
+assert.equal(computeQuoteTax([{ unitPrice: 100, quantity: 2, lineTotal: null }], 0, P, 9).amount, 18);
+assert.equal(computeQuoteTax([{ lineTotal: 0 }], 0, P, 9).amount, 0);
+assert.equal(computeQuoteTax([{ lineTotal: 10 }], 20, P, 9).amount, null);

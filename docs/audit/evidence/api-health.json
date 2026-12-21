@@ -1,0 +1,37 @@
+[
+  {
+    "path": "/health/live",
+    "status": 200,
+    "cache": "no-store",
+    "nosniff": "nosniff",
+    "contentSecurityPolicyPresent": false
+  },
+  {
+    "path": "/health/ready",
+    "status": 503,
+    "cache": "no-store",
+    "nosniff": "nosniff",
+    "contentSecurityPolicyPresent": false
+  },
+  {
+    "path": "/api/v1/state/snapshot",
+    "status": 503,
+    "cache": "no-store",
+    "nosniff": "nosniff",
+    "contentSecurityPolicyPresent": false
+  },
+  {
+    "path": "/serviceWorker.js",
+    "status": 200,
+    "cache": "no-cache, must-revalidate",
+    "nosniff": "nosniff",
+    "contentSecurityPolicyPresent": false
+  },
+  {
+    "path": "/manifest.json",
+    "status": 200,
+    "cache": "no-cache, must-revalidate",
+    "nosniff": "nosniff",
+    "contentSecurityPolicyPresent": false
+  }
+]

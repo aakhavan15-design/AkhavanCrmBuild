@@ -117,7 +117,7 @@ export function LightHighwayCanvas({ phase, warp, className }: Props) {
     const uRes = U('uRes'), uTime = U('uTime'), uAwake = U('uAwake'), uWarp = U('uWarp'), uDark = U('uDark'), uPointer = U('uPointer');
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-    const lowMem = ((navigator as Record<string, unknown>).deviceMemory ?? 8) <= 2;
+    const lowMem = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
     const scale = Math.min(window.devicePixelRatio || 1, 1.0) * (lowMem ? .6 : 1);
     const resize = () => { const w = Math.max(2, Math.floor(canvas.clientWidth * scale)), h = Math.max(2, Math.floor(canvas.clientHeight * scale)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } gl.viewport(0, 0, canvas.width, canvas.height); };
     const ro = new ResizeObserver(resize); ro.observe(canvas); resize();

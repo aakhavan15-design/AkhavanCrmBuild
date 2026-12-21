@@ -210,7 +210,7 @@ export function evaluateAllCustomerCollections(
     const view = resolveCustomerBalanceView(ledgerBalances, acc);
     return view.kind !== 'OK' || view.incomplete || !Number.isFinite(view.total);
   }).length;
-  const ledgerReady = ledgerBalances?.status === 'LIVE' && ledgerIssueCount === 0;
+  const ledgerReady = ledgerBalances?.source === 'SQLSERVER_BACKEND' && ledgerBalances.status === 'LIVE' && ledgerIssueCount === 0;
   summary.receivableSource = {
     authoritative: ledgerReady, issueCount: ledgerIssueCount, estimated: true,
     blockedReason: ledgerReady ? undefined : 'مانده دفتری کامل و معتبر برای همه مشتریان در دسترس نیست؛ سن مطالبات و جمع‌ها قطعی نیستند.'

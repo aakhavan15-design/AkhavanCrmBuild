@@ -147,7 +147,7 @@ export function buildZoneReceivableView(report: ReceivableLifoReport, ledgerRead
     issues: ledgerReady ? [] : [{ code: 'LEDGER_UNAVAILABLE', message: 'مانده دفتری در دسترس نیست؛ مانده و رتبهٔ وصول نامشخص است.' }],
     customerOutstandingBeforeCredits: outstanding, customerOutstanding: outstanding, creditSourceAvailable: false,
     authoritative: ledgerReady,
-    blockedReason: ledgerReady ? 'مانده هر مشتری از دفتر (Σبدهکار−Σبستانکار) و پوشش فاکتورها از آخرین فاکتور به عقب (LIFO) «تخمینی» است.' : 'مانده دفتری در دسترس نیست؛ رتبه‌بندی مالی نامشخص است.',
+    blockedReason: ledgerReady ? 'مانده هر مشتری از دفتر (Σبدهکار−Σبستانکار) و پوشش فاکتورها از آخرین فاکتور به عقب (از جدید به قدیم) «تخمینی» است.' : 'مانده دفتری در دسترس نیست؛ رتبه‌بندی مالی نامشخص است.',
     priorities, estimated: true,
   };
 }

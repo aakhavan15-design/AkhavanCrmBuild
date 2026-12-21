@@ -1,45 +1,27 @@
-import { AppState, AIAgentLog, ID } from '../types';
-import { generateId } from './utils';
-import { enqueueJob } from './automation';
+import type { AppState, AIAgentLog, BusinessEvent, ID } from '../types';
+import { generateId } from './utils.ts';
+import { enqueueJob } from './automation.ts';
 
-export function triggerAgentHooks(event: unknown, state: AppState, updateState: unknown) {
+type UpdateState = (update: (draft: AppState) => void) => void;
+
+export function triggerAgentHooks(event: BusinessEvent, state: AppState, updateState: UpdateState) {
   if (state.settings?.aiKillSwitch) return;
-
-  if (event.type === 'OPPORTUNITY_CREATED') {
-    const salesAgent = (state.agents || []).find((a: Record<string, unknown>) => a.type === 'SALES' && a.active);
-    if (salesAgent && salesAgent.allowedTools.includes('createTask')) {
-      const payload = event.payload;
-      if (salesAgent.requiresHumanApproval) {
-        logAgentAction(salesAgent.id, event.type, 'createTask', 'AWAITING_APPROVAL', 'سیاست امنیتی نیازمند تایید ناظر انسانی است.', updateState);
-      } else {
-        enqueueJob('CREATE_TASK', {
-          title: `پیگیری سیستمی فرصت: ${payload?.title || 'فرصت جدید'}`,
-          accountId: payload?.accountId,
-          priority: 'HIGH',
-          assigneeType: 'USER',
-          assigneeId: state.currentUserId
-        }, state, updateState);
-        logAgentAction(salesAgent.id, event.type, 'createTask', 'QUEUED', 'وظیفه در صف اجرای داخلی ثبت شد؛ تکمیل پس از پردازش صف تأیید می‌شود.', updateState);
-      }
-    }
-  }
-
-  if (event.type === 'PAYMENT_BOUNCED') {
-    const collAgent = (state.agents || []).find((a: Record<string, unknown>) => a.type === 'COLLECTION' && a.active);
-    if (collAgent && collAgent.allowedTools.includes('createTask')) {
-      enqueueJob('CREATE_TASK', {
-        title: `هشدار وصول چک برگشتی: حساب ${event.payload?.accountId}`,
-        accountId: event.payload?.accountId,
-        priority: 'URGENT',
-        assigneeType: 'GROUP'
-      }, state, updateState);
-      logAgentAction(collAgent.id, event.type, 'createTask', 'QUEUED', 'وظیفه فوری در صف اجرای داخلی ثبت شد؛ تکمیل پس از پردازش صف تأیید می‌شود.', updateState);
-    }
-  }
+  const sales = event.type === 'OPPORTUNITY_CREATED';
+  if (!sales && event.type !== 'PAYMENT_BOUNCED') return;
+  const agent = state.agents?.find(candidate => candidate.active && candidate.type === (sales ? 'SALES' : 'COLLECTION'));
+  if (!agent?.allowedTools.includes('createTask')) return;
+  const accountId = event.payload?.accountId;
+  executeAgentAction(agent.id, event.type, 'createTask', {
+    title: sales ? `پیگیری سیستمی فرصت: ${event.payload?.title || 'فرصت جدید'}` : `هشدار وصول چک برگشتی${accountId ? ' · ' + accountId : ''}`,
+    accountId, priority: sales ? 'HIGH' : 'URGENT',
+    assigneeType: sales ? 'USER' : 'GROUP',
+    ...(sales ? { assigneeId: state.currentUserId } : {}),
+    idempotencyKey: JSON.stringify(['agent', agent.id, event.id, 'createTask']),
+  }, state, updateState);
 }
 
-export function executeAgentAction(agentId: string, trigger: string, proposedTool: string, payload: unknown, state: AppState, updateState: unknown) {
-  const agent = (state.agents || []).find((a: Record<string, unknown>) => a.id === agentId);
+export function executeAgentAction(agentId: string, trigger: string, proposedTool: string, payload: Record<string, unknown> | null | undefined, state: AppState, updateState: UpdateState) {
+  const agent = (state.agents || []).find(a => a.id === agentId);
   if (!agent || !agent.active || state.settings?.aiKillSwitch) return;
 
   if (!agent.allowedTools.includes(proposedTool)) {
@@ -62,7 +44,7 @@ export function executeAgentAction(agentId: string, trigger: string, proposedToo
   logAgentAction(agentId, trigger, proposedTool, 'NOT_CONFIGURED', `اجرای ابزار «${proposedTool}» در این نسخه کنندهٔ اجرایی قابل‌راستی‌آزمایی ندارد.`, updateState);
 }
 
-function logAgentAction(agentId: ID, trigger: string, actionProposed: string, status: AIAgentLog['status'], reason: string, updateState: unknown) {
+function logAgentAction(agentId: ID, trigger: string, actionProposed: string, status: AIAgentLog['status'], reason: string, updateState: UpdateState) {
   updateState((draft: AppState) => {
     if (!draft.agentLogs) draft.agentLogs = [];
     draft.agentLogs.push({

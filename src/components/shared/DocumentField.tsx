@@ -14,7 +14,7 @@ export function DocumentField({ label, required, value, onChange, hint, readOnly
   const pick = (f?: File) => {
     if (!f) return; setErr('');
     if (allowedTypes ? !allowedTypes.includes(f.type) : !/^image\//.test(f.type) && f.type !== 'application/pdf') {
-      setErr(allowedTypes ? 'فایل JPEG، PNG، WebP یا PDF انتخاب کنید.' : 'فقط تصویر یا پی‌دی‌اف مجاز است.');
+      setErr(allowedTypes ? 'فایل JPEG، PNG، WebP یا پی‌دی‌اف انتخاب کنید.' : 'فقط تصویر یا پی‌دی‌اف مجاز است.');
       return;
     }
     if (f.size > MAX) { setErr('حجم فایل نباید بیشتر از ۳ مگابایت باشد.'); return; }

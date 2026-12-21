@@ -291,7 +291,7 @@ export function ReportEnginePanels({ state, visibleInvoices, visiblePayments, vi
     }
     if (ledgerPnlData?.source==='CLIENT_INDEXEDDB') {
       return { status:'UNAVAILABLE' as const,source:ledgerPnlData.source,journalLines:[],coaMirror:[],
-        reason:'گزارش رسمی به آرتیکل‌های معتبر SQL Server نیاز دارد.' };
+        reason:'گزارش رسمی به آرتیکل‌های معتبر پایگاه دادهٔ مرکزی نیاز دارد.' };
     }
     return ledgerPnlData;
   }, [canSeeLedger, ledgerPnlError, ledgerPnlData]);
@@ -434,7 +434,7 @@ export function ReportEnginePanels({ state, visibleInvoices, visiblePayments, vi
   const activeSalesSeller=sellerNetSales.status==='AVAILABLE' ? sellerNetSales.rows.find(row=>row.key===selectedSalesSeller) : undefined;
 
   const monthlySellerAchievement=useMemo(()=>period==='month'&&sellerNetSales.status==='AVAILABLE'
-    ? sellerMonthlyAchievement(sellerNetSales.rows,(state.salesTargets||[]).filter(t=>!(t as typeof t & {deletedAt?:string;isDeleted?:boolean}).deletedAt&&!(t as typeof t & {isDeleted?:boolean}).isDeleted),asOf.slice(0,7))
+    ? sellerMonthlyAchievement(sellerNetSales.rows,(state.salesTargets||[]).filter((t): t is typeof t & { userId: string } => typeof t.userId === 'string' && t.scopeType === 'USER' && t.approvalStatus === 'APPROVED' && !(t as typeof t & {deletedAt?:string;isDeleted?:boolean}).deletedAt && !(t as typeof t & {isDeleted?:boolean}).isDeleted),asOf.slice(0,7))
     : [],[period,sellerNetSales,state.salesTargets,asOf]);
 
   const observedSalesTrend=useMemo(()=>{
@@ -690,7 +690,7 @@ export function ReportEnginePanels({ state, visibleInvoices, visiblePayments, vi
         )}
 
         {[2,4,5].includes(selected) && !salesReconciled && (
-        <p role="status" className="rounded-lg border border-(--c-warning-soft)/50 p-3 text-sm text-(--c-text-main)">
+        <p role="status" className="rounded-lg border border-(--c-warning-soft)/50 p-3 text-sm text-(--c-text-primary)">
           فروش خالص قابل تأیید نیست: {salesReconciliation.reason}
         </p>
       )}
@@ -1070,7 +1070,7 @@ export function ReportEnginePanels({ state, visibleInvoices, visiblePayments, vi
               </div>
             </div>
 
-            <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 phone-wide:grid-cols-2 gap-2.5">
               <div className="p-3.5 bg-surface rounded-xl border border-border space-y-2">
                 <h5 className="text-xs font-bold text-text-main">فروش خالص فروشندگان — تطبیق‌شده با دفتر</h5>
                 {sellerNetSales.status === 'AVAILABLE' ? (() => {
@@ -1169,7 +1169,7 @@ export function ReportEnginePanels({ state, visibleInvoices, visiblePayments, vi
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <Metric label="تعداد اقلام کاتالوگ" value={state.externalProducts?.length || 0} note="کالاهای تعریف‌شده در سامانه مالی" />
-              <Metric label="بیشترین سهم پیش‌فاکتور" value={productShareRows[0]?.key || '—'} note="بر اساس اقلام پیش‌فاکتور؛ نه فروش قطعی ERP" />
+              <Metric label="بیشترین سهم پیش‌فاکتور" value={productShareRows[0]?.key || '—'} note="بر اساس اقلام پیش‌فاکتور؛ نه فروش قطعی سامانه مالی" />
               <Metric label="پوشش بهای اقلام پیش‌فاکتور" value={(() => { const lines = (state.quotes || []).flatMap(q => q.lines || []).filter(l => Number(l.quantity) > 0); const complete = lines.filter(l => Number.isFinite(Number(l.costPrice)) && Number(l.costPrice) > 0).length; return lines.length ? pf(complete / lines.length) : 'نامشخص'; })()} note="اقلام پیش‌فاکتور؛ نه پوشش بهای فروش قطعی" />
               <Metric label="میانگین حاشیه سود سبد" value="نامشخص" note="برای محاسبه، بهای معتبر اقلام لازم است" />
             </div>
@@ -1383,14 +1383,14 @@ export function ReportEnginePanels({ state, visibleInvoices, visiblePayments, vi
 
             <div id="report-kpis" className="grid grid-cols-2 sm:grid-cols-4 gap-2" data-tour-primary>
               <Metric label="کل مطالبات (مانده دفتری)" value={ledgerReceivables.kind === 'OK' ? `${formatCurrency(ledgerReceivables.debtorTotal)} ریال` : ledgerReceivables.kind === 'LOADING' ? '…' : 'نامشخص'} note="Σبدهکار − Σبستانکار تفصیلی×معین؛ بستانکارها جدا" />
-              <Metric label="مطالبات سررسیدگذشته (تخمینی)" value={hasAgingEstimate ? `${formatCurrency(agingEstimate.items.filter(r => r.days > 0).reduce((sum, r) => sum + r.amount, 0))} ریال` : 'نامشخص'} note="از آخرین فاکتور به عقب؛ بدون تخصیص CRM" />
+              <Metric label="مطالبات سررسیدگذشته (تخمینی)" value={hasAgingEstimate ? `${formatCurrency(agingEstimate.items.filter(r => r.days > 0).reduce((sum, r) => sum + r.amount, 0))} ریال` : 'نامشخص'} note="از آخرین فاکتور به عقب؛ بدون تخصیص سامانهٔ ارتباط با مشتری" />
               <Metric label="مشتریان بدهکار" value={ledgerReceivables.kind === 'OK' ? nf(ledgerReceivables.debtorCount) : 'نامشخص'} note="بر پایهٔ مانده دفتری" />
               <Metric
                 label="بررسی تخصیص دریافت‌ها"
                 value={receivables
                   ? (receivables.issues.length ? `${nf(receivables.issues.length)} مورد قابل‌بررسی` : 'نیازمند بررسی')
                   : canReviewAllocations && allocationsLoading ? '…' : 'نامشخص'}
-                note={receivables?.blockedReason || 'تخصیص CRM مبنای ماندهٔ دفتری نیست.'}
+                note={receivables?.blockedReason || 'تخصیص سامانهٔ ارتباط با مشتری مبنای ماندهٔ دفتری نیست.'}
               />
             </div>
             {canReviewAllocations && allocationError && (

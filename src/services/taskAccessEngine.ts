@@ -19,7 +19,7 @@ export interface TaskAccessContext {
 }
 
 export function userManagerId(user: UserAccount): string | undefined { 
-  return typeof (user as Record<string, unknown>).managerId === 'string' ? (user as Record<string, unknown>).managerId : undefined; 
+  return typeof user.managerId === 'string' ? user.managerId : undefined;
 }
 
 export function getManagerChain(users: readonly UserAccount[], userId: string, maxDepth = 32): string[] {

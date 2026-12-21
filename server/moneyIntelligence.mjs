@@ -479,7 +479,7 @@ export function projectMoneyReport(result, filter) {
 }
 
 export function createMoneyIntelligenceReader({ sql, run }) {
-  return (auth, filter) => run(auth, async tx => {
+  return (auth, filter, { inventoryValueAllowed = false } = {}) => run(auth, async tx => {
     const request = new sql.Request(tx)
       .input('tenantId', sql.UniqueIdentifier, auth.tenantId)
       .input('from', sql.Date, new Date(filter.from))
@@ -514,6 +514,9 @@ export function createMoneyIntelligenceReader({ sql, run }) {
       return { items: result.recordset.slice(0, 25), hasMore: filter.page < 1000 && result.recordset.length > 25 };
     }
     const result = await request.query(`${profileSql}${prepare}${metadata}${totals}${groupEvidence}${groupTotals}${fifoPrepare}SELECT side,amount FROM #fifoTotal;${bankSql}`);
-    return projectMoneyReport(result.recordsets, filter);
+    // Keep the journal and bank evidence available when the ERP inventory value is restricted.
+    const records = [...result.recordsets];
+    if (!inventoryValueAllowed) records[5] = [];
+    return projectMoneyReport(records, filter);
   });
 }

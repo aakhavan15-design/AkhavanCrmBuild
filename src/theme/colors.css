@@ -155,6 +155,7 @@
   --z-popover: 80;
   --z-modal: 100;
   --z-top: 200;
+  --z-toast: 300;
   --scale-press-strong: 0.96;
   --scale-press: 0.97;
   --scale-press-soft: 0.98;
@@ -165,6 +166,7 @@
   --bw-accent: 3px;
   --blur-scrim: 2px;
   --vp-drawer: 92dvh;
+  --vp-route-details: 94dvh;
   --vp-dialog: 85vh;
   --vp-sheet: 88vh;
   --motion-dialog-duration: 180ms;

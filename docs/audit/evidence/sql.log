@@ -1,0 +1,18 @@
+
+> akhavan-crm@0.12.63 audit:contracts
+> node scripts/audit-sqlserver-contracts.mjs
+
+AKHAVAN CRM SQL Server contract audit
+{
+  "sqlFiles": 58,
+  "rawCreateTableDefinitions": 125,
+  "uniqueRawTableNames": 125,
+  "rawDefinitionCountMatchesParsedTables": true,
+  "tables": 125,
+  "tenantScopedTables": 122,
+  "rlsTargets": 122,
+  "requiredViews": 5,
+  "mode": "static-only; no database connection or SQL execution"
+}
+Result: PASS (static checks only; database runtime/security tests remain required)
+sqlSchemaContracts OK (58 migrations, 126 tables, 284 FKs)

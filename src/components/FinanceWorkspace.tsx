@@ -23,7 +23,7 @@ import { FinancialContextPanel, ContextToggle } from './shared/FinancialContextP
 import { checkFinanceRequest, buildFinanceRequest, type FinanceRequestInput, FINANCE_KIND_LABEL, FINANCE_STATUS_LABEL, FinanceRequestKind, type FinanceRequestRecord } from '../lib/financeRequests';
 
 interface FinanceScopeSource { accountId?: string; customerId?: string; ownerId?: string; requestedBy?: string; createdByUserId?: string; branchId?: string; territoryId?: string; teamId?: string; tenantId?: string }
-interface ExpenseRecord extends FinanceScopeSource { id?: string; category?: string; amount?: number | string; deletedAt?: string | null }
+interface ExpenseRecord extends FinanceScopeSource { id?: string; title?: string; category?: string; status?: string; amount?: number | string; deletedAt?: string | null }
 interface FinanceSettingsView { orgConfig?: { allowManualFinanceEntry?: boolean; requireReceiptEvidence?: boolean; allowedCreditDays?: number | string | null }; agingBucketBounds?: unknown }
 import { toLatinDigits } from '../lib/digits';
 import { FINANCE_REQUEST_SCHEMA } from '../services/dynamicFormEngine';
@@ -60,7 +60,7 @@ import {
   CustomerCollectionProfile 
 } from '../services/collectionEngine';
 import { DOCUMENT_TYPE_LABELS, buildPaymentFormPrefill, type CapturedDocumentType, type IntakePrefillPayload } from '../lib/documentCapture';
-import { checkReceipt, buildReceiptPayment, approveAndAllocate, markNeedsFix, transferToErp, RECEIPT_STATUS_LABEL } from '../lib/receiptFlow';
+import { checkReceipt, buildReceiptPayment, approveAndAllocate, markNeedsFix, transferToErp, RECEIPT_STATUS_LABEL, type ReceiptInput } from '../lib/receiptFlow';
 import { DynamicFormRenderer } from './shared/DynamicFormRenderer';
 import { createInvoiceFormSchema, createPaymentReceiptFormSchema, createChequeFormSchema, RECEIPT_METHOD_FIELDS } from '../services/dynamicFormEngine';
 import { VerdictStrip } from './shared/VerdictStrip';
@@ -294,23 +294,30 @@ export function FinanceWorkspace({ state, updateState }: FinanceWorkspaceProps) 
     if (rawMethod === 'CHEQUE' && !/^\d{16}$/.test(sayad)) { setNotice('شناسهٔ صیاد باید ۱۶ رقم باشد.'); setTimeout(() => setNotice(null), 6000); return false; }
     // کارتخوان با اطلاعات کانال به‌صورت «نقدی» ذخیره می‌شود تا ساختار فعلی پرداخت‌ها نشکند.
     const storedMethod = rawMethod === 'CARD_READER' ? 'CASH' : rawMethod;
+    if (storedMethod !== 'CASH' && storedMethod !== 'TRANSFER' && storedMethod !== 'CHEQUE') {
+      setNotice('روش پرداخت معتبر نیست.');
+      return false;
+    }
+    const accountId = typeof values.accountId === 'string' ? values.accountId : '';
     const referenceValue = rawMethod === 'CHEQUE' ? sayad : rawMethod === 'CASH' ? String(values.receiptNo || '') : String(values.reference || '');
-    const input = { accountId: values.accountId, amount: Number(toLatinDigits(String(values.amount ?? '')).replace(/[^\d.]/g, '')), method: storedMethod, reference: referenceValue, bankName: values.bankName, submittedBy: state.currentUserId };
+    const rawAmount = toLatinDigits(String(values.amount ?? '')).trim().replace(/[٬,\s]/g, '');
+    const amount = /^\d+$/.test(rawAmount) ? Number(rawAmount) : NaN;
+    const input: ReceiptInput & { accountId: string } = { accountId, amount, method: storedMethod, reference: referenceValue, bankName: typeof values.bankName === 'string' ? values.bankName : undefined, submittedBy: state.currentUserId };
     const channelExtras: Record<string, unknown> = { channel: rawMethod };
     for (const key of RECEIPT_METHOD_FIELDS[rawMethod] || []) { const v = values[key]; if (v !== undefined && v !== null && String(v).trim() !== '' && !['bankName', 'reference'].includes(key)) channelExtras[key] = typeof v === 'string' ? v.trim() : v; }
     const requireEvidence = (state.settings as unknown as FinanceSettingsView | undefined)?.orgConfig?.requireReceiptEvidence !== false;
     const check = checkReceipt(state, { ...input, requireEvidence, hasEvidence: !!payEvidence });
     if (!check.ok) { setNotice(check.errors.join(' ')); setTimeout(() => setNotice(null), 6000); return false; }
-    const newPayment = { ...buildReceiptPayment(input, generateId(), new Date(), check.probableDuplicateOf), ...channelExtras };
+    const newPayment = { ...channelExtras, ...buildReceiptPayment(input, generateId(), new Date(), check.probableDuplicateOf) };
     updateState(draft => {
       if (!draft.payments) draft.payments = [];
-      draft.payments.unshift(newPayment as Payment);
+      draft.payments.unshift(newPayment);
     });
     void enqueueOptimisticMutation({
       action: 'CREATE',
       entityType: 'payments',
-      entityId: (newPayment as Payment).id,
-      payload: { ...(newPayment as object) },
+      entityId: newPayment.id,
+      payload: newPayment,
       alwaysQueue: true,
     });
     setShowPaymentModal(false); setPayEvidence(null);
@@ -356,7 +363,7 @@ export function FinanceWorkspace({ state, updateState }: FinanceWorkspaceProps) 
 
       {/* نوار حکم ۸ ثانیه‌ای مالی */}
       <VerdictStrip
-        verdict={totalOverdue === null ? 'سررسید مطالبات نامشخص است؛ مانده بدهکار یا فاکتور ERP برای تخمین موجود نیست' : totalOverdue > 0 ? `حدود ${(totalOverdue).toLocaleString('fa-IR')} ریال از مطالبات (تخمینی) سررسیدگذشته است` : `وضعیت تسویه و وصولی‌ها در شرایط مطلوب قرار دارد`}
+        verdict={totalOverdue === null ? 'سررسید مطالبات نامشخص است؛ مانده بدهکار یا فاکتور سامانه مالی برای تخمین موجود نیست' : totalOverdue > 0 ? `حدود ${formatNumber(totalOverdue)} ریال از مطالبات (تخمینی) سررسیدگذشته است` : `وضعیت تسویه و وصولی‌ها در شرایط مطلوب قرار دارد`}
         magnitude={`کل مطالبات دفتری: ${ledgerReceivablesText}${ledgerReceivables.kind === 'OK' ? ' ریال' : ''}`}
         tone={totalOverdue === null ? 'warning' : totalOverdue > 0 ? 'warning' : 'success'}
         actionLabel="بررسی مطالبات"
@@ -418,8 +425,8 @@ export function FinanceWorkspace({ state, updateState }: FinanceWorkspaceProps) 
           >
             <p className="text-micro text-text-secondary mb-2">
               {hasEstimate
-                ? `تخمینی: مانده دفتری هر مشتری از آخرین فاکتور به عقب پوشش داده می‌شود؛ تخصیص CRM استفاده نشده.${agingEstimate.unattributed > 0 ? ` مبلغ بدون فاکتور/سررسید مرتبط (خارج از بازه‌ها): ${agingEstimate.unattributed.toLocaleString('fa-IR')} ریال.` : ''}`
-                : ledgerReceivables.kind === 'OK' && ledgerReceivables.debtorCount > 0 ? 'مانده بدهکار دفتری هست ولی فاکتور ERP قابل‌انتساب برای این مشتریان در دسترس نیست.' : 'نامشخص: مشتری دارای مانده بدهکار در دفتر مالی نیست یا گردش مالی هنوز دریافت نشده است.'}
+                ? `تخمینی: مانده دفتری هر مشتری از آخرین فاکتور به عقب پوشش داده می‌شود؛ تخصیص سامانهٔ ارتباط با مشتری استفاده نشده.${agingEstimate.unattributed > 0 ? ` مبلغ بدون فاکتور/سررسید مرتبط (خارج از بازه‌ها): ${formatNumber(agingEstimate.unattributed)} ریال.` : ''}`
+                : ledgerReceivables.kind === 'OK' && ledgerReceivables.debtorCount > 0 ? 'مانده بدهکار دفتری هست ولی فاکتور سامانه مالی قابل‌انتساب برای این مشتریان در دسترس نیست.' : 'نامشخص: مشتری دارای مانده بدهکار در دفتر مالی نیست یا گردش مالی هنوز دریافت نشده است.'}
             </p>
             {agingEstimate.customers.length > 0 && (
               <div className="space-y-2 mb-3" data-testid="aging-customer-detail">
@@ -436,7 +443,7 @@ export function FinanceWorkspace({ state, updateState }: FinanceWorkspaceProps) 
                           <span className="font-mono">{formatNumber(c.covered)} از {formatNumber(c.invoiceTotal)}</span>
                         </li>
                       ))}
-                      {cust.covered.length === 0 && <li className="text-micro text-text-secondary">فاکتور ERP برای این مشتری موجود نیست</li>}
+                      {cust.covered.length === 0 && <li className="text-micro text-text-secondary">فاکتور سامانه مالی برای این مشتری موجود نیست</li>}
                       {cust.unattributed > 0 && cust.covered.length > 0 && <li className="text-micro text-warning">{formatNumber(cust.unattributed)} ریال بدون فاکتور یا سررسید معتبر</li>}
                     </ul>
                   </div>
@@ -626,7 +633,7 @@ export function FinanceWorkspace({ state, updateState }: FinanceWorkspaceProps) 
                   <div className="text-xs font-bold text-text-main">{exp.title || exp.category || exp.id}</div>
                   <div className="text-mini text-text-secondary mt-0.5">وضعیت: {getPersianStatusLabel(exp.status)}</div>
                 </div>
-                <div className="text-xs font-bold text-text-main font-mono">{Number(exp.amount || 0).toLocaleString('fa-IR')} ریال</div>
+                <div className="text-xs font-bold text-text-main font-mono">{exp.amount == null || String(exp.amount).trim() === '' || !Number.isFinite(Number(exp.amount)) ? 'نامشخص' : formatMoney(Number(exp.amount))}</div>
               </div>
             ))}
             {expenses.length === 0 && <div className="text-center text-xs text-text-secondary py-8 bg-surface rounded-xl border border-border">هیچ سندی ثبت نشده است.</div>}
@@ -649,7 +656,7 @@ export function FinanceWorkspace({ state, updateState }: FinanceWorkspaceProps) 
       {/* مودال‌های عملیاتی */}
       {showPaymentOrder && canCreatePaymentOrder && (
         <Modal isOpen onClose={() => setShowPaymentOrder(false)} title="ثبت دستور پرداخت">
-          <p className="mb-3 text-xs text-text-secondary">درخواست در CRM ثبت می‌شود. اجرای پرداخت در سامانه مالی انجام می‌شود.</p>
+          <p className="mb-3 text-xs text-text-secondary">درخواست در سامانهٔ ارتباط با مشتری ثبت می‌شود. اجرای پرداخت در سامانه مالی انجام می‌شود.</p>
           {paymentOrderError && <p role="alert" className="mb-3 text-xs text-danger">{paymentOrderError}</p>}
           <DynamicFormRenderer
             schema={FINANCE_REQUEST_SCHEMA}

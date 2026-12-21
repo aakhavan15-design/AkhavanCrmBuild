@@ -1,8 +1,6 @@
 // F0-16: collection/task aging = ledger balance covered LIFO (newest invoice first); stored invoice balance/status ignored.
 import assert from 'node:assert/strict';
-import { register } from 'node:module';
-register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='jalaali-js') return {url:'data:text/javascript,'+encodeURIComponent('const f=()=>({});export default {toJalaali:f,toGregorian:f,jalaaliMonthLength:()=>30,isValidJalaaliDate:()=>true};export const toJalaali=f,toGregorian=f,jalaaliMonthLength=()=>30;'),shortCircuit:true}; return n(s,c);}`));
-const { evaluateAllCustomerCollections } = await import('../src/services/collectionEngine.ts');
+import { evaluateAllCustomerCollections } from '../src/services/collectionEngine.ts';
 import { buildDetailBalancesResult } from '../src/lib/receivableReconciliation.ts';
 const asOf = new Date('2026-11-08T00:00:00Z');
 const state = {
@@ -14,13 +12,16 @@ const state = {
   ],
   payments: [], paymentAllocations: [], creditNotes: [], cheques: [],
 };
-const ledger = buildDetailBalancesResult([{ detailAccountId: 'c1', subsidiaryCode: '1101', debitAmount: 700, creditAmount: 0 }], 'CLIENT_INDEXEDDB');
+const articles = [{ detailAccountId: 'c1', subsidiaryCode: '1101', debitAmount: 700, creditAmount: 0, status: 'POSTED' }];
+const ledger = buildDetailBalancesResult(articles, 'SQLSERVER_BACKEND');
 const { summary } = evaluateAllCustomerCollections(state, asOf, ledger);
 // بدهی ۷۰۰: I2=۵۰۰ کامل + ۲۰۰ از I1 (وضعیت PAID نادیده)؛ باطل نادیده
 assert.equal(summary.totalUnpaidInvoicesCount, 2);
 assert.equal(summary.totalOverdueAmount, 700);
 assert.equal(summary.receivableSource.authoritative, true);
 assert.equal(summary.receivableSource.estimated, true);
+const local = evaluateAllCustomerCollections(state, asOf, buildDetailBalancesResult(articles, 'CLIENT_INDEXEDDB'));
+assert.equal(local.summary.receivableSource.authoritative, false);
 const none = evaluateAllCustomerCollections(state, asOf, null);
 assert.equal(none.summary.totalOverdueAmount, 0, 'بدون مانده دفتری ⇒ نامشخص، نه عدد فاکتوری');
 assert.equal(none.summary.receivableSource.authoritative, false);

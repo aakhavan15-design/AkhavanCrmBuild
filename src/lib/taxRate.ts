@@ -6,10 +6,22 @@
 export interface TaxProductRef { id?: string; taxRatePercent?: unknown }
 export interface TaxLineRef { productId?: string; lineTotal?: unknown; unitPrice?: unknown; quantity?: unknown }
 
+export function nonnegativeAmount(raw: unknown): number | null {
+  if (typeof raw !== 'number' && (typeof raw !== 'string' || !/^\d+(?:\.\d+)?$/.test(raw.trim()))) return null;
+  const amount = Number(raw);
+  return Number.isFinite(amount) && amount >= 0 && amount <= Number.MAX_SAFE_INTEGER ? amount : null;
+}
+
+export function quoteLineAmount(line: TaxLineRef): number | null {
+  if (line.lineTotal != null && line.lineTotal !== '') return nonnegativeAmount(line.lineTotal);
+  const price = nonnegativeAmount(line.unitPrice);
+  const quantity = nonnegativeAmount(line.quantity);
+  return price === null || quantity === null ? null : nonnegativeAmount(price * quantity);
+}
+
 export function normalizeTaxRate(raw: unknown): number | null {
-  if (raw === undefined || raw === null || String(raw).trim() === '') return null;
-  const n = Number(raw);
-  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+  const rate = nonnegativeAmount(raw);
+  return rate !== null && rate <= 100 ? rate : null;
 }
 
 export function resolveLineTaxRate(product: TaxProductRef | undefined, orgPercent?: unknown): { rate: number | null; source: 'PRODUCT' | 'ORG' | 'UNKNOWN' } {
@@ -28,17 +40,18 @@ export interface QuoteTaxResult {
 
 /** تخفیف کل به‌نسبت مبلغ هر سطر بین سطرها پخش می‌شود؛ مالیات هر سطر با نرخ کالای خودش. */
 export function computeQuoteTax(lines: TaxLineRef[], discountAmount: number, productsById: Map<string, TaxProductRef>, orgPercent?: unknown): QuoteTaxResult {
-  const amounts = lines.map(l => {
-    const t = Number.isFinite(Number(l.lineTotal)) ? Number(l.lineTotal) : Number(l.unitPrice) * Number(l.quantity);
-    return Number.isFinite(t) && t > 0 ? t : 0;
-  });
-  const gross = amounts.reduce((s, a) => s + a, 0);
-  const discount = Math.min(Math.max(0, Number(discountAmount) || 0), gross);
+  const amounts = lines.map(quoteLineAmount);
+  const missing = amounts.filter(amount => amount === null).length;
+  if (missing || nonnegativeAmount(discountAmount) === null) return { amount: null, byRate: [], unknownLines: missing || lines.length };
+  const gross = amounts.reduce<number>((sum, amount) => sum + (amount ?? 0), 0);
+  if (nonnegativeAmount(gross) === null || discountAmount > gross) return { amount: null, byRate: [], unknownLines: lines.length };
+  const discount = discountAmount;
   const groups = new Map<number, number>();
   let unknownLines = 0;
   lines.forEach((l, i) => {
-    if (amounts[i] <= 0) return;
-    const net = gross > 0 ? amounts[i] - discount * (amounts[i] / gross) : 0;
+    const amount = amounts[i];
+    if (amount === null || amount === 0) return;
+    const net = gross > 0 ? amount - discount * (amount / gross) : 0;
     const { rate } = resolveLineTaxRate(l.productId ? productsById.get(l.productId) : undefined, orgPercent);
     if (rate === null) { unknownLines += 1; return; }
     groups.set(rate, (groups.get(rate) || 0) + net);

@@ -20,17 +20,17 @@ export function useWorkflowEngine(state: AppState, updateState: (updater: (draft
       // ارزیابی قوانین اتوماسیون برای رویدادهای تازه (یک‌بار؛ رویدادهای قدیمی‌تر از ۲۴ ساعت بی‌صدا علامت می‌خورند تا انبوه اجرا نشود)
       {
         const nowMs = Date.now();
-        const fresh = (stateRef.current.businessEvents || []).filter((e: Record<string, unknown>) => !e.automationProcessedAt);
+        const fresh = (stateRef.current.businessEvents || []).filter(e => !e.automationProcessedAt);
         if (fresh.length > 0) {
-          const ids = new Set(fresh.map((e: Record<string, unknown>) => e.id));
+          const ids = new Set(fresh.map(e => e.id));
           updateState((draft: AppState) => {
-            (draft.businessEvents || []).forEach((e: Record<string, unknown>) => { if (ids.has(e.id)) e.automationProcessedAt = new Date().toISOString(); });
+            (draft.businessEvents || []).forEach(e => { if (ids.has(e.id)) e.automationProcessedAt = new Date().toISOString(); });
           });
           fresh
-            .filter((e: Record<string, unknown>) => !e.timestamp || nowMs - new Date(e.timestamp).getTime() < 86400000)
-            .forEach((e: Record<string, unknown>) => {
+            .filter(e => !e.timestamp || nowMs - new Date(e.timestamp).getTime() < 86400000)
+            .forEach(e => {
               evaluateAutomations(e, stateRef.current, updateState);
-              triggerAgentHooks({ type: e.type, payload: e.payload }, stateRef.current, updateState); // کلید توقف AI داخل خود تابع بررسی می‌شود
+              triggerAgentHooks(e, stateRef.current, updateState); // کلید توقف AI داخل خود تابع بررسی می‌شود
             });
         }
       }

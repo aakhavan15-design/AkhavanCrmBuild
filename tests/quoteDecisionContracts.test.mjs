@@ -24,9 +24,9 @@ function createHarness(responses) {
     }
   }
   const decide=createQuoteDecisions({sql:{Request,NVarChar:()=>'',UniqueIdentifier:'uuid',Bit:'bit'},run:(_,execute)=>execute({})});
-  return {calls,decide};
+  return {calls,decide:(actor, quoteId, command, access={cost:true,sales:true})=>decide(actor,quoteId,command,access)};
 }
-const stored=value=>({JsonDoc:JSON.stringify(value)});
+const stored=value=>({JsonDoc:JSON.stringify(value),recordVersion:'1'});
 
 test('decision input accepts known workflow actions with an ISO revision',()=>{
   assert.ok(input);
@@ -74,4 +74,20 @@ test('shared sync cannot create an approved quote or change a stored decision',(
   assert.match(server,/quotes\/:id\/decision',authenticate,requireSignedSession/);
   const workspace=readFileSync(new URL('../src/components/QuotesWorkspace.tsx',import.meta.url),'utf8');
   assert.match(workspace,/await provider.decideQuote[\s\S]*?receipt.quote\?\.id[\s\S]*?acknowledgeRecord\('quotes',receipt.quote,activeQuote\)/);
+});
+
+test('a restricted reviewer decides the version shown and receives a scoped receipt', async () => {
+  const { readableQuote } = await import('../server/quoteReferenceFields.mjs');
+  const access = { sales: true, cost: false };
+  const original = { ...quote, marginPercent: 20, lines: [{ id:'one', productId:'p', unitPrice:100, costPrice:80 }] };
+  const shown = readableQuote(original, access, '1');
+  const command = { ...input, expectedBasis:await quoteDecisionBasis(shown) };
+  const { calls, decide } = createHarness([[stored(original)],[],[]]);
+  const result = await decide(auth,id,command,access);
+  assert.equal(result.quote.status,'APPROVED');
+  assert.equal(result.quote.erpReviewVersion,'2');
+  assert.equal(result.quote.lines[0].costPrice,undefined);
+  assert.equal(JSON.parse(calls[2].params.json).lines[0].costPrice,80);
+  const stale = createHarness([[{...stored(original),recordVersion:'2'}],[]]);
+  assert.equal((await stale.decide(auth,id,command,access)).status,409);
 });

@@ -32,6 +32,6 @@ test('F2-03: InventoryTab identifies sample rows and exposes no product write co
   const section = invTab.slice(invTab.indexOf('InventoryTab'), invTab.indexOf('PurchasingTab'));
   assert.match(section, /product\.source === 'LOCAL_TEST'/);
   assert.match(section, /آزمایشی/);
-  assert.match(section, /تازگی اتصال ERP راستی‌آزمایی نشده است/);
+  assert.match(section, /تازگی اتصال سامانه مالی راستی‌آزمایی نشده است/);
   assert.doesNotMatch(section, /updateState|type="submit"/);
 });

@@ -53,7 +53,10 @@ export class StateSyncEngine {
 
   getStatus(): SyncStatus { return this.status; }
   hasSnapshot(): boolean { return this.hydrated; }
-  isRecordAcknowledged(collection: string, id: string): boolean { return this.index.collections[collection]?.has(id) ?? false; }
+  isRecordAcknowledged(collection: string, id: string, version?: object): boolean {
+    const storedHash = this.index.collections[collection]?.get(id);
+    return storedHash !== undefined && (!version || storedHash === hashRecord(version));
+  }
 
   /** Adopt an authoritative API receipt without sending the same write through state sync. */
   acknowledgeRecord(collection: string, record: Record<string,unknown>, before?: Record<string,unknown>): boolean {
