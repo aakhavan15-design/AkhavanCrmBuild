@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
+import { ERP_REFERENCE_READS } from './erpProductReference.mjs';
 import { createEntityService, FileEntityDriver, MssqlEntityDriver, MemoryEntityDriver } from './entityStore.mjs';
 import { createAccountDirectory } from './accountDirectory.mjs';
 import { createErpVisitRouteReader } from './erpVisitRouteReads.mjs';
@@ -657,7 +658,10 @@ app.get('/api/v1/ledger/credit-notes', authenticate, requirePermission('finance.
   res.json(projectCreditNoteEvidence(result.recordset));
 }));
 
-app.get('/api/v1/inventory/fifo/valuation', authenticate, requirePermission('finance.view', { organizationWide: true }), wrap(async (req, res) => {
+const requireErpField = field => requirePermission(ERP_REFERENCE_READS[field], { organizationWide: true });
+
+app.get('/api/v1/inventory/fifo/valuation', authenticate, requirePermission('finance.view', { organizationWide: true }),
+  requireErpField('stock'), requireErpField('value'), wrap(async (req, res) => {
   if (entityDriverKind !== 'mssql') return bad(req, res, 503, 'FIFO_SOURCE_UNAVAILABLE', 'ارزش‌گذاری FIFO در دسترس نیست.');
   const result = await withTenantContext(req.auth, transaction => new sql.Request(transaction)
     .input('tenantId', sql.UniqueIdentifier, req.auth.tenantId)
@@ -675,7 +679,8 @@ app.get('/api/v1/inventory/fifo/valuation', authenticate, requirePermission('fin
   res.json({ status: items.length ? 'AVAILABLE' : 'EMPTY', items, hasMore: result.recordset.length > items.length });
 }));
 
-app.get('/api/v1/inventory/fifo/layers', authenticate, requirePermission('finance.view', { organizationWide: true }), wrap(async (req, res) => {
+app.get('/api/v1/inventory/fifo/layers', authenticate, requirePermission('finance.view', { organizationWide: true }),
+  requireErpField('stock'), requireErpField('value'), requireErpField('cost'), wrap(async (req, res) => {
   if (entityDriverKind !== 'mssql') return bad(req, res, 503, 'FIFO_SOURCE_UNAVAILABLE', 'ریز لایه‌های موجودی در دسترس نیست.');
   const { runId, warehouseId, after = '0', activity = 'inbound' } = req.query;
   if (!['inbound', 'withdrawals'].includes(activity) || typeof runId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(runId) ||
@@ -712,7 +717,8 @@ app.get('/api/v1/inventory/fifo/layers', authenticate, requirePermission('financ
     next: result.recordset.length > items.length ? (withdrawals ? items.at(-1).consumptionNo : items.at(-1).layerNo) : null });
 }));
 
-app.get('/api/v1/inventory/fifo/sales/:documentId/cogs', authenticate, requirePermission('finance.view', { organizationWide: true }), wrap(async (req, res) => {
+app.get('/api/v1/inventory/fifo/sales/:documentId/cogs', authenticate, requirePermission('finance.view', { organizationWide: true }),
+  requireErpField('cost'), wrap(async (req, res) => {
   if (entityDriverKind !== 'mssql') return bad(req, res, 503, 'FIFO_SOURCE_UNAVAILABLE', 'برداشت‌های ثبت‌شدهٔ سند در دسترس نیست.');
   const { documentId } = req.params;
   const { source, periodStart } = req.query;
@@ -744,6 +750,7 @@ app.get('/api/v1/inventory/fifo/sales/:documentId/cogs', authenticate, requirePe
 
 const readInvoiceFifoEvidence = createInvoiceFifoEvidence({ sql, run: withTenantContext });
 app.get('/api/v1/finance/invoices/:id/fifo', authenticate, requirePermission('finance.view', { organizationWide: true }),
+  requireErpField('cost'),
   wrap(async (req, res) => {
     if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(req.params.id)) {
       return bad(req, res, 400, 'INVALID_INVOICE', 'شناسهٔ فاکتور معتبر نیست.');
@@ -1070,7 +1077,12 @@ app.get('/api/v1/finance/money-intelligence', authenticate, requirePermission('f
     }
     const filter = parseMoneyReportQuery(req.query);
     if (!filter) return bad(req, res, 400, 'INVALID_MONEY_FILTER', 'بازه یا فیلتر گزارش معتبر نیست.');
-    res.json(await readMoneyIntelligence(req.auth, filter));
+    const inventoryValueAllowed = await hasSqlPermission(req.auth, ERP_REFERENCE_READS.value, { organizationWide: true });
+    if (filter.mode === 'fifo' && (!inventoryValueAllowed ||
+        !await hasSqlPermission(req.auth, ERP_REFERENCE_READS.stock, { organizationWide: true }))) {
+      return bad(req, res, 403, 'FORBIDDEN', 'مجوز مشاهدهٔ مقدار و ارزش موجودی لازم است.');
+    }
+    res.json(await readMoneyIntelligence(req.auth, filter, { inventoryValueAllowed }));
   }));
 
 const readJournalCoverage = createJournalCoverageReader({ sql, run: withTenantContext });

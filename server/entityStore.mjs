@@ -3,7 +3,7 @@
 // data is always persisted, and `profile()` reports which typed columns the product actually needs next.
 // Drivers: memory (tests), file (local dev without SQL Server), mssql (production, RLS via SESSION_CONTEXT).
 import fs from 'node:fs';
-import { projectCatalogProduct } from './catalogProjection.mjs';
+import { ERP_REFERENCE_READS, erpReferenceAccess, projectErpCost, projectErpProduct, projectStockMovement } from './erpProductReference.mjs';
 import { collectionReceiptMatchesSql } from './collectionReceiptEvidence.mjs';
 import { CHAT_COLLECTIONS, isConversationMember, canChangeConversation, canChangeConversationMessage } from './conversationScope.mjs';
 import path from 'node:path';
@@ -586,7 +586,7 @@ export function createEntityService({ driver, registry, hasPermission, excludeFi
     const memo = new Map();
     return async (name) => {
       const code = policyOf(name, registry).read;
-      if (!memo.has(code)) memo.set(code, await can(auth, code, { organizationWide: code === 'catalog.cost.view' }));
+      if (!memo.has(code)) memo.set(code, await can(auth, code, { organizationWide: Object.values(ERP_REFERENCE_READS).includes(code) }));
       return memo.get(code);
     };
   };
@@ -627,6 +627,8 @@ export function createEntityService({ driver, registry, hasPermission, excludeFi
       for (const name of includeEmptyCollections) storedCollections[name] ??= [];
       if (driver.kind === 'mssql') for (const name of PRIVATE_PERSONNEL_COLLECTIONS) storedCollections[name] ??= [];
     }
+    let referenceAccess;
+    let fullImportAccess;
     for (const [name, list] of Object.entries(storedCollections)) {
       if (isRegisteredCollection(name) && collectionNames.get(name.toLowerCase()) !== name) {
         hidden.push(name);
@@ -637,11 +639,15 @@ export function createEntityService({ driver, registry, hasPermission, excludeFi
           ? list.filter(row => row.scopeType === 'USER' && (row.scopeId ?? row.userId) === auth.userId && (!row.userId || row.userId === auth.userId))
           : list;
         const rows = excludeFixtures ? visible.filter(row => !isMarkedFixture(row, recordId(row, name, registry))) : visible;
-        if (name === 'externalProducts' && rows.length && !await canRead('productCosts')) {
-          const salesPrices = await can(auth, 'quotes.view') || await can(auth, 'quotes.create') || await can(auth, 'finance.view');
-          collections[name] = rows.map(row => projectCatalogProduct(row, salesPrices));
-        } else {
-          collections[name] = rows;
+        collections[name] = rows;
+        if (rows.length && ['externalProducts', 'productCosts', 'stockMovements'].includes(name)) {
+          referenceAccess ??= await erpReferenceAccess(code => can(auth, code, { organizationWide: true }));
+          fullImportAccess ??= Object.values(referenceAccess).every(Boolean) && await can(auth, 'erp.mirror.import', { organizationWide: true });
+          if (!fullImportAccess) {
+            if (name === 'externalProducts') collections[name] = rows.map(row => projectErpProduct(row, referenceAccess));
+            if (name === 'productCosts') collections[name] = rows.map(projectErpCost);
+            if (name === 'stockMovements') collections[name] = rows.map(row => projectStockMovement(row, referenceAccess));
+          }
         }
       } else hidden.push(name);
     }
@@ -667,9 +673,13 @@ export function createEntityService({ driver, registry, hasPermission, excludeFi
     const privateNames = new Map(['groups', 'messages', 'attachments', 'collectionPromises', 'erpVisitRoutes', 'erpVisitTours', 'erpVisitRouteCustomers', 'erpVisitRouteStaff', 'erpVisitNoOrderReasons', 'erpVisitEvents', 'erpSalesRepGpsLogs', ...PRIVATE_PERSONNEL_COLLECTIONS, ...COMMERCIAL_COLLECTIONS, ...SALES_POLICY_COLLECTIONS]
       .map(name => [name.toLowerCase(), name]));
     const canonical = name => (collectionNames.get(name.toLowerCase()) ?? privateNames.get(name.toLowerCase()) ?? name) === name;
+    let mayImportReference;
     const canWrite = async (name) => {
-      // A filtered catalog row cannot safely replace the complete ERP record.
-      if (name === 'externalProducts' && !await can(auth, 'catalog.cost.view', { organizationWide: true })) return false;
+      if (['externalProducts', 'productCosts', 'stockMovements'].includes(name)) {
+        mayImportReference ??= await can(auth, 'erp.mirror.import', { organizationWide: true }) &&
+          Object.values(await erpReferenceAccess(code => can(auth, code, { organizationWide: true }))).every(Boolean);
+        return mayImportReference;
+      }
       const code = policyOf(name, registry).write;
       const organizationWide = isSalesPolicy(name);
       const key = organizationWide ? `${code}:org` : code;

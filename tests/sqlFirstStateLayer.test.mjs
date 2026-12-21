@@ -728,23 +728,37 @@ test('legacy singleton collections cannot override scoped rows or change stored 
   assert.equal((await service.sync(auth, { singletons: { Invoices: [] } })).rejected[0].reason, 'INVALID_SINGLETON');
 });
 
-test('catalog projection preserves authorized sale classes and isolates ERP cost evidence', async () => {
+test('ERP reference snapshots enforce each organizational field permission independently', async () => {
   const driver = new MemoryEntityDriver();
-  const product = { id: 'item', sku: 'A', basePrice: 100, costPrice: 75, rawImport: { unitCost: 75 },
+  const product = { id: 'item', sku: 'A', basePrice: 100, costPrice: 75, stock: 10, rawImport: { unitCost: 75 },
     inventoryValueFifo: 750, priceClasses: { PRICE_CLASS_1: { unitPrice: 100, label: 'عادی', unitCost: 75 } } };
+  const cost = { id: 'cost', unitCost: 75, rawImport: { stock: 10 } };
+  const movement = { id: 'move', qty: 10, unitCost: 75, totalCost: 750 };
   const importer = createEntityService({ registry, driver, hasPermission: allow });
-  const saved = await importer.sync(auth, { upserts: { externalProducts: [product], productCosts: [{ id: 'cost', amount: 75 }] } });
-  assert.equal(saved.upserted, 2);
-  const reader = (...codes) => createEntityService({ registry, driver, hasPermission: async (_, code, scope) =>
-    codes.includes(code) && (code !== 'catalog.cost.view' || scope?.organizationWide === true) });
-  const sales = reader('quotes.view', 'settings.manage');
-  const snapshot = await sales.snapshot(auth);
-  assert.deepEqual(snapshot.collections.externalProducts[0], { id: 'item', sku: 'A', basePrice: 100,
-    priceClasses: { PRICE_CLASS_1: { unitPrice: 100, label: 'عادی' } } });
-  assert.equal(snapshot.collections.productCosts, undefined);
-  assert.deepEqual((await reader().snapshot(auth)).collections.externalProducts, [{ id: 'item', sku: 'A' }]);
-  assert.equal((await sales.sync(auth, { upserts: { externalProducts: snapshot.collections.externalProducts } })).upserted, 0);
-  const financial = await reader('catalog.cost.view').snapshot(auth);
-  assert.deepEqual(financial.collections.externalProducts, [product]);
-  assert.equal(financial.collections.productCosts[0].amount, 75);
+  const saved = await importer.sync(auth, { upserts: { externalProducts: [product], productCosts: [cost], stockMovements: [movement] } });
+  assert.equal(saved.upserted, 3);
+  const permissions = ['erp.product.sale_price.view','erp.product.purchase_cost.view','erp.inventory.quantity.view','erp.inventory.value.view'];
+  for (let mask = 0; mask < 16; mask++) {
+    const grants = permissions.filter((_, i) => mask & (1 << i));
+    const service = createEntityService({ registry, driver, hasPermission: async (_, code, scope) =>
+      ['settings.manage', 'quotes.view', 'finance.view', 'catalog.cost.view'].includes(code) ||
+      (grants.includes(code) && scope?.organizationWide === true) });
+    const { collections } = await service.snapshot(auth);
+    const [row] = collections.externalProducts;
+    assert.equal(row.sku, 'A');
+    assert.equal(row.basePrice, mask & 1 ? 100 : undefined);
+    assert.equal(row.costPrice, mask & 2 ? 75 : undefined);
+    assert.equal(row.stock, mask & 4 ? 10 : undefined);
+    assert.equal(row.inventoryValueFifo, mask & 8 ? 750 : undefined);
+    assert.equal(row.rawImport, undefined);
+    assert.deepEqual(row.priceClasses, mask & 1 ? { PRICE_CLASS_1: { unitPrice: 100, label: 'عادی' } } : undefined);
+    assert.deepEqual(collections.productCosts, mask & 2 ? [{ id: 'cost', unitCost: 75 }] : undefined);
+    assert.equal(collections.stockMovements?.[0].qty, mask & 4 ? 10 : undefined);
+    assert.equal(collections.stockMovements?.[0].unitCost, (mask & 6) === 6 ? 75 : undefined);
+    assert.equal(collections.stockMovements?.[0].totalCost, (mask & 12) === 12 ? 750 : undefined);
+    const change = await service.sync(auth, { upserts: { externalProducts: [row] }, deletes: { productCosts: ['cost'] } });
+    assert.equal(change.upserted, 0);
+    assert.equal(change.deleted, 0);
+  }
+  assert.deepEqual((await importer.snapshot(auth)).collections.externalProducts, [product]);
 });
