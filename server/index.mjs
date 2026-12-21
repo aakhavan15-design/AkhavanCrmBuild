@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
-import { ERP_REFERENCE_READS } from './erpProductReference.mjs';
+import { ERP_REFERENCE_READS, erpReferenceAccess } from './erpProductReference.mjs';
 import { createEntityService, FileEntityDriver, MssqlEntityDriver, MemoryEntityDriver } from './entityStore.mjs';
 import { createAccountDirectory } from './accountDirectory.mjs';
 import { createErpVisitRouteReader } from './erpVisitRouteReads.mjs';
@@ -1218,7 +1218,8 @@ app.post('/api/v1/quotes/:id/decision',authenticate,requireSignedSession,guardEn
   if (entityDriverKind!=='mssql') return bad(req,res,503,'QUOTE_DECISION_UNAVAILABLE','ثبت تصمیم فروش به پایگاه مرکزی نیاز دارد.');
   const input=quoteDecisionInput(req.body);
   if (!input || !req.params.id || req.params.id.length>200) return bad(req,res,400,'INVALID_QUOTE_DECISION','تصمیم یا نسخهٔ پیش‌فاکتور معتبر نیست.');
-  const result=await decideQuote(req.auth,req.params.id,input);
+  const access = await erpReferenceAccess(code => hasSqlPermission(req.auth, code, { organizationWide: true }));
+  const result=await decideQuote(req.auth,req.params.id,input,access);
   if (!result.quote) return bad(req,res,result.status,'QUOTE_DECISION_REJECTED',result.message);
   res.json(result);
 }));

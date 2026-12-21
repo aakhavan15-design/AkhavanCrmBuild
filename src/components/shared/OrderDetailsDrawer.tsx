@@ -352,7 +352,7 @@ export function OrderDetailsDrawer({
                 <div className="pt-2 border-t border-border/60 flex justify-between items-center text-caption text-text-secondary">
                   <span>وضعیت سودآوری و بهای تمام‌شده:</span>
                   <span className="font-bold text-text-main">
-                    مارجین: {quote.marginPercent ?? 0}٪ ({quote.marginCompleteness === 'KNOWN' ? 'محاسبه کامل' : 'تقریبی'})
+                    حاشیه سود: {quote.marginCompleteness === 'KNOWN' && Number.isFinite(quote.marginPercent) ? formatNumber(quote.marginPercent) + '٪' : 'نامشخص'}
                   </span>
                 </div>
               </div>

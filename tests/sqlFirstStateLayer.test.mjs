@@ -762,3 +762,27 @@ test('ERP reference snapshots enforce each organizational field permission indep
   }
   assert.deepEqual((await importer.snapshot(auth)).collections.externalProducts, [product]);
 });
+
+test('a scoped quote edit preserves confidential ERP evidence without echoing it', async () => {
+  const driver = new MemoryEntityDriver();
+  const writer = createEntityService({ driver, registry, hasPermission:allow });
+  const seller = createEntityService({ driver, registry, hasPermission:async (_, code) =>
+    ['quotes.view','quotes.create','erp.product.sale_price.view'].includes(code) });
+  const quote = {id:'offer',status:'DRAFT',totalAmount:100,marginPercent:25,marginCompleteness:'KNOWN',
+    pricingSnapshot:{productCosts:{p:75}},lines:[{id:'line',productId:'p',unitPrice:100,costPrice:75}]};
+  assert.equal((await writer.sync(auth,{upserts:{quotes:[quote]}})).upserted,1);
+  const [shown] = (await seller.snapshot(auth)).collections.quotes;
+  assert.equal(shown.erpReviewVersion,'1');
+  assert.equal(shown.lines[0].costPrice,undefined);
+  assert.equal(shown.pricingSnapshot.productCosts,undefined);
+  assert.equal(shown.marginPercent,undefined);
+  shown.notes = 'پیگیری';
+  shown.lines[0].costPrice = 1;
+  assert.equal((await seller.sync(auth,{upserts:{quotes:[shown]}})).upserted,1);
+  const [saved] = (await writer.snapshot(auth)).collections.quotes;
+  assert.equal(saved.lines[0].costPrice,75);
+  assert.equal(saved.pricingSnapshot.productCosts.p,75);
+  assert.equal(saved.marginPercent,25);
+  assert.equal(saved.notes,'پیگیری');
+  assert.equal(saved.erpReviewVersion,undefined);
+});

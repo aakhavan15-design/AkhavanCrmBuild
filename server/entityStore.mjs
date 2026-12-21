@@ -7,6 +7,7 @@ import { ERP_REFERENCE_READS, erpReferenceAccess, projectErpCost, projectErpProd
 import { collectionReceiptMatchesSql } from './collectionReceiptEvidence.mjs';
 import { CHAT_COLLECTIONS, isConversationMember, canChangeConversation, canChangeConversationMessage } from './conversationScope.mjs';
 import path from 'node:path';
+import { readableQuote, storedQuoteVersion, writableQuote } from './quoteReferenceFields.mjs';
 import {
   splitState, policyOf, recordId, classify, isMarkedFixture, checkIntegrity, profileCollections, SINGLETON_PREFIX,
   PAYROLL_COLLECTIONS, PRIVATE_PERSONNEL_COLLECTIONS,
@@ -86,7 +87,11 @@ export class MemoryEntityDriver {
     for (const row of t.rows.values()) {
       if (row.deleted) continue;
       if (row.collection === SINGLETON_PREFIX) singletons[row.id] = row.json;
-      else (collections[row.collection] ||= []).push(row.json);
+      else {
+        const record = structuredClone(row.json);
+        if (row.collection === 'quotes' && record) Object.defineProperty(record, storedQuoteVersion, { value: row.version });
+        (collections[row.collection] ||= []).push(record);
+      }
     }
     return { collections, singletons, version: t.version };
   }
@@ -100,7 +105,12 @@ export class MemoryEntityDriver {
       t.rows.set(key, { collection, id, json: structuredClone(json), deleted: false, version: (prev?.version || 0) + 1, updatedAt: stamp, updatedBy: userId });
       upserted++;
     };
-    for (const [name, list] of Object.entries(change.upserts || {})) for (const rec of list) put(name, rec.__id, rec.json);
+    for (const [name, list] of Object.entries(change.upserts || {})) for (const rec of list) {
+      const previous = t.rows.get(name + '\u0000' + rec.__id);
+      const document = name === 'quotes' && change.quoteAccess
+        ? writableQuote(rec.json, previous && !previous.deleted ? previous.json : null, change.quoteAccess) : rec.json;
+      put(name, rec.__id, document);
+    }
     for (const [key, value] of Object.entries(change.singletons || {})) put(SINGLETON_PREFIX, key, value);
     for (const [name, ids] of Object.entries(change.deletes || {})) for (const id of ids) {
       const row = t.rows.get(`${name}\u0000${id}`);
@@ -152,7 +162,7 @@ export class MssqlEntityDriver {
           FROM sync.EntityStore AS record
           WHERE record.TenantId=@tenantId AND record.IsDeleted=0
             AND record.CollectionName IN(N'groups',N'messages') AND ${conversationMemberSql}
-          ORDER BY CreatedAtUtc,EntityId;` : `SELECT record.CollectionName, record.EntityId,
+          ORDER BY CreatedAtUtc,EntityId;` : `SELECT record.CollectionName, record.EntityId, CONVERT(varchar(20),record.Version) AS recordVersion,
           CASE WHEN record.CollectionName=N'collectionPromises'
             AND JSON_VALUE(record.JsonDoc,'$.receiptEvidence.id') IS NOT NULL
             AND NOT EXISTS (SELECT 1 FROM crm.PaymentMirror AS payment
@@ -223,6 +233,7 @@ export class MssqlEntityDriver {
       const collections = {}, singletons = {};
       for (const row of rows) {
         const json = JSON.parse(row.JsonDoc);
+        if (row.CollectionName === 'quotes') Object.defineProperty(json, storedQuoteVersion, { value: row.recordVersion });
         if (row.CollectionName === SINGLETON_PREFIX) singletons[row.EntityId] = json;
         else (collections[row.CollectionName] ||= []).push(json);
       }
@@ -272,6 +283,19 @@ export class MssqlEntityDriver {
       for (const partition of partitions) {
         for (let at = 0; at < partition.length; at += 400) {
           let chunk = partition.slice(at, at + 400);
+          const quoteRows = chunk.filter(row => row.c === 'quotes' && !row.d);
+          if (quoteRows.length && change.quoteAccess && (!change.quoteAccess.cost || !change.quoteAccess.sales)) {
+            const records = await new sql.Request(tx).input('tenantId', sql.UniqueIdentifier, tenantId)
+              .input('ids', sql.NVarChar(sql.MAX), JSON.stringify(quoteRows.map(row => row.i)))
+              .query(`SELECT CONVERT(int, ids.[key]) AS rowIndex, q.JsonDoc
+                FROM OPENJSON(@ids) ids
+                JOIN sync.EntityStore q WITH(UPDLOCK,HOLDLOCK) ON q.EntityId=ids.value
+                WHERE q.TenantId=@tenantId AND q.CollectionName=N'quotes' AND q.IsDeleted=0`);
+            const previous = new Map(records.recordset.map(record => [record.rowIndex, JSON.parse(record.JsonDoc)]));
+            for (const [index, row] of quoteRows.entries()) {
+              row.j = JSON.stringify(writableQuote(JSON.parse(row.j), previous.get(index), change.quoteAccess));
+            }
+          }
           const taskNotices = chunk.flatMap((row, index) => row.c.toLowerCase() === 'notifications'
             && row.i.toLowerCase().startsWith(taskNoticePrefix) ? [{ ...row, index }] : []);
           if (taskNotices.length) {
@@ -640,6 +664,10 @@ export function createEntityService({ driver, registry, hasPermission, excludeFi
           : list;
         const rows = excludeFixtures ? visible.filter(row => !isMarkedFixture(row, recordId(row, name, registry))) : visible;
         collections[name] = rows;
+        if (name === 'quotes' && rows.length) {
+          referenceAccess ??= await erpReferenceAccess(code => can(auth, code, { organizationWide: true }));
+          collections[name] = rows.map(row => readableQuote(row, referenceAccess, row[storedQuoteVersion]));
+        }
         if (rows.length && ['externalProducts', 'productCosts', 'stockMovements'].includes(name)) {
           referenceAccess ??= await erpReferenceAccess(code => can(auth, code, { organizationWide: true }));
           fullImportAccess ??= Object.values(referenceAccess).every(Boolean) && await can(auth, 'erp.mirror.import', { organizationWide: true });
@@ -711,7 +739,8 @@ export function createEntityService({ driver, registry, hasPermission, excludeFi
         }
         if (excludeFixtures && isMarkedFixture(rec, id)) { rejected.push({ collection: name, id, reason: 'TEST_DATA_FORBIDDEN' }); continue; }
         if (bytes(rec) > LIMITS.maxRecordBytes) { rejected.push({ collection: name, id, reason: 'RECORD_TOO_LARGE' }); continue; }
-        (upserts[name] ||= []).push({ __id: id, json: rec }); total++;
+        const json = name === 'quotes' ? Object.fromEntries(Object.entries(rec).filter(([key]) => key !== 'erpReviewVersion')) : rec;
+        (upserts[name] ||= []).push({ __id: id, json }); total++;
       }
     }
     for (const [name, ids] of Object.entries(allowDeletes ? (change?.deletes || {}) : {})) {
@@ -739,7 +768,8 @@ export function createEntityService({ driver, registry, hasPermission, excludeFi
       singletons[key] = value; total++;
     }
     if (total > LIMITS.maxChangeRecords) return { ok: false, error: 'CHANGE_TOO_LARGE', limit: LIMITS.maxChangeRecords };
-    const result = total ? await driver.apply(auth.tenantId, auth.userId, { upserts, deletes, singletons }) : { upserted: 0, deleted: 0, serverVersion: (await driver.load(auth.tenantId, auth.userId)).version };
+    const quoteAccess = upserts.quotes?.length ? await erpReferenceAccess(code => can(auth, code, { organizationWide: true })) : undefined;
+    const result = total ? await driver.apply(auth.tenantId, auth.userId, { upserts, deletes, singletons, quoteAccess }) : { upserted: 0, deleted: 0, serverVersion: (await driver.load(auth.tenantId, auth.userId)).version };
     return { ok: true, ...result, rejected: [...rejected, ...(result.rejected || [])] };
   }
 
