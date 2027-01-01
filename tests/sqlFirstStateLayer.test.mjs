@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import {
   classify, recordId, splitState, buildHashIndex, diffAgainstIndex, applyToIndex, mergeSnapshot, checkIntegrity, profileCollections,
   PRIVATE_PERSONNEL_COLLECTIONS, stripPrivatePersonnel,
@@ -391,16 +393,19 @@ test('managed task notices are visible by current request scope and only the rec
   assert.deepEqual(result.rejected.map(row => row.id), ['task-update-fabricated', noticeId]);
 });
 
-test('file driver persists across restarts', async () => {
-  const file = new URL('../.tmp-entity-test.json', import.meta.url).pathname;
-  fs.rmSync(file, { force: true });
+test('file driver persists across restarts', async t => {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'akhavan-store-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'state.json');
   const d1 = new FileEntityDriver(file);
   const s1 = createEntityService({ driver: d1, registry, hasPermission: allow });
   await s1.sync(auth, { upserts: { tasks: [{ id: 't1', title: 'ماندگار' }] } });
   d1.flush();
   const s2 = createEntityService({ driver: new FileEntityDriver(file), registry, hasPermission: allow });
   assert.equal((await s2.snapshot(auth)).collections.tasks[0].title, 'ماندگار');
-  fs.rmSync(file, { force: true });
+  fs.unlinkSync(file);
+  await new Promise(resolve => setTimeout(resolve, 300));
+  assert.equal(fs.existsSync(file), false);
 });
 
 /** Provider that talks to the real entity service, like HttpBackendDataProvider talks to the real server. */

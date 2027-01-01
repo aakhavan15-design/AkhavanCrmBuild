@@ -138,10 +138,12 @@ export class FileEntityDriver extends MemoryEntityDriver {
   }
   _flushSoon() {
     if (this._timer) return;
-    this._timer = setTimeout(() => { this._timer = null; this.flush(); }, 250);
+    this._timer = setTimeout(() => this.flush(), 250);
     this._timer.unref?.();
   }
   flush() {
+    clearTimeout(this._timer);
+    this._timer = null;
     const dump = { savedAt: now(), tenants: Object.fromEntries([...this.tenants].map(([k, v]) => [k, { version: v.version, rows: [...v.rows] }])) };
     fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
     const tmp = `${this.filePath}.tmp`;

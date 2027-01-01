@@ -1,0 +1,1910 @@
+[
+  {
+    "width": 390,
+    "path": "/workspace/home",
+    "errors": [],
+    "actual": "/workspace/home",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/workspace/master",
+    "errors": [],
+    "actual": "/workspace/master",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/workspace/sales",
+    "errors": [],
+    "actual": "/workspace/sales",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/workspace/commerce",
+    "errors": [],
+    "actual": "/workspace/commerce",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/workspace/procurement",
+    "errors": [],
+    "actual": "/workspace/procurement",
+    "title": "خرید و تأمین",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/workspace/finance",
+    "errors": [],
+    "actual": "/workspace/finance",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/workspace/hr",
+    "errors": [],
+    "actual": "/workspace/hr",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/workspace/organization",
+    "errors": [],
+    "actual": "/workspace/organization",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/dashboard",
+    "errors": [],
+    "actual": "/dashboard",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/command",
+    "errors": [],
+    "actual": "/command",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/audit?module=home",
+    "errors": [],
+    "actual": "/audit?module=home",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/tasks",
+    "errors": [],
+    "actual": "/tasks",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/internal_automation",
+    "errors": [],
+    "actual": "/internal_automation",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/calendar",
+    "errors": [],
+    "actual": "/calendar",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/calendar?tab=meetings",
+    "errors": [],
+    "actual": "/calendar?tab=meetings",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/groups",
+    "errors": [],
+    "actual": "/groups",
+    "title": "",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/activities",
+    "errors": [],
+    "actual": "/activities",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/sync-center",
+    "errors": [],
+    "actual": "/sync-center",
+    "title": "مرکز داده و همگام‌سازی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/audit?module=organization",
+    "errors": [],
+    "actual": "/audit?module=organization",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=org",
+    "errors": [],
+    "actual": "/definitions?tab=org",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=users",
+    "errors": [],
+    "actual": "/definitions?tab=users",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=users&sub=permissions",
+    "errors": [],
+    "actual": "/definitions?tab=users&sub=permissions",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=groups",
+    "errors": [],
+    "actual": "/definitions?tab=groups",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=personnel",
+    "errors": [],
+    "actual": "/definitions?tab=personnel",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=price-classes",
+    "errors": [],
+    "actual": "/definitions?tab=price-classes",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=products",
+    "errors": [],
+    "actual": "/definitions?tab=products",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=customers",
+    "errors": [],
+    "actual": "/definitions?tab=customers",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/marketing",
+    "errors": [],
+    "actual": "/marketing",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=geo",
+    "errors": [],
+    "actual": "/definitions?tab=geo",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=finance-codes",
+    "errors": [],
+    "actual": "/definitions?tab=finance-codes",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/accounts",
+    "errors": [],
+    "actual": "/accounts",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations?tab=credit",
+    "errors": [],
+    "actual": "/operations?tab=credit",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/cases",
+    "errors": [],
+    "actual": "/cases",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/knowledge",
+    "errors": [],
+    "actual": "/knowledge",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/leads",
+    "errors": [],
+    "actual": "/leads",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/opportunities",
+    "errors": [],
+    "actual": "/opportunities",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/quotes",
+    "errors": [],
+    "actual": "/quotes",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/reports?tab=sales",
+    "errors": [],
+    "actual": "/reports?tab=sales",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/reports?view=analytical",
+    "errors": [],
+    "actual": "/reports?view=analytical",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/audit?module=sales",
+    "errors": [],
+    "actual": "/audit?module=sales",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=sales-targets",
+    "errors": [],
+    "actual": "/definitions?tab=sales-targets",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions?tab=commissions",
+    "errors": [],
+    "actual": "/definitions?tab=commissions",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations?tab=overview",
+    "errors": [],
+    "actual": "/operations?tab=overview",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations?tab=orders",
+    "errors": [],
+    "actual": "/operations?tab=orders",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/finance?tab=invoices",
+    "errors": [],
+    "actual": "/finance?tab=invoices",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=fin-invoice-discount",
+    "errors": [],
+    "actual": "/planned?item=fin-invoice-discount",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations?tab=inventory",
+    "errors": [],
+    "actual": "/operations?tab=inventory",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations?tab=dispatch",
+    "errors": [],
+    "actual": "/operations?tab=dispatch",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/geo-intelligence",
+    "errors": [],
+    "actual": "/geo-intelligence",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/geo-intelligence?mode=operations",
+    "errors": [],
+    "actual": "/geo-intelligence?mode=operations",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=dist-operations",
+    "errors": [],
+    "actual": "/planned?item=dist-operations",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations?tab=returns",
+    "errors": [],
+    "actual": "/operations?tab=returns",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations?tab=reports",
+    "errors": [],
+    "actual": "/operations?tab=reports",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/reports?tab=distribution",
+    "errors": [],
+    "actual": "/reports?tab=distribution",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/audit?module=commerce",
+    "errors": [],
+    "actual": "/audit?module=commerce",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations?tab=purchasing",
+    "errors": [],
+    "actual": "/operations?tab=purchasing",
+    "title": "خرید و تأمین",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/audit?module=procurement",
+    "errors": [],
+    "actual": "/audit?module=procurement",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/finance?tab=overview",
+    "errors": [],
+    "actual": "/finance?tab=overview",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/finance?tab=treasury",
+    "errors": [],
+    "actual": "/finance?tab=treasury",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=fin-cashbox",
+    "errors": [],
+    "actual": "/planned?item=fin-cashbox",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/finance?tab=payments",
+    "errors": [],
+    "actual": "/finance?tab=payments",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/finance?tab=cheques",
+    "errors": [],
+    "actual": "/finance?tab=cheques",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/finance?tab=requests",
+    "errors": [],
+    "actual": "/finance?tab=requests",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/finance?tab=collection",
+    "errors": [],
+    "actual": "/finance?tab=collection",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/reports?tab=receivables",
+    "errors": [],
+    "actual": "/reports?tab=receivables",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/finance?tab=credits",
+    "errors": [],
+    "actual": "/finance?tab=credits",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/finance?tab=expenses",
+    "errors": [],
+    "actual": "/finance?tab=expenses",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations?tab=profitability",
+    "errors": [],
+    "actual": "/operations?tab=profitability",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/reports?tab=finance",
+    "errors": [],
+    "actual": "/reports?tab=finance",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/reports?view=analytical&report=1",
+    "errors": [],
+    "actual": "/reports?view=analytical&report=1",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/audit?module=finance",
+    "errors": [],
+    "actual": "/audit?module=finance",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=fin-budget",
+    "errors": [],
+    "actual": "/planned?item=fin-budget",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/finance?tab=invoices&view=margin",
+    "errors": [],
+    "actual": "/finance?tab=invoices&view=margin",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=fin-dispatch-profit",
+    "errors": [],
+    "actual": "/planned?item=fin-dispatch-profit",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=fin-cash-discount",
+    "errors": [],
+    "actual": "/planned?item=fin-cash-discount",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/onboarding?tab=apps",
+    "errors": [],
+    "actual": "/onboarding?tab=apps",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/onboarding?tab=files",
+    "errors": [],
+    "actual": "/onboarding?tab=files",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/onboarding?tab=payroll",
+    "errors": [],
+    "actual": "/onboarding?tab=payroll",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/reports?view=personnel-finance",
+    "errors": [],
+    "actual": "/reports?view=personnel-finance",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/onboarding?tab=payslips",
+    "errors": [],
+    "actual": "/onboarding?tab=payslips",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/onboarding?tab=learning",
+    "errors": [],
+    "actual": "/onboarding?tab=learning",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=hr-evaluation",
+    "errors": [],
+    "actual": "/planned?item=hr-evaluation",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/audit?module=work",
+    "errors": [],
+    "actual": "/audit?module=work",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=legal-contracts",
+    "errors": [],
+    "actual": "/planned?item=legal-contracts",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=legal-archive",
+    "errors": [],
+    "actual": "/planned?item=legal-archive",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=legal-renewal",
+    "errors": [],
+    "actual": "/planned?item=legal-renewal",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=legal-cases",
+    "errors": [],
+    "actual": "/planned?item=legal-cases",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned?item=legal-expiry",
+    "errors": [],
+    "actual": "/planned?item=legal-expiry",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/settings",
+    "errors": [],
+    "actual": "/settings",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/settings?tab=rules",
+    "errors": [],
+    "actual": "/settings?tab=rules",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations?tab=policies",
+    "errors": [],
+    "actual": "/operations?tab=policies",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/settings?tab=locale",
+    "errors": [],
+    "actual": "/settings?tab=locale",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/settings?tab=integrations",
+    "errors": [],
+    "actual": "/settings?tab=integrations",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/settings?tab=agents",
+    "errors": [],
+    "actual": "/settings?tab=agents",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/planned",
+    "errors": [],
+    "actual": "/planned",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/",
+    "errors": [],
+    "actual": "/",
+    "title": "داشبورد سازمانی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/finance",
+    "errors": [],
+    "actual": "/finance",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations",
+    "errors": [],
+    "actual": "/operations",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/reports",
+    "errors": [],
+    "actual": "/reports",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/definitions",
+    "errors": [],
+    "actual": "/definitions",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/audit",
+    "errors": [],
+    "actual": "/audit",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/onboarding",
+    "errors": [],
+    "actual": "/onboarding",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/personnel-file",
+    "errors": [],
+    "actual": "/personnel-file",
+    "title": "پرونده پرسنلی من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/profile",
+    "errors": [],
+    "actual": "/profile",
+    "title": "پروفایل من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/customers",
+    "errors": [],
+    "actual": "/accounts",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 390,
+    "path": "/operations_control",
+    "errors": [],
+    "actual": "/operations",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/workspace/home",
+    "errors": [],
+    "actual": "/workspace/home",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/workspace/master",
+    "errors": [],
+    "actual": "/workspace/master",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/workspace/sales",
+    "errors": [],
+    "actual": "/workspace/sales",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/workspace/commerce",
+    "errors": [],
+    "actual": "/workspace/commerce",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/workspace/procurement",
+    "errors": [],
+    "actual": "/workspace/procurement",
+    "title": "خرید و تأمین",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/workspace/finance",
+    "errors": [],
+    "actual": "/workspace/finance",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/workspace/hr",
+    "errors": [],
+    "actual": "/workspace/hr",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/workspace/organization",
+    "errors": [],
+    "actual": "/workspace/organization",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/dashboard",
+    "errors": [],
+    "actual": "/dashboard",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/command",
+    "errors": [],
+    "actual": "/command",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/audit?module=home",
+    "errors": [],
+    "actual": "/audit?module=home",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/tasks",
+    "errors": [],
+    "actual": "/tasks",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/internal_automation",
+    "errors": [],
+    "actual": "/internal_automation",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/calendar",
+    "errors": [],
+    "actual": "/calendar",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/calendar?tab=meetings",
+    "errors": [],
+    "actual": "/calendar?tab=meetings",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/groups",
+    "errors": [],
+    "actual": "/groups",
+    "title": "",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/activities",
+    "errors": [],
+    "actual": "/activities",
+    "title": "خانه و کارهای من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/sync-center",
+    "errors": [],
+    "actual": "/sync-center",
+    "title": "مرکز داده و همگام‌سازی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/audit?module=organization",
+    "errors": [],
+    "actual": "/audit?module=organization",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=org",
+    "errors": [],
+    "actual": "/definitions?tab=org",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=users",
+    "errors": [],
+    "actual": "/definitions?tab=users",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=users&sub=permissions",
+    "errors": [],
+    "actual": "/definitions?tab=users&sub=permissions",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=groups",
+    "errors": [],
+    "actual": "/definitions?tab=groups",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=personnel",
+    "errors": [],
+    "actual": "/definitions?tab=personnel",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=price-classes",
+    "errors": [],
+    "actual": "/definitions?tab=price-classes",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=products",
+    "errors": [],
+    "actual": "/definitions?tab=products",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=customers",
+    "errors": [],
+    "actual": "/definitions?tab=customers",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/marketing",
+    "errors": [],
+    "actual": "/marketing",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=geo",
+    "errors": [],
+    "actual": "/definitions?tab=geo",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=finance-codes",
+    "errors": [],
+    "actual": "/definitions?tab=finance-codes",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/accounts",
+    "errors": [],
+    "actual": "/accounts",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations?tab=credit",
+    "errors": [],
+    "actual": "/operations?tab=credit",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/cases",
+    "errors": [],
+    "actual": "/cases",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/knowledge",
+    "errors": [],
+    "actual": "/knowledge",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/leads",
+    "errors": [],
+    "actual": "/leads",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/opportunities",
+    "errors": [],
+    "actual": "/opportunities",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/quotes",
+    "errors": [],
+    "actual": "/quotes",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/reports?tab=sales",
+    "errors": [],
+    "actual": "/reports?tab=sales",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/reports?view=analytical",
+    "errors": [],
+    "actual": "/reports?view=analytical",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/audit?module=sales",
+    "errors": [],
+    "actual": "/audit?module=sales",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=sales-targets",
+    "errors": [],
+    "actual": "/definitions?tab=sales-targets",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions?tab=commissions",
+    "errors": [],
+    "actual": "/definitions?tab=commissions",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations?tab=overview",
+    "errors": [],
+    "actual": "/operations?tab=overview",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations?tab=orders",
+    "errors": [],
+    "actual": "/operations?tab=orders",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/finance?tab=invoices",
+    "errors": [],
+    "actual": "/finance?tab=invoices",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=fin-invoice-discount",
+    "errors": [],
+    "actual": "/planned?item=fin-invoice-discount",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations?tab=inventory",
+    "errors": [],
+    "actual": "/operations?tab=inventory",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations?tab=dispatch",
+    "errors": [],
+    "actual": "/operations?tab=dispatch",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/geo-intelligence",
+    "errors": [],
+    "actual": "/geo-intelligence",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/geo-intelligence?mode=operations",
+    "errors": [],
+    "actual": "/geo-intelligence?mode=operations",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=dist-operations",
+    "errors": [],
+    "actual": "/planned?item=dist-operations",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations?tab=returns",
+    "errors": [],
+    "actual": "/operations?tab=returns",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations?tab=reports",
+    "errors": [],
+    "actual": "/operations?tab=reports",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/reports?tab=distribution",
+    "errors": [],
+    "actual": "/reports?tab=distribution",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/audit?module=commerce",
+    "errors": [],
+    "actual": "/audit?module=commerce",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations?tab=purchasing",
+    "errors": [],
+    "actual": "/operations?tab=purchasing",
+    "title": "خرید و تأمین",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/audit?module=procurement",
+    "errors": [],
+    "actual": "/audit?module=procurement",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/finance?tab=overview",
+    "errors": [],
+    "actual": "/finance?tab=overview",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/finance?tab=treasury",
+    "errors": [],
+    "actual": "/finance?tab=treasury",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=fin-cashbox",
+    "errors": [],
+    "actual": "/planned?item=fin-cashbox",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/finance?tab=payments",
+    "errors": [],
+    "actual": "/finance?tab=payments",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/finance?tab=cheques",
+    "errors": [],
+    "actual": "/finance?tab=cheques",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/finance?tab=requests",
+    "errors": [],
+    "actual": "/finance?tab=requests",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/finance?tab=collection",
+    "errors": [],
+    "actual": "/finance?tab=collection",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/reports?tab=receivables",
+    "errors": [],
+    "actual": "/reports?tab=receivables",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/finance?tab=credits",
+    "errors": [],
+    "actual": "/finance?tab=credits",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/finance?tab=expenses",
+    "errors": [],
+    "actual": "/finance?tab=expenses",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations?tab=profitability",
+    "errors": [],
+    "actual": "/operations?tab=profitability",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/reports?tab=finance",
+    "errors": [],
+    "actual": "/reports?tab=finance",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/reports?view=analytical&report=1",
+    "errors": [],
+    "actual": "/reports?view=analytical&report=1",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/audit?module=finance",
+    "errors": [],
+    "actual": "/audit?module=finance",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=fin-budget",
+    "errors": [],
+    "actual": "/planned?item=fin-budget",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/finance?tab=invoices&view=margin",
+    "errors": [],
+    "actual": "/finance?tab=invoices&view=margin",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=fin-dispatch-profit",
+    "errors": [],
+    "actual": "/planned?item=fin-dispatch-profit",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=fin-cash-discount",
+    "errors": [],
+    "actual": "/planned?item=fin-cash-discount",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/onboarding?tab=apps",
+    "errors": [],
+    "actual": "/onboarding?tab=apps",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/onboarding?tab=files",
+    "errors": [],
+    "actual": "/onboarding?tab=files",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/onboarding?tab=payroll",
+    "errors": [],
+    "actual": "/onboarding?tab=payroll",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/reports?view=personnel-finance",
+    "errors": [],
+    "actual": "/reports?view=personnel-finance",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/onboarding?tab=payslips",
+    "errors": [],
+    "actual": "/onboarding?tab=payslips",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/onboarding?tab=learning",
+    "errors": [],
+    "actual": "/onboarding?tab=learning",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=hr-evaluation",
+    "errors": [],
+    "actual": "/planned?item=hr-evaluation",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/audit?module=work",
+    "errors": [],
+    "actual": "/audit?module=work",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=legal-contracts",
+    "errors": [],
+    "actual": "/planned?item=legal-contracts",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=legal-archive",
+    "errors": [],
+    "actual": "/planned?item=legal-archive",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=legal-renewal",
+    "errors": [],
+    "actual": "/planned?item=legal-renewal",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=legal-cases",
+    "errors": [],
+    "actual": "/planned?item=legal-cases",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned?item=legal-expiry",
+    "errors": [],
+    "actual": "/planned?item=legal-expiry",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/settings",
+    "errors": [],
+    "actual": "/settings",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/settings?tab=rules",
+    "errors": [],
+    "actual": "/settings?tab=rules",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations?tab=policies",
+    "errors": [],
+    "actual": "/operations?tab=policies",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/settings?tab=locale",
+    "errors": [],
+    "actual": "/settings?tab=locale",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/settings?tab=integrations",
+    "errors": [],
+    "actual": "/settings?tab=integrations",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/settings?tab=agents",
+    "errors": [],
+    "actual": "/settings?tab=agents",
+    "title": "سازمان و تنظیمات",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/planned",
+    "errors": [],
+    "actual": "/planned",
+    "title": "وضعیت بخش در دست تکمیل",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/",
+    "errors": [],
+    "actual": "/",
+    "title": "داشبورد سازمانی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/finance",
+    "errors": [],
+    "actual": "/finance",
+    "title": "مالی و خزانه‌داری",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations",
+    "errors": [],
+    "actual": "/operations",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/reports",
+    "errors": [],
+    "actual": "/reports",
+    "title": "گزارش‌ها و تحلیل‌ها",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/definitions",
+    "errors": [],
+    "actual": "/definitions",
+    "title": "تعاریف پایه و داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/audit",
+    "errors": [],
+    "actual": "/audit",
+    "title": "پایش مغایرت و کیفیت داده",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/onboarding",
+    "errors": [],
+    "actual": "/onboarding",
+    "title": "منابع انسانی و حقوقی",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/personnel-file",
+    "errors": [],
+    "actual": "/personnel-file",
+    "title": "پرونده پرسنلی من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/profile",
+    "errors": [],
+    "actual": "/profile",
+    "title": "پروفایل من",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/customers",
+    "errors": [],
+    "actual": "/accounts",
+    "title": "مشتریان و فروش",
+    "overflow": false,
+    "crashed": false
+  },
+  {
+    "width": 1440,
+    "path": "/operations_control",
+    "errors": [],
+    "actual": "/operations",
+    "title": "بازرگانی و توزیع",
+    "overflow": false,
+    "crashed": false
+  }
+]
