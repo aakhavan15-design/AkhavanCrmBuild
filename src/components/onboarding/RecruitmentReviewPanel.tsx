@@ -12,7 +12,7 @@ import { RequestPeople } from '../tasks/QuickTaskRequest';
 import { Button } from '../ui/Button';
 import { CustomDatePicker } from '../ui/CustomDatePicker';
 import { EmptyState } from '../ui/EmptyState';
-import { Input, Textarea } from '../ui/Input';
+import { Input, Textarea, Checkbox } from '../ui/Input';
 import { LoadingState } from '../ui/LoadingState';
 import { Modal } from '../ui/Modal';
 import { SearchableSelect } from '../ui/SearchableSelect';
@@ -113,7 +113,7 @@ function ReviewDetails({row,attachments,viewer,canEdit,onSaved,onClose}:{row:Rec
         {action==='LINK_USER' && <>
           <Input label="نام کاربری حساب موجود" value={username} maxLength={100} required disabled={busy} onChange={event=>setUsername(event.target.value)} />
           <label className="flex min-h-11 items-start gap-2 text-caption">
-            <input type="checkbox" required checked={identityConfirmed} disabled={busy} onChange={event=>setIdentityConfirmed(event.target.checked)} />
+            <Checkbox required checked={identityConfirmed} disabled={busy} onChange={event=>setIdentityConfirmed(event.target.checked)} />
             هویت متقاضی و تعلق حساب به او را از روی مدارک بررسی کرده‌ام.
           </label>
           <p className="text-caption text-text-secondary">مرجع نام کاربری، سیاست سازمان است. نقش و مجوز حساب با اتصال پرونده تغییر نمی‌کند.</p>

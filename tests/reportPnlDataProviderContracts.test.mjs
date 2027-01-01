@@ -50,7 +50,7 @@ describe('F0-14: Ledger P&L consumers must use DataProvider without silent local
     assert.equal(computeLedgerPnl(rawLines,accounts,DEFAULT_REPORT_BUCKETS).values.GROSS_SALES,10000);
     const sql = read('server/officialLedgerReads.mjs');
     assert.match(sql,/analytics\.vw_FinancialJournalArticle/);
-    assert.match(sql,/GROUP BY ReportBucketCode,NatureCode,AccountingDate/);
+    assert.match(sql,/GROUP BY ReportBucketCode,NatureCode,ExternalAccountCode,AccountingDate/);
   });
 
   it('GeoIntelligenceWorkspace and TasksWorkspace guard detail-balance provider errors against stale data', () => {

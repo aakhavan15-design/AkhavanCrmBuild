@@ -8,7 +8,10 @@ assert.equal(empty.days.length,7);
 assert.equal(evaluatePayability(empty,'2026-11-20',100,0).feasible,null);
 const source=readFileSync('src/services/dataProvider.ts','utf8');
 assert.equal((source.match(/async getCashFlowData\(\)/g)||[]).length,2);
-assert.ok(readFileSync('src/components/PlannedModulePage.tsx','utf8').includes("item.id === 'fin-liquidity'"));
+const planned = readFileSync('src/components/PlannedModulePage.tsx', 'utf8');
+assert.match(planned, /'fin-liquidity': 'treasury'/);
+assert.match(planned, /legacyTiles\[item.id\]\s*\?\?\s*item.id/);
+assert.match(readFileSync('src/lib/moduleLanding.ts', 'utf8'), /tile\('treasury',[^\n]*'\/finance\?tab=treasury'/);
 const partialCheque = buildCashFlowProjection({
   ...base,
   supplierBills: [{ id: 'bill', amount: 1000, paidAmount: 100, dueDate: '2026-11-20' }],

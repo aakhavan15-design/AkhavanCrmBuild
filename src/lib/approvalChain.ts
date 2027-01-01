@@ -69,7 +69,7 @@ export function getChainTemplate(
 }
 
 export function getChainsConfigFromState(state?: AppState | null): ApprovalChainsConfig {
-  return ((state?.settings as Record<string, unknown>)?.orgConfig?.approvalChains || {}) as ApprovalChainsConfig;
+  return (state?.settings?.orgConfig?.approvalChains || {}) as ApprovalChainsConfig;
 }
 
 export function initApprovalChain(
@@ -110,8 +110,8 @@ export function advanceApprovalOnApprove(
   erpHandoffReady: boolean;
   done: boolean;
 } {
-  const steps: ApprovalStepState[] = Array.isArray((request as Record<string, unknown>).approvalSteps)
-    ? structuredClone((request as Record<string, unknown>).approvalSteps)
+  const steps: ApprovalStepState[] = Array.isArray(request.approvalSteps)
+    ? structuredClone(request.approvalSteps)
     : initApprovalChain(request.type, request.creatorId, request.createdAt || at, undefined);
 
   const activeIdx = steps.findIndex((s) => s.status === 'active');
@@ -195,8 +195,8 @@ export function rejectApprovalChain(
   at: string,
   comment?: string
 ): ApprovalStepState[] {
-  const steps: ApprovalStepState[] = Array.isArray((request as Record<string, unknown>).approvalSteps)
-    ? structuredClone((request as Record<string, unknown>).approvalSteps)
+  const steps: ApprovalStepState[] = Array.isArray(request.approvalSteps)
+    ? structuredClone(request.approvalSteps)
     : initApprovalChain(request.type, request.creatorId, request.createdAt || at, undefined);
 
   return steps.map((s) => {
@@ -220,7 +220,7 @@ export function suggestAssigneeForActiveStep(
   if (active.role === 'FINANCE') {
     const fin = (state.users || []).find((u: Record<string, unknown>) => {
       if ((u.isActive ?? u.active) === false) return false;
-      const ps = (state.permissionSets || []).find((p: Record<string, unknown>) => p.id === u.permissionSetId);
+      const ps = (state.permissionSets || []).find(p => p.id === u.permissionSetId);
       return !!ps?.permissions?.includes('finance.manage') || !!ps?.permissions?.includes('finance.view');
     });
     return fin?.id;
@@ -239,8 +239,8 @@ export function requestTimelineItems(
   meta?: string;
   at?: string;
 }> {
-  const steps: ApprovalStepState[] = Array.isArray((request as Record<string, unknown>).approvalSteps)
-    ? (request as Record<string, unknown>).approvalSteps
+  const steps: ApprovalStepState[] = Array.isArray(request.approvalSteps)
+    ? request.approvalSteps
     : initApprovalChain(request.type, request.creatorId, request.createdAt || new Date().toISOString(), chainsConfig);
   return steps.map((s, i) => ({
     id: `${request.id}-step-${i}`,

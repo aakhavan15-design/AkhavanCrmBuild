@@ -72,8 +72,8 @@ export function buildDecisionBriefs(state: AppState, limit = 6): DecisionBrief[]
   }
 
   // 3) Finance requests awaiting ERP
-  const finPending = ((state as Record<string, unknown>).financeRequests || []).filter(
-    (r: Record<string, unknown>) => !r.deletedAt && ['SUBMITTED', 'APPROVED', 'ERP_PENDING', 'NEEDS_INFO'].includes(r.status)
+  const finPending = (state.financeRequests || []).filter(
+    (r: Record<string, unknown>) => !r.deletedAt && ['SUBMITTED', 'APPROVED', 'ERP_PENDING', 'NEEDS_INFO'].includes(String(r.status))
   );
   if (finPending.length > 0 && (rbac.can?.('finance', 'VIEW') || rbac.hasPermission('finance.view'))) {
     briefs.push({

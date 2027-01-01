@@ -241,7 +241,7 @@ export function MoneyIntelligencePanel() {
               onClick={() => setGranularity(option.key)}>{option.label}</Button>)}
           </div>
           <EChartCard title="روند ورود و خروج وجه دفتری" option={trendOption(chartPeriods)}
-            empty={!ready.trend.length} sourceLabel="دفتر کل ERP" periodLabel="مبالغ به ریال" />
+            empty={!ready.trend.length} sourceLabel="دفتر کل سامانه مالی" periodLabel="مبالغ به ریال" />
           <Card padding="md" className="space-y-1">
             <Button type="button" size="sm" variant="outline"
               onClick={() => open({ title: 'حساب‌های نقدی و بانکی', mode: 'cash-accounts' })}>مانده و گردش هر حساب</Button>
@@ -317,11 +317,11 @@ export function MoneyIntelligencePanel() {
             </li>
             <li className="flex flex-wrap items-center justify-between gap-1">
               <Button type="button" size="sm" variant="ghost" disabled={ready.inventoryReconciliation.book===null}
-                onClick={() => open({ title: 'ماندهٔ موجودی در دفتر ERP', mode: 'balance', key: 'INVENTORY' })}>ماندهٔ موجودی در دفتر ERP</Button>
+                onClick={() => open({ title: 'ماندهٔ موجودی در دفتر سامانه مالی', mode: 'balance', key: 'INVENTORY' })}>ماندهٔ موجودی در دفتر سامانه مالی</Button>
               <span className="tabular-nums">{money(ready.inventoryReconciliation.book)}</span>
             </li>
             <li className="flex flex-wrap items-center justify-between gap-1 py-2">
-              <span>اختلاف ارزش FIFO با دفتر ERP</span><span className="tabular-nums">{money(ready.inventoryReconciliation.difference)}</span>
+              <span>اختلاف ارزش FIFO با دفتر سامانه مالی</span><span className="tabular-nums">{money(ready.inventoryReconciliation.difference)}</span>
             </li>
             <li className="flex flex-wrap items-center justify-between gap-1 py-2">
               <span>سرمایهٔ در گردش عملیاتی پایان دوره</span><span className="tabular-nums">{money(ready.workingCapital.closing)}</span>
@@ -331,7 +331,7 @@ export function MoneyIntelligencePanel() {
             </li>
           </ul>
           <p className="text-caption text-text-secondary">سرمایهٔ در گردش عملیاتی شامل مطالبات، چک‌های در راه، پیش‌پرداخت و موجودی FIFO پس از کسر بدهی تأمین‌کنندگان است.</p>
-          {ready.fifo.closing === null && <p className="text-caption text-text-secondary">ارزش FIFO پس از تطبیق ارزش‌گذاری منتشرشده با موجودی ERP در همان تاریخ نمایش داده می‌شود.</p>}
+          {ready.fifo.closing === null && <p className="text-caption text-text-secondary">ارزش FIFO پس از تطبیق ارزش‌گذاری منتشرشده با موجودی سامانه مالی در همان تاریخ نمایش داده می‌شود.</p>}
         </Card>
       </>}
       <JournalCoveragePanel key={`${viewer}:${from}:${to}`} period={period} canFollowUp={canFollowUp} />

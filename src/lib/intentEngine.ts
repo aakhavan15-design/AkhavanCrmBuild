@@ -118,7 +118,7 @@ export function rankIntentSuggestions(
   }
 
   // 5. Finance / collection hint if permission exists
-  if (rbac.can('finance', 'VIEW') || rbac.can('collections', 'VIEW')) {
+  if (rbac.can('finance', 'VIEW')) {
     suggestions.push({
       id: 'intent-finance-pulse',
       title: 'وضعیت وصول و نقدینگی',

@@ -29,7 +29,7 @@ export function RequestFilePicker({files,setFiles,disabled=false}:{
         const picked=Array.from(event.currentTarget.files ?? []);
         event.currentTarget.value='';
         if (picked.some(file=>!extensions.includes(file.type) || file.size<=0 || file.size>5*1024*1024) || files.length+picked.length>8) {
-          setError('حداکثر ۸ تصویر یا PDF و برای هر فایل حداکثر ۵ مگابایت مجاز است.');return;
+          setError('حداکثر ۸ تصویر یا پی‌دی‌اف و برای هر فایل حداکثر ۵ مگابایت مجاز است.');return;
         }
         setError('');setFiles([...files,...picked.map(file=>({id:crypto.randomUUID(),file}))]);
       }}/>

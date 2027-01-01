@@ -1,5 +1,5 @@
 import type { GeoPoint, GeoPolygonGeometry } from '../types';
-import { isPointInsideZone, readCustomerGeoPoint, validateZonePolygon } from './geoIntelligence';
+import { isPointInsideZone, readCustomerGeoPoint, validateZonePolygon } from './geoIntelligence.ts';
 
 /** Advisory boundaries never alter ERP-assigned route membership or official tour order. */
 export interface GeoCustomer { id:string; name:string; [key:string]:unknown }
@@ -52,7 +52,7 @@ export function suggestRoutePolygonFromCustomers(customers:GeoCustomer[],fractio
   actualCoveragePercent:Math.round(actualCount*10000/mapped.length)/100,
   excluded:sorted.filter(p=>!isPointInsideZone(p.point,geometry)).map(({id,name,distanceKm})=>({id,name,distanceKm})),
   missingCoordinates,status:'READY',
-  explanation:'محدوده پیشنهادی از ۸۰٪ نقاط متراکم ساخته شده؛ پیش از تأیید روی نقشه تمام‌صفحه مرز را بررسی و اصلاح کنید. نقاط پرت از مسیر ERP حذف نمی‌شوند.'
+  explanation:'محدوده پیشنهادی از ۸۰٪ نقاط متراکم ساخته شده؛ پیش از تأیید روی نقشه تمام‌صفحه مرز را بررسی و اصلاح کنید. نقاط پرت از مسیر سامانه مالی حذف نمی‌شوند.'
  };
 }
 export function inspectRouteCoordinates(customers:GeoCustomer[],visits:GeoVisit[],geometry:GeoPolygonGeometry){

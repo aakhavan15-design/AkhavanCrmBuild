@@ -1,0 +1,134 @@
+[
+  {
+    "target": "/login",
+    "width": 390,
+    "repeat": 1,
+    "errors": [],
+    "lcp": 592,
+    "cls": 0,
+    "navigation": 347,
+    "resourceCount": 32,
+    "resourceTransfer": 610019
+  },
+  {
+    "target": "/login",
+    "width": 390,
+    "repeat": 2,
+    "errors": [],
+    "lcp": 560,
+    "cls": 0,
+    "navigation": 315,
+    "resourceCount": 32,
+    "resourceTransfer": 610019
+  },
+  {
+    "target": "/login",
+    "width": 390,
+    "repeat": 3,
+    "errors": [],
+    "lcp": 620,
+    "cls": 0.0012660853938705962,
+    "navigation": 322,
+    "resourceCount": 32,
+    "resourceTransfer": 610019
+  },
+  {
+    "target": "/apply",
+    "width": 390,
+    "repeat": 1,
+    "errors": [],
+    "lcp": 396,
+    "cls": 0,
+    "navigation": 297,
+    "resourceCount": 33,
+    "resourceTransfer": 610437
+  },
+  {
+    "target": "/apply",
+    "width": 390,
+    "repeat": 2,
+    "errors": [],
+    "lcp": 480,
+    "cls": 0,
+    "navigation": 361,
+    "resourceCount": 33,
+    "resourceTransfer": 610437
+  },
+  {
+    "target": "/apply",
+    "width": 390,
+    "repeat": 3,
+    "errors": [],
+    "lcp": 464,
+    "cls": 0,
+    "navigation": 362,
+    "resourceCount": 33,
+    "resourceTransfer": 610437
+  },
+  {
+    "target": "/login",
+    "width": 1440,
+    "repeat": 1,
+    "errors": [],
+    "lcp": 692,
+    "cls": 0,
+    "navigation": 344,
+    "resourceCount": 32,
+    "resourceTransfer": 610019
+  },
+  {
+    "target": "/login",
+    "width": 1440,
+    "repeat": 2,
+    "errors": [],
+    "lcp": 680,
+    "cls": 0.0007815071254607688,
+    "navigation": 385,
+    "resourceCount": 32,
+    "resourceTransfer": 610019
+  },
+  {
+    "target": "/login",
+    "width": 1440,
+    "repeat": 3,
+    "errors": [],
+    "lcp": 700,
+    "cls": 0,
+    "navigation": 334,
+    "resourceCount": 32,
+    "resourceTransfer": 610019
+  },
+  {
+    "target": "/apply",
+    "width": 1440,
+    "repeat": 1,
+    "errors": [],
+    "lcp": 448,
+    "cls": 0,
+    "navigation": 316,
+    "resourceCount": 33,
+    "resourceTransfer": 610437
+  },
+  {
+    "target": "/apply",
+    "width": 1440,
+    "repeat": 2,
+    "errors": [],
+    "lcp": 488,
+    "cls": 0,
+    "navigation": 371,
+    "resourceCount": 33,
+    "resourceTransfer": 610437
+  },
+  {
+    "target": "/apply",
+    "width": 1440,
+    "repeat": 3,
+    "errors": [],
+    "lcp": 500,
+    "cls": 0,
+    "navigation": 384,
+    "resourceCount": 33,
+    "resourceTransfer": 610437
+  }
+]

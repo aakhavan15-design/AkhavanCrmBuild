@@ -3,7 +3,7 @@ import type { OfflineOperation } from '../types';
 import { generateSecureId } from './secureId';
 
 type OfflineOperationInput = Omit<OfflineOperation, 'id' | 'timestamp' | 'status' | 'retryCount'>;
-type OfflineSyncHandler = (operation: OfflineOperation) => Promise<void>;
+type OfflineSyncHandler = (operation: OfflineOperation) => Promise<void | { realId: string }>;
 
 let syncHandler: OfflineSyncHandler | null = null;
 let isProcessing = false;
@@ -45,18 +45,11 @@ export const registerIdMapping = (tempId: string, realId: string) => {
 };
 
 const replaceIdsDeep = (obj: unknown, map: Map<string, string>): unknown => {
+  if (typeof obj === 'string') return map.get(obj) ?? obj;
   if (obj === null || typeof obj !== 'object') return obj;
   if (Array.isArray(obj)) return obj.map(item => replaceIdsDeep(item, map));
   
-  const newObj: unknown = {};
-  for (const key in obj) {
-    let val = obj[key];
-    if (typeof val === 'string' && map.has(val)) {
-      val = map.get(val)!;
-    }
-    newObj[key] = replaceIdsDeep(val, map);
-  }
-  return newObj;
+  return Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, replaceIdsDeep(value, map)]));
 };
 
 export const processOfflineQueue = async (): Promise<void> => {
@@ -86,17 +79,17 @@ export const processOfflineQueue = async (): Promise<void> => {
       await idbQueuePut(syncing);
 
       try {
-        const result: unknown = await syncHandler(syncing);
+        const result = await syncHandler(syncing);
         if (syncing.action === 'CREATE' && result?.realId) {
           registerIdMapping(syncing.entityId, result.realId);
         }
         await idbQueueDelete(syncing.id);
-      } catch (error: Record<string, unknown>) {
+      } catch (error) {
         const failed: OfflineOperation = {
           ...syncing,
           status: 'FAILED',
           retryCount: syncing.retryCount + 1,
-          error: error?.message || 'Offline synchronization failed.',
+          error: error instanceof Error ? error.message : 'Offline synchronization failed.',
         };
         await idbQueuePut(failed);
       }

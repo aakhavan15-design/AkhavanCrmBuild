@@ -74,11 +74,11 @@ export function ApprovalChainConfigPanel({
   const save = () => {
     if (!canEdit || !draftSteps || draftSteps.length < 2) return;
     updateState((draft) => {
-      if (!draft.settings) (draft as Record<string, unknown>).settings = {};
-      if (!(draft.settings as Record<string, unknown>).orgConfig) (draft.settings as Record<string, unknown>).orgConfig = {};
-      const chains = { ...((draft.settings as Record<string, unknown>).orgConfig.approvalChains || {}) };
+      draft.settings ??= {};
+      draft.settings.orgConfig ??= {};
+      const chains = { ...(draft.settings.orgConfig.approvalChains || {}) };
       chains[selectedType] = draftSteps;
-      (draft.settings as Record<string, unknown>).orgConfig.approvalChains = chains;
+      draft.settings.orgConfig.approvalChains = chains;
     });
     setDraftSteps(null);
   };
@@ -86,10 +86,10 @@ export function ApprovalChainConfigPanel({
   const resetToDefault = () => {
     if (!canEdit) return;
     updateState((draft) => {
-      if (!(draft.settings as Record<string, unknown>)?.orgConfig?.approvalChains) return;
-      const chains = { ...(draft.settings as Record<string, unknown>).orgConfig.approvalChains };
+      if (!draft.settings?.orgConfig?.approvalChains) return;
+      const chains = { ...draft.settings.orgConfig.approvalChains };
       delete chains[selectedType];
-      (draft.settings as Record<string, unknown>).orgConfig.approvalChains = chains;
+      draft.settings.orgConfig.approvalChains = chains;
     });
     setDraftSteps(null);
   };

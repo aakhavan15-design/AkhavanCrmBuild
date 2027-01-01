@@ -249,8 +249,8 @@ export function buildVisitIntelligence(args: VisitIntelArgs): VisitIntelReport {
     customerRows,routes:[...routesMap.values()].sort((a,b)=>b.unconfirmedPastStops-a.unconfirmedPastStops||b.collectionDueStops-a.collectionDueStops),incompleteSources:[
       ...(!args.historyComplete?['تاریخچه کامل ویزیت تأیید نشده']:[]),
       ...(!args.invoiceHistoryComplete?['تاریخچه کامل فروش تأیید نشده']:[]),
-      ...(!(args.tours||[]).length?['تور ERP برای هفته جاری در داده قابل مشاهده نیست']:[]),
-      ...(unmappedTourStops>0?['برای '+unmappedTourStops+' ایستگاه ERP نگاشت شناسه خارجی به مشتری مجاز CRM قابل اثبات نیست']:[]),
+      ...(!(args.tours||[]).length?['تور سامانه مالی برای هفته جاری در داده قابل مشاهده نیست']:[]),
+      ...(unmappedTourStops>0?['برای '+unmappedTourStops+' ایستگاه سامانه مالی نگاشت شناسه خارجی به مشتری مجاز سامانهٔ ارتباط با مشتری قابل اثبات نیست']:[]),
       ...(!(args.receivables||[]).length?['مانده تأییدشده دفتر کل برای اولویت وصول در دسترس نیست']:[])
     ],reasonCounts};
 }

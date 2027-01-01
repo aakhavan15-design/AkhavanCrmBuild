@@ -20,15 +20,18 @@ export interface ErpChangeRequest {
   completedAt?: string;
 }
 
+const isDataRow = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
 export function classifyInvoiceDistribution(invoice: unknown, plans: Array<Record<string, unknown>> = []): DistributionState {
-  if (!invoice || invoice.isVoided === true || ['VOID', 'VOIDED', 'CANCELLED'].includes(String(invoice.status || invoice.statusCode || '').toUpperCase())) return 'UNKNOWN';
+  if (!isDataRow(invoice) || invoice.isVoided === true || ['VOID', 'VOIDED', 'CANCELLED'].includes(String(invoice.status || invoice.statusCode || '').toUpperCase())) return 'UNKNOWN';
   const id = String(invoice.id ?? invoice.invoiceMirrorId ?? '');
   if (!id) return 'UNKNOWN';
   const linked = plans.some(plan => {
     const output = String(plan.distributionOutputNumber ?? plan.outputNumber ?? '').trim();
     const ids: unknown[] = Array.isArray(plan.invoiceIds) ? plan.invoiceIds : Array.isArray(plan.invoiceMirrorIds) ? plan.invoiceMirrorIds : [];
-    const lines: Array<Record<string, unknown>> = Array.isArray(plan.lines) ? plan.lines : Array.isArray(plan.invoiceLines) ? plan.invoiceLines : [];
-    return Boolean(output) && (ids.some(value => String(value) === id) || lines.some(line => String(line.invoiceId ?? line.invoiceMirrorId ?? '') === id && line.included !== false));
+    const lines: unknown[] = Array.isArray(plan.lines) ? plan.lines : Array.isArray(plan.invoiceLines) ? plan.invoiceLines : [];
+    return Boolean(output) && (ids.some(value => String(value) === id) || lines.some(line => isDataRow(line) && String(line.invoiceId ?? line.invoiceMirrorId ?? '') === id && line.included !== false));
   });
   if (linked) return 'IN_DISTRIBUTION';
   // A plan without a distribution output is not proof that dispatch actually started.
@@ -92,22 +95,24 @@ export function applyErpChangeResponse(request: ErpChangeRequest, response: { co
 }
 
 /** Order CPQ gate: quote/order is evaluated before handoff; this never creates an invoice. */
-export function validateOrderForCpq(order: Record<string, unknown>): { ok: boolean; reasons: string[] } {
+export function validateOrderForCpq(order: unknown): { ok: boolean; reasons: string[] } {
   const reasons: string[] = [];
-  const lines = Array.isArray(order?.lines) ? order.lines : [];
+  const lines: unknown[] = isDataRow(order) && Array.isArray(order.lines) ? order.lines : [];
   if (!lines.length) reasons.push('سفارش فاقد ردیف کالا است.');
   for (const [index, line] of lines.entries()) {
+    if (!isDataRow(line)) { reasons.push(`ردیف ${index + 1}: ساختار قلم نامعتبر است.`); continue; }
     if (!String(line.productId ?? line.externalProductId ?? '').trim()) reasons.push(`ردیف ${index + 1}: شناسه کالا نامشخص است.`);
     if (!Number.isFinite(Number(line.quantity)) || Number(line.quantity) <= 0) reasons.push(`ردیف ${index + 1}: تعداد باید مثبت باشد.`);
-    if (!Number.isFinite(Number(line.unitPrice)) || Number(line.unitPrice) < 0) reasons.push(`ردیف ${index + 1}: قیمت معتبر نیست.`);
+    if ((typeof line.unitPrice !== 'number' && (typeof line.unitPrice !== 'string' || !line.unitPrice.trim()))
+      || !Number.isFinite(Number(line.unitPrice)) || Number(line.unitPrice) < 0) reasons.push(`ردیف ${index + 1}: قیمت معتبر نیست.`);
   }
   return { ok: reasons.length === 0, reasons };
 }
 
 export function evaluateOrderCpq(order: unknown, products: Array<Record<string, unknown>> = []) {
   const validation = validateOrderForCpq(order);
-  if (!validation.ok) return { ...validation, lines: [], totalNetAmount: null, evaluatedAt: new Date().toISOString() };
-  const lines = order.lines.map((line: Record<string, unknown>) => {
+  if (!validation.ok || !isDataRow(order) || !Array.isArray(order.lines)) return { ...validation, lines: [], totalNetAmount: null, evaluatedAt: new Date().toISOString() };
+  const lines = order.lines.filter(isDataRow).map(line => {
     const product = products.find(p => p.id === line.productId || p.externalProductId === line.externalProductId);
     const quantity = Number(line.quantity);
     const basePrice = Number(line.basePrice ?? product?.unitPrice ?? product?.basePrice ?? line.unitPrice);
@@ -122,5 +127,5 @@ export function evaluateOrderCpq(order: unknown, products: Array<Record<string, 
     });
     return { lineId: line.id, productId: line.productId ?? line.externalProductId, quantity, ...result };
   });
-  return { ok: true, reasons: [], lines, totalNetAmount: lines.reduce((sum: number, line: unknown) => sum + Number(line.netPrice || 0), 0), evaluatedAt: new Date().toISOString() };
+  return { ok: true, reasons: [], lines, totalNetAmount: lines.reduce((sum, line) => sum + line.netPrice, 0), evaluatedAt: new Date().toISOString() };
 }

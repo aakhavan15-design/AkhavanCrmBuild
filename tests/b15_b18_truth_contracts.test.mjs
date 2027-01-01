@@ -5,7 +5,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 
 const marketing = read('src/components/EnterpriseWorkspaces.tsx');
 assert.match(marketing, /بازاریابی و مدیریت کمپین‌ها/);
-assert.match(marketing, /فروش منتسب، نرخ تبدیل علّی، بودجه مصرف‌شده و ROI نمایش داده نمی‌شود/);
+assert.match(marketing, /فروش منتسب، نرخ تبدیل علّی، بودجه مصرف‌شده و بازده سرمایه‌گذاری به دادهٔ تطبیق‌شده نیاز دارند/);
 assert.match(marketing, /campaign-audience:/);
 assert.match(marketing, /ارزیابی جامعه هدف/);
 assert.doesNotMatch(marketing, /ROI برآوردی|5050000000|850000000|CMP-001/);

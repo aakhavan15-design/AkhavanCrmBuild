@@ -7,6 +7,7 @@ import { createApplicationFormSchema } from '../../services/dynamicFormEngine';
 import { useDataQuery } from '../../hooks/useDataProvider';
 import { getActiveDataProvider } from '../../services/dataProvider';
 import { ErrorState, LoadingState } from '../ui';
+import { formatNumber } from '../../lib/format';
 import { getTenantName } from '../../lib/orgPolicy';
 import { Button } from '../ui/Button';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
@@ -70,6 +71,7 @@ export function ApplyPage({ state }: { state: AppState }) {
     </Shell>
   );
 
+  const reviewText = (key: string) => typeof values[key] === 'string' ? values[key] : '—';
   const missingDocs = cfg.requiredDocs.filter(d => d.required && !docs[d.key]);
   return (
     <Shell company={company} onBack={back}>
@@ -83,7 +85,7 @@ export function ApplyPage({ state }: { state: AppState }) {
         </div>)}
       {step === 2 && (
         <div className="space-y-3 text-xs">
-          <dl className="grid grid-cols-2 gap-2 rounded-2xl bg-canvas p-3"><dt className="font-bold">نام</dt><dd>{values.firstName} {values.lastName}</dd><dt className="font-bold">موبایل</dt><dd dir="ltr" className="text-start">{values.mobile}</dd><dt className="font-bold">شغل درخواستی</dt><dd>{values.desiredRole}</dd><dt className="font-bold">مدارک</dt><dd>{Object.values(docs).filter(Boolean).length.toLocaleString('fa-IR')} فایل</dd></dl>
+          <dl className="grid grid-cols-2 gap-2 rounded-2xl bg-canvas p-3"><dt className="font-bold">نام</dt><dd>{reviewText('firstName')} {reviewText('lastName')}</dd><dt className="font-bold">موبایل</dt><dd dir="ltr" className="text-start">{reviewText('mobile')}</dd><dt className="font-bold">شغل درخواستی</dt><dd>{reviewText('desiredRole')}</dd><dt className="font-bold">مدارک</dt><dd>{formatNumber(Object.values(docs).filter(Boolean).length)} فایل</dd></dl>
           {errors.length > 0 && <ul role="alert" className="space-y-1 rounded-xl bg-danger-soft p-3 text-danger">{errors.map(e => <li key={e}>• {e}</li>)}</ul>}
           <div className="flex gap-2"><Button variant="ghost" disabled={busy} onClick={() => setStep(1)}>مرحله قبل</Button><Button variant="primary" disabled={busy} onClick={() => void finish()}>{busy ? 'در حال دریافت تأیید…' : 'ثبت درخواست همکاری'}</Button></div>
         </div>)}

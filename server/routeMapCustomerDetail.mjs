@@ -6,6 +6,7 @@ import {reconcileRouteNetSales} from './routeMapMoney.mjs';
  */
 export function createRouteCustomerDetailReader({sql,run}){
  return async(auth,{routeId,filters,organizationWide=false,financeAllowed=false,financeOrganizationWide=false,returnAllowed=false,receivableAllowed=false})=>run(auth,async transaction=>{
+  if(filters.routeIds?.length && !filters.routeIds.some(id=>id.toLowerCase()===routeId.toLowerCase()))return null;
   const request=()=>new sql.Request(transaction)
    .input('tenant',sql.UniqueIdentifier,auth.tenantId)
    .input('actor',sql.UniqueIdentifier,auth.userId)
@@ -24,7 +25,7 @@ export function createRouteCustomerDetailReader({sql,run}){
     WHERE staff.TenantId=route.TenantId AND staff.RouteId=route.RouteId
       AND staff.StaffUserId=@actor AND staff.EffectiveFrom<=@dateTo
       AND (staff.EffectiveTo IS NULL OR staff.EffectiveTo>=@dateFrom)))`;
-  const route=(await scopedRequest().query(`SELECT TOP(1) route.RouteId,route.RouteCode,route.RouteName,route.SourceSystemCode
+  const route=(await request().query(`SELECT TOP(1) route.RouteId,route.RouteCode,route.RouteName,route.SourceSystemCode
     FROM crm.VisitRouteMirror route WHERE route.TenantId=@tenant AND route.RouteId=@routeId
     AND route.IsDeleted=0 AND ${allowed}`)).recordset[0];
   if(!route)return null;
@@ -68,7 +69,7 @@ export function createRouteCustomerDetailReader({sql,run}){
    JOIN crm.Account a ON a.TenantId=v.TenantId AND a.AccountId=v.AccountId
    LEFT JOIN crm.VisitNoOrderReasonMirror reason ON reason.TenantId=v.TenantId
       AND reason.SourceSystemCode=v.SourceSystemCode AND reason.ExternalReasonCode=v.NoOrderReasonCode
-   WHERE v.TenantId=@tenant AND v.IsDeleted=0
+   WHERE v.TenantId=@tenant AND v.SourceSystemCode=@source AND v.IsDeleted=0
      AND (NOT EXISTS(SELECT 1 FROM OPENJSON(@categoryJson)) OR a.BusinessCategoryCode IN (SELECT value FROM OPENJSON(@categoryJson)))
      AND v.VisitedAtUtc>=@dateFrom AND v.VisitedAtUtc<DATEADD(day,1,@dateTo)
      AND EXISTS(SELECT 1 FROM security.fn_RecordReadScope(a.TenantId,N'accounts.view',a.OwnerUserId,a.BranchId,a.TerritoryId,a.TeamId))
@@ -184,16 +185,16 @@ export function createRouteCustomerDetailReader({sql,run}){
   const balanceMap=new Map(balanceRows.map(r=>[String(r.AccountId).toLowerCase(),Number(r.ReceivableAmount)]));
   const sourceCoverage=(await scopedRequest().query(`
     SELECT
-      CASE WHEN EXISTS(SELECT 1 FROM crm.ErpVisitEventMirror e WHERE e.TenantId=@tenant AND e.IsDeleted=0)
+      CASE WHEN EXISTS(SELECT 1 FROM crm.ErpVisitEventMirror e WHERE e.TenantId=@tenant AND e.SourceSystemCode=@source AND e.IsDeleted=0)
         THEN 1 ELSE 0 END AS HasVisitFeed,
       CASE WHEN EXISTS(SELECT 1 FROM crm.InvoiceMirror i WHERE i.TenantId=@tenant
-        AND i.IsVoided=0 AND i.StatusCode IN ('POSTED','CONFIRMED','CLOSED'))
+        AND i.SourceSystemCode=@source AND i.CurrencyCode='IRR' AND i.IsVoided=0 AND i.StatusCode IN ('POSTED','CONFIRMED','CLOSED'))
         THEN 1 ELSE 0 END AS HasInvoiceFeed
   `)).recordset[0]||{};
   const hasVisitFeed=sourceCoverage.HasVisitFeed===1;
   const hasInvoiceFeed=financeAllowed && sourceCoverage.HasInvoiceFeed===1;
   const hasReturnFeed=returnAllowed && (await scopedRequest().query(`
-     SELECT CASE WHEN EXISTS(SELECT 1 FROM crm.SalesReturnMirror WHERE TenantId=@tenant)
+     SELECT CASE WHEN EXISTS(SELECT 1 FROM crm.SalesReturnMirror WHERE TenantId=@tenant AND SourceSystemCode=@source)
        THEN 1 ELSE 0 END AS HasReturnFeed`)).recordset[0]?.HasReturnFeed===1;
   // Historical "never visited" means no official visit recorded in this route's
   // authorized feed up to the selected date, not proof that nobody ever visited.

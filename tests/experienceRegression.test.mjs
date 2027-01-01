@@ -44,10 +44,11 @@ test('profitability expense cross-filter is reflected in the URL and can be clea
 });
 
 
-test('floating header keeps a page-specific title with date and organization kicker', () => {
+test('single shared header renders the active page title and contextual creation control', () => {
   const layout = read('src/components/Layout.tsx');
-  assert.match(layout, /se-floating-header/);
-  assert.match(layout, /todayDateStr.*state\?\.settings\?\.companyName/);
-  assert.match(layout, /activePageLabel/);
-  assert.match(layout, /id="ttl"/);
+  const header = read('src/components/header/FloatingHeader.tsx');
+  assert.equal((layout.match(/<FloatingHeader\b/g) || []).length, 1);
+  assert.match(layout, /pageTitle=\{activePageLabel\}/);
+  assert.match(header, /<h1 id="ttl"[^>]+>\{pageTitle\}/);
+  assert.match(header, /quickAction && <button[^>]+onClick=\{\(\) => go\(quickAction.path\)\}/);
 });

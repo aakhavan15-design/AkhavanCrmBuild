@@ -67,11 +67,11 @@ export function CollectionReceiptSheet({ promise, locale, canEdit, onClose, onRe
       {error && <p role="alert" className="rounded-xl bg-danger-soft p-3 text-danger">{error}</p>}
       {!query.loading && pageData && <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => void query.refetch()}>بازخوانی وضعیت سند</Button>}
       {pageData?.invalidated && <p role="status" className="rounded-xl bg-warning-soft p-3 text-warning">سند قبلی اکنون معتبر نیست. برای بستن تعهد سند معتبر دیگری انتخاب کنید.</p>}
-      {query.error ? <ErrorState surface="collection_receipt" title="دریافت دریافتی‌های ERP ممکن نیست"
+      {query.error ? <ErrorState surface="collection_receipt" title="دریافت دریافتی‌های سامانه مالی ممکن نیست"
         description={query.error.message} onRetry={() => void query.refetch()} />
-        : query.loading || !pageData ? <LoadingState label="در حال خواندن اسناد ERP" />
+        : query.loading || !pageData ? <LoadingState label="در حال خواندن اسناد سامانه مالی" />
         : pageData.current ? <section className="space-y-2 rounded-xl border border-border bg-canvas p-3" aria-label="سند متصل به تعهد">
-          <h3 className="font-semibold text-success">مدرک ERP معتبر است</h3>
+          <h3 className="font-semibold text-success">مدرک سامانه مالی معتبر است</h3>
           <ReceiptDetails payment={pageData.current} locale={locale} />
           <p className="text-caption text-text-secondary">تاریخ دریافت سند از ERP {formatAppDate(pageData.current.syncedAt, locale)}</p>
         </section> : <>

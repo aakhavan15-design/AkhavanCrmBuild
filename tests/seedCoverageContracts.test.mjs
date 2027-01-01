@@ -38,3 +38,8 @@ assert.equal(production.seedMetadata?.mode, 'EMPTY_PRODUCTION', 'production seed
 assert.equal(production.currentUserId, '', 'production seed must not pre-authenticate a local user');
 assert.deepEqual(production.accounts, [], 'production seed must not contain QA accounts');
 console.log(`seedCoverageContracts.test.mjs: PASS (${report.total} linked QA records)`);
+const { appendDemoRows } = await import('../src/lib/seed.ts');
+const existing = { tasks: [{ id: 'real-owner-task' }] };
+assert.throws(() => appendDemoRows(existing, 'tasks', [{ id: 'demo-new' }, { id: 'real-new' }]), /Invalid demo record/);
+assert.deepEqual(existing.tasks, [{ id: 'real-owner-task' }]);
+assert.equal(appendDemoRows(existing, 'tasks', [{id:'demo-new'},{id:'demo-new'}]), 1);

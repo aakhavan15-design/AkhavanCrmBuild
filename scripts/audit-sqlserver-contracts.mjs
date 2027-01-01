@@ -17,6 +17,9 @@ const errors = [];
 const warnings = [];
 const tables = new Map();
 const allSql = [];
+const unquoteIdentifiers = source => source.replace(/\[([A-Za-z_]\w*)\]/g, '$1');
+const sqlComments = /\/\*[\s\S]*?\*\/|--[^\n]*/g;
+const normalizedSource = source => unquoteIdentifiers(source.replace(sqlComments, ''));
 
 if (files.length === 0) {
   console.error(`FAIL: no SQL files found at ${sqlDir}`);
@@ -25,10 +28,10 @@ if (files.length === 0) {
 
 for (const file of files) {
   const source = fs.readFileSync(path.join(sqlDir, file), 'utf8');
-  allSql.push(source);
+  allSql.push(normalizedSource(source));
   // Permit indentation before a closing parenthesis. Migration 008 intentionally nests CREATE TABLE inside IF/BEGIN blocks.
   const tableRegex = /CREATE\s+TABLE\s+([\w]+\.[\w]+)\s*\(([\s\S]*?)\s*\);/gi;
-  for (const match of source.matchAll(tableRegex)) {
+  for (const match of normalizedSource(source).matchAll(tableRegex)) {
     const name = match[1];
     const body = match[2];
     if (tables.has(name)) errors.push(`Duplicate CREATE TABLE: ${name} (${file}, first in ${tables.get(name).file})`);
@@ -41,7 +44,20 @@ const policyFile = files.find((name) => name.startsWith('006_'));
 if (!policyFile) errors.push('Missing 006 Row-Level Security policy script.');
 const policySql = policyFile ? fs.readFileSync(path.join(sqlDir, policyFile), 'utf8') : '';
 const policySources = [policySql, ...allSql.filter((source) => /ALTER\s+SECURITY\s+POLICY/i.test(source))].join('\n');
-const policyTargets = new Set([...policySources.matchAll(/FILTER\s+PREDICATE[\s\S]*?\bON\s+([\w]+\.[\w]+)/gi)].map((match) => match[1]));
+const policyTargets = new Set([...policySources.matchAll(
+  /FILTER\s+PREDICATE\s+[\w.]+\s*\([^)]*\)\s+ON\s+([\w]+\.[\w]+)/gi,
+)].map(match => match[1]));
+// Expand the table lists used by migrations that attach tenant filters via dynamic SQL.
+for (const source of allSql) {
+  const dynamicFilter = /ADD FILTER PREDICATE security\.fn_TenantAccessPredicate\(TenantId\) ON ([\w.]*?)'\s*\+/i.exec(source);
+  if (!dynamicFilter) continue;
+  for (const list of source.matchAll(/INSERT\s+(?:INTO\s+)?@\w+\s+VALUES\s*((?:\(N'[\w.]+'\)\s*,?\s*)+);/gi)) {
+    for (const entry of list[1].matchAll(/N'([\w.]+)'/g)) {
+      const target = dynamicFilter[1] + entry[1];
+      if (tables.has(target)) policyTargets.add(target);
+    }
+  }
+}
 
 for (const [name, meta] of tables) {
   if (meta.hasTenantId && !policyTargets.has(name)) errors.push(`Tenant-scoped table is not listed in RLS policy: ${name} (${meta.file})`);

@@ -27,7 +27,7 @@ const LABELS: Record<string, string> = {
 export function buildTaskCirculation(task: CustomerTask): CirculationNode[] {
   const status = String(task.status || 'OPEN').toUpperCase();
   const history = Array.isArray(task.activityHistory) ? [...task.activityHistory] : [];
-  history.sort((a: unknown, b: unknown) => Date.parse(a.at || '') - Date.parse(b.at || ''));
+  history.sort((a, b) => Date.parse(a.at || '') - Date.parse(b.at || ''));
 
   // Base path without BLOCKED unless relevant
   const path =

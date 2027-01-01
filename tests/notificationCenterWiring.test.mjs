@@ -36,5 +36,7 @@ assert.equal(n.recipientId, 'u2');
 
 // ۴) قفل طراحی دست‌نخورده: Layout در این تغییر دخیل نیست
 const layout = await rd('src/components/Layout.tsx');
-assert.match(layout, /se-floating-header se-island-header sticky top-0/);
+assert.match(layout, /<FloatingHeader[\s\S]*?onOpenNotifications=/);
+const header = await rd('src/components/header/FloatingHeader.tsx');
+assert.match(header, /se-floating-header se-island-header sticky top-0/);
 console.log('PASS notification center wiring (F0-11)');

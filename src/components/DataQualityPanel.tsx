@@ -35,13 +35,13 @@ export function DataQualityPanel({ state }: { state: AppState }) {
 
   return <Card padding="lg" className="space-y-3" aria-labelledby="dq-heading">
     <div>
-      <h2 id="dq-heading" className="flex items-center gap-2 text-sm font-black"><SearchCheck size={16} className="text-primary" /> کنترل کیفیت داده ERP</h2>
-      <p className="mt-1 text-xs leading-6 text-text-secondary">اشتباهات احتمالی داده‌های دریافتی از ERP: مشتری تکراری، کد ملی/موبایل نامعتبر، مشتری بدون مسیر یا خارج از محدودهٔ مسیر، گروه‌بندی کالا، ماهیت و کدینگ حساب‌ها و ناسازگاری شرح و حساب اسناد. «قطعی» یعنی نقض قاعدهٔ محاسباتی؛ «نیازمند بازبینی» یعنی هشدار هیوریستیک و تصمیم با انسان است. اینجا هیچ داده‌ای تغییر نمی‌کند.</p>
+      <h2 id="dq-heading" className="flex items-center gap-2 text-sm font-black"><SearchCheck size={16} className="text-primary" /> کنترل کیفیت داده سامانه مالی</h2>
+      <p className="mt-1 text-xs leading-6 text-text-secondary">اشتباهات احتمالی داده‌های دریافتی از سامانه مالی: مشتری تکراری، کد ملی/موبایل نامعتبر، مشتری بدون مسیر یا خارج از محدودهٔ مسیر، گروه‌بندی کالا، ماهیت و کدینگ حساب‌ها و ناسازگاری شرح و حساب اسناد. «قطعی» یعنی نقض قاعدهٔ محاسباتی؛ «نیازمند بازبینی» یعنی هشدار هیوریستیک و تصمیم با انسان است. اینجا هیچ داده‌ای تغییر نمی‌کند.</p>
     </div>
 
     <div className="flex flex-wrap gap-2" role="tablist" aria-label="حوزه">
       {DOMAINS.map(d => <button key={d.key} type="button" role="tab" aria-selected={domain === d.key} onClick={() => { setDomain(d.key); setRule('ALL'); setLimit(PAGE); }}
-        className={`min-h-[40px] rounded-full border px-3 text-xs font-bold ${domain === d.key ? 'border-primary bg-primary/10 text-primary' : 'border-border text-text-secondary'}`}>
+        className={`min-h-control rounded-full border px-3 text-xs font-bold ${domain === d.key ? 'border-primary bg-primary/10 text-primary' : 'border-border text-text-secondary'}`}>
         {d.label}{d.key !== 'ALL' ? ` (${fa(result.byDomain[d.key])})` : ` (${fa(total)})`}</button>)}
     </div>
 
@@ -56,7 +56,7 @@ export function DataQualityPanel({ state }: { state: AppState }) {
 
     {rules.length > 0 && <div className="flex flex-wrap gap-2">
       {rules.sort((a, b) => b[1] - a[1]).map(([code, n]) => <button key={code} type="button" onClick={() => { setRule(rule === code ? 'ALL' : code); setLimit(PAGE); }}
-        className={`min-h-[36px] rounded-lg border px-2 text-micro font-bold ${rule === code ? 'border-primary bg-primary/10 text-primary' : 'border-border text-text-secondary'}`}>{QUALITY_RULE_LABELS[code] || code} · {fa(n)}</button>)}
+        className={`min-h-control-sm rounded-lg border px-2 text-micro font-bold ${rule === code ? 'border-primary bg-primary/10 text-primary' : 'border-border text-text-secondary'}`}>{QUALITY_RULE_LABELS[code] || code} · {fa(n)}</button>)}
     </div>}
 
     {visible.length === 0
@@ -73,6 +73,6 @@ export function DataQualityPanel({ state }: { state: AppState }) {
           <p className="text-xs leading-6 text-text-secondary">{i.message}{i.suggestion ? ` — ${i.suggestion}` : ''}</p>
         </li>)}
       </ul>}
-    {visible.length > limit && <button type="button" onClick={() => setLimit(l => l + PAGE)} className="min-h-[44px] w-full rounded-lg border border-border text-xs font-bold text-text-main">نمایش بیشتر ({fa(visible.length - limit)} مورد دیگر)</button>}
+    {visible.length > limit && <button type="button" onClick={() => setLimit(l => l + PAGE)} className="min-h-touch w-full rounded-lg border border-border text-xs font-bold text-text-main">نمایش بیشتر ({fa(visible.length - limit)} مورد دیگر)</button>}
   </Card>;
 }

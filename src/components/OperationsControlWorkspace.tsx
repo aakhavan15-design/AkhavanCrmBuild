@@ -1,5 +1,6 @@
 import { ChartCard } from './charts/ChartCard';
 import { WorkspaceViewSwitcher } from './shared/WorkspaceViewSwitcher';
+import { NormalOrderBasket } from './operations/NormalOrderBasket';
 import React, { useMemo, useState } from 'react';
 import { DemoTrustBanner } from './shared/DemoTrustBanner';
 import { useTabParam } from '../hooks/useTabParam';
@@ -24,10 +25,8 @@ import { VerdictStrip } from './shared/VerdictStrip';
 import { DonutChart } from './charts/DonutChart';
 import { LineChart } from './charts/LineChart';
 import { useNavigate } from 'react-router-dom';
-import { isNegotiableErpOrder } from '../lib/phase2Flow';
-import { getActiveDataProvider } from '../services/dataProvider';
-import { PurchaseProductHints } from './reports/PurchaseCycleFollowUp';
-import type { AppState } from '../types';
+import type { AppState, Task } from '../types';
+import type { RecordScope } from '../lib/rbac';
 
 interface Props { state: AppState; updateState: (updater: (draft: AppState) => void | Partial<AppState>) => void }
 type Tab = 'overview' | 'orders' | 'dispatch' | 'returns' | 'policies' | 'inventory' | 'purchasing' | 'credit' | 'profitability' | 'reports' | 'reconciliation';
@@ -45,26 +44,28 @@ const nextId = (prefix: string) => generateSecureId(prefix);
 export function OperationsControlWorkspace({ state, updateState }: Props) {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
-  const [customerId, setCustomerId] = useState('');
-  const [productId, setProductId] = useState('');
-  const [quantity, setQuantity] = useState('');
-  const [orderNote, setOrderNote] = useState('');
-  const [dispatchName, setDispatchName] = useState('');
-  const [vehicleCapacity, setVehicleCapacity] = useState('');
-  const [distributionOutputNumber, setDistributionOutputNumber] = useState('');
 
   const { can, canOn } = useCan(state, updateState);
-  const scopeOf = (record: Record<string, unknown>) => ({ ownerId: record?.ownerId || record?.createdBy, branchId: record?.branchId, territoryId: record?.territoryId, teamId: record?.teamId, tenantId: record?.tenantId });
+  const recordId = (value: unknown) => typeof value === 'string' && value ? value : undefined;
+  const scopeOf = (record: Record<string, unknown>): RecordScope => ({
+    ownerId: recordId(record?.ownerId) ?? recordId(record?.createdBy),
+    branchId: recordId(record?.branchId), territoryId: recordId(record?.territoryId),
+    teamId: recordId(record?.teamId), tenantId: recordId(record?.tenantId),
+    deletedAt: recordId(record?.deletedAt), isDeleted: record?.isDeleted === true,
+  });
   const customersAll: Array<Record<string, unknown>> = state.accounts || state.customers || [];
   const customers: Array<Record<string, unknown>> = customersAll.filter(c => {
     const scope = scopeOf(c);
     return can('accounts', 'VIEW') ? canOn('accounts', 'VIEW', scope) : canOn('finance', 'VIEW', scope);
   });
   const ordersAll: Array<Record<string, unknown>> = state.salesOrders || [];
-  const orders: Array<Record<string, unknown>> = ordersAll.filter(o => {
+  const visibleSalesOrders: Array<Record<string, unknown>> = ordersAll.filter(o => {
     const scope = scopeOf(o);
     return can('quotes', 'VIEW') ? canOn('quotes', 'VIEW', scope) : canOn('finance', 'VIEW', scope);
   });
+  const crmOrderDrafts = visibleSalesOrders.filter(order => String(order.sourceSystemCode || '').toUpperCase() === 'CRM');
+  // پیش‌نویس‌های CRM در KPI و گزارش رسمی سفارش‌های ERP وارد نمی‌شوند.
+  const orders = visibleSalesOrders.filter(order => String(order.sourceSystemCode || '').toUpperCase() !== 'CRM');
   const dispatchPlansAll: Array<Record<string, unknown>> = state.dispatchPlans || []; // برنامه‌های آزمایشی پخش باید برچسب «آزمایشی» داشته باشند
   const dispatchPlans: Array<Record<string, unknown>> = dispatchPlansAll.filter(p => {
     const scope = scopeOf(p);
@@ -84,17 +85,17 @@ export function OperationsControlWorkspace({ state, updateState }: Props) {
     const scope = customer ? scopeOf(customer) : scopeOf(c);
     return Boolean((canOn('cases', 'VIEW', scope) || canOn('finance', 'VIEW', scope)) && (customer || c.assignedTo === state.currentUserId));
   });
-  const invoicesAll: Array<Record<string, unknown>> = state.invoices || [];
-  const invoices: Array<Record<string, unknown>> = can('finance', 'VIEW') ? invoicesAll.filter(i => {
+  const invoices: Array<Record<string, unknown>> = can('finance', 'VIEW') ? (state.invoices || []).filter(i => {
     const customer = customersAll.find(c => c.id === (i.customerId || i.accountId));
     return Boolean(customer && canOn('finance', 'VIEW', scopeOf(customer)));
-  }) : [];
+  }).map(invoice => ({ ...invoice })) : [];
   const payments: Array<Record<string, unknown>> = can('finance', 'VIEW') ? (state.payments || []).filter(p => {
     const customer = customersAll.find(c => c.id === (p.customerId || p.accountId));
     return Boolean(customer && canOn('finance', 'VIEW', scopeOf(customer)));
-  }) : [];
-  const expenses: Array<Record<string, unknown>> = can('finance', 'VIEW') ? (state.expenses || []).filter(e => canOn('finance', 'VIEW', scopeOf(e))) : [];
-  const currentUser = state.users?.find((u: Record<string, unknown>) => u.id === state.currentUserId);
+  }).map(payment => ({ ...payment })) : [];
+  const expenses: Array<Record<string, unknown>> = can('finance', 'VIEW') && Array.isArray(state.expenses)
+    ? state.expenses.filter(expense => canOn('finance', 'VIEW', scopeOf(expense))) : [];
+  const currentUser = state.users?.find(user => user.id === state.currentUserId);
   const visibleTabs = TABS.filter(t => {
     if (t.id === 'policies') return can('settings', 'VIEW');
     if (t.id === 'purchasing') return can('internal', 'EDIT');
@@ -118,13 +119,13 @@ export function OperationsControlWorkspace({ state, updateState }: Props) {
   const activeOrders = orders.filter(o => o.status !== 'CANCELLED');
   const costCoverage = activeOrders.length ? activeOrders.filter(o => o.costKnown === true).length / activeOrders.length : 0;
   const openCases = cases.filter(c => c.status !== 'RESOLVED').length;
-  const activeDispatch = dispatchPlans.filter(p => !['DELIVERED','CANCELLED'].includes(p.status)).length;
+  const activeDispatch = dispatchPlans.filter(plan => plan.status !== 'DELIVERED' && plan.status !== 'CANCELLED').length;
 
   const [createdTaskNotice, setCreatedTaskNotice] = useState<string | null>(null);
 
   const handleCreateInsightTask = (title: string, description: string) => {
     if (!guard(state, updateState, 'tasks', 'CREATE', 'ایجاد وظیفه') || !requireActiveUser(state, updateState, 'ایجاد وظیفه')) return;
-    const newTask = {
+    const newTask: Task = {
       id: nextId('tsk'),
       title,
       description,
@@ -149,7 +150,7 @@ export function OperationsControlWorkspace({ state, updateState }: Props) {
         createdAt: new Date().toISOString()
       });
     });
-    setCreatedTaskNotice(`وظیفه «${title}» با موفقیت در سامانه ایجاد شد.`);
+    setCreatedTaskNotice(`وظیفه «${title}» به فهرست محلی اضافه شد و در انتظار همگام‌سازی است.`);
     setTimeout(() => setCreatedTaskNotice(null), 4000);
   };
 
@@ -311,30 +312,16 @@ export function OperationsControlWorkspace({ state, updateState }: Props) {
       )}
 
       {tab==='orders' && (
-        <div className="space-y-2">
-          {orders.map(o => {
-            const account = customers.find(customer => customer.id === (o.accountId ?? o.customerId));
-            const source = typeof o.sourceSystemCode === 'string' ? o.sourceSystemCode : '';
-            const accountId = typeof account?.id === 'string' ? account.id : '';
-            const externalId = o.externalOrderId ?? o.externalId;
-            const relevant = Boolean(getActiveDataProvider().name === 'SQLSERVER_BACKEND' && can('quotes', 'VIEW') && source.trim()
-              && typeof externalId === 'string' && externalId.trim() && isNegotiableErpOrder(o)
-              && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(accountId));
-            const existingProducts = new Set<string>(Array.isArray(o.lines) ? o.lines
-              .flatMap(line => typeof line?.externalProductId === 'string' ? [line.externalProductId] : []) : []);
-            return <article key={String(o.id)} className="space-y-2 rounded-xl border border-border bg-surface p-3 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="font-bold font-mono text-text-main">{String(o.orderNumber || '')}</span>
-                <span className="block text-mini text-text-secondary mt-0.5">{String(o.notes || 'سفارش ثبت شده')}</span>
-              </div>
-              <span className="font-bold font-mono text-text-main">{o.totalAmount == null || o.totalAmount === '' ? 'مبلغ نامشخص' : money(Number(o.totalAmount))}</span>
-              </div>
-              {relevant && <PurchaseProductHints key={`${state.currentUserId}:${accountId}:${source}`} account={accountId} source={source} excludeProductIds={existingProducts} />}
-            </article>;
-          })}
-          {orders.length === 0 && <p className="text-xs text-text-secondary py-6 text-center">سفارشی یافت نشد.</p>}
-        </div>
+        <NormalOrderBasket
+          state={state}
+          updateState={updateState}
+          erpOrders={orders as unknown as Record<string, any>[]}
+          crmDrafts={crmOrderDrafts as unknown as Record<string, any>[]}
+          customers={customers as unknown as Record<string, any>[]}
+          canCreate={can('quotes', 'CREATE')}
+          canViewCpq={can('quotes', 'VIEW')}
+          onOpenCpq={orderId => navigate(`/quotes?sourceOrderId=${encodeURIComponent(orderId)}`)}
+        />
       )}
 
       {tab==='dispatch' && (
@@ -497,7 +484,7 @@ export function OperationsControlWorkspace({ state, updateState }: Props) {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    {c.severity && (
+                    {typeof c.severity === 'string' && c.severity && (
                       <span className="text-mini text-text-muted">
                         سطح اهمیت: <strong className="text-text-main">{c.severity === 'HIGH' ? 'بالا' : c.severity === 'CRITICAL' ? 'بحرانی' : 'عادی'}</strong>
                       </span>

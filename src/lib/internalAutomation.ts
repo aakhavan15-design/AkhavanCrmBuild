@@ -35,10 +35,12 @@ export function evaluateRequestIntelligence(req: InternalRequest, state: AppStat
   return signals;
 }
 
-export function notifyMeetingParticipants(meeting: InternalMeeting, state: AppState, updateState: unknown) {
+export function notifyMeetingParticipants(meeting: InternalMeeting, state: AppState, updateState: (update: (draft: AppState) => void) => void) {
   updateState((draft: AppState) => {
     if (!draft.notifications) draft.notifications = [];
-    (meeting.participantIds || []).forEach(uid => {
+    new Set(meeting.participantIds || []).forEach(uid => {
+      const dedupeKey = `meeting-invite:${meeting.id}:${uid}`;
+      if (draft.notifications?.some(n => n.dedupeKey === dedupeKey)) return;
       draft.notifications?.push({
         id: generateId(),
         title: `دعوت به جلسه: ${meeting.title}`,
@@ -46,13 +48,13 @@ export function notifyMeetingParticipants(meeting: InternalMeeting, state: AppSt
         type: 'INFO',
         read: false,
         createdAt: new Date().toISOString(),
-        linkTab: 'internal_automation'
+        linkTab: 'internal_automation', recipientId: uid, dedupeKey
       });
     });
   });
 }
 
-export function addMeetingActionItem(meetingId: string, item: ActionItem, updateState: unknown) {
+export function addMeetingActionItem(meetingId: string, item: ActionItem, updateState: (update: (draft: AppState) => void) => void) {
   updateState((draft: AppState) => {
     const meeting = (draft.internalMeetings || []).find((m: InternalMeeting) => m.id === meetingId);
     if (meeting) {
@@ -62,7 +64,7 @@ export function addMeetingActionItem(meetingId: string, item: ActionItem, update
   });
 }
 
-export function reassignInternalRequest(requestId: string, newAssigneeId: string, updateState: unknown) {
+export function reassignInternalRequest(requestId: string, newAssigneeId: string, updateState: (update: (draft: AppState) => void) => void) {
   updateState((draft: AppState) => {
     const req = (draft.internalRequests || []).find((r: InternalRequest) => r.id === requestId);
     if (req) {
@@ -72,7 +74,7 @@ export function reassignInternalRequest(requestId: string, newAssigneeId: string
   });
 }
 
-export function updateInternalRequestStatus(requestId: string, status: InternalRequest['status'], updateState: unknown) {
+export function updateInternalRequestStatus(requestId: string, status: InternalRequest['status'], updateState: (update: (draft: AppState) => void) => void) {
   updateState((draft: AppState) => {
     const req = (draft.internalRequests || []).find((r: InternalRequest) => r.id === requestId);
     if (req) {

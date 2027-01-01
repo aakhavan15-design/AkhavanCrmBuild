@@ -7,16 +7,16 @@ const nav = read('src/lib/navigation.ts');
 const app = read('src/App.tsx');
 const landing = read('src/lib/moduleLanding.ts');
 
-const moduleIds = ['home', 'customers', 'sales', 'commerce', 'finance', 'work', 'reports', 'organization'];
-const navIds = [...nav.matchAll(/\{ id: '([a-z_]+)', label: '[^']+', icon:/g)].map(m => m[1]);
-const navPaths = [...nav.matchAll(/path: '(\/workspace\/[a-z-]+)'/g)].map(m => m[1]);
+const moduleIds = ['home', 'master', 'sales', 'commerce', 'procurement', 'finance', 'hr', 'organization'];
+const navIds = [...landing.matchAll(/^    id: '([a-z]+)',$/gm)].map(m => m[1]);
+assert.match(nav, /NAV_SECTIONS: NavSection\[\] = MODULE_LANDINGS.map/);
+assert.match(nav, /path: `\/workspace\/\$\{mod.id\}`/);
 const routePaths = [...app.matchAll(/<Route path="([^"]+)"/g)].map(m => m[1].replace(/\/\*$/, ''));
 const tilePaths = [...landing.matchAll(/tile\('[^']+',\s*'[^']+',\s*'[^']+',\s*'([^']+)'/g)].map(m => m[1]);
 
 // 1) Exactly eight primary workspaces; each has one drawer/sidebar entry.
 assert.deepEqual(navIds, moduleIds, 'primary navigation must expose exactly the eight approved module entries');
 assert.equal(new Set(navIds).size, navIds.length, 'module navigation ids must be unique');
-assert.deepEqual(navPaths, moduleIds.map(id => `/workspace/${id}`));
 assert.match(app, /<Route path="\/workspace\/:moduleId" element={<ModuleLandingWorkspace state={state} \/>} \/>/);
 assert.match(nav, /MODULE_ACCESS_PERMS\[moduleId\]/, 'module visibility must be based on accessible child destinations');
 
@@ -34,7 +34,8 @@ for (const route of ['/', '/command', '/dashboard', '/leads', '/accounts', '/opp
 assert.ok(tilePaths.some(p => p.startsWith('/finance?tab=invoices')), 'official invoice tile must reuse FinanceWorkspace');
 assert.ok(tilePaths.some(p => p.startsWith('/operations?tab=orders')), 'ERP orders must remain separate from CPQ');
 assert.ok(tilePaths.some(p => p === '/quotes'), 'CPQ remains its own CRM route');
-assert.ok(!tilePaths.some(p => p.includes('purchasing')), 'a formal ERP purchasing module must not be advertised');
+assert.deepEqual(tilePaths.filter(p => p.includes('purchasing')), ['/operations?tab=purchasing']);
+assert.match(nav, /'ops.purchasing': r => r.can\('internal', 'EDIT'\)/);
 assert.ok(!tilePaths.some(p => p === '/profile' || p === '/personnel-file'), 'personal profile/file remain outside managerial module landing');
 assert.match(read('src/workspaces/ProfileWorkspace.tsx'), /navigate\('\/personnel-file'\)/, 'personnel self-service must be reachable from the user profile');
 
@@ -62,8 +63,8 @@ for (const tab of AUTOMATION_TABS) assert.ok(automation.toLowerCase().includes(t
 
 // 5) Route ownership keeps secondary destinations in their single canonical module.
 assert.match(nav, /moduleOwnerOfRoute/);
-assert.match(nav, /tab === 'credit' \? 'finance'/);
-assert.match(nav, /tab === 'policies' \? 'organization'/);
-assert.match(nav, /tab === 'invoices' \? 'commerce' : 'finance'/);
-assert.match(read('src/services/tourEngine.ts'), /if \(seg === 'workspace'\) return 'workspace'/);
+assert.match(nav, /tab === 'credit' \|\| tab === 'profitability'\) return 'finance'/);
+assert.match(nav, /tab === 'policies'\) return 'organization'/);
+assert.match(nav, /tab === 'invoices' && params.get\('view'\) !== 'margin' \? 'commerce' : 'finance'/);
+assert.match(read('src/services/tourEngine.ts'), /seg === 'workspace' \|\| seg === 'planned'\) return 'workspace'/);
 console.log(`navigationHierarchyContracts: PASS (${moduleIds.length} module entries, ${tilePaths.length} tiles, ${routePaths.length} legacy routes preserved)`);

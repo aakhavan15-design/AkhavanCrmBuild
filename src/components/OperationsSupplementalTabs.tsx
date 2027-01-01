@@ -70,8 +70,8 @@ export function InventoryTab({ state }: { state: AppState }) {
     <div className="space-y-4">
     <Card className="space-y-4">
       <div>
-        <h2 className="font-black text-text-main">کاتالوگ و وضعیت موجودی</h2>
-        <p className="mt-1 text-xs leading-6 text-text-secondary">کالاها فقط‌خواندنی‌اند. قیمت و موجودی نمایش داده‌شده از رکورد CRM خوانده می‌شود. تازگی اتصال ERP راستی‌آزمایی نشده است.</p>
+        <h2 className="font-black text-text-main">اطلاعات مرجع کالا و موجودی</h2>
+        <p className="mt-1 text-xs leading-6 text-text-secondary">کالاها فقط‌خواندنی‌اند. قیمت و موجودی نمایش داده‌شده از رکورد سامانهٔ ارتباط با مشتری خوانده می‌شود. تازگی اتصال سامانه مالی راستی‌آزمایی نشده است.</p>
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Input label="جست‌وجوی کالا" value={query} placeholder="نام، کد، گروه یا برند"
@@ -83,10 +83,10 @@ export function InventoryTab({ state }: { state: AppState }) {
       </div>
       {visibleProducts.length === 0 ? (
         <EmptyState surface="operations"
-          title={products.length ? 'کالایی با این فیلتر یافت نشد' : 'کاتالوگ خالی است'}
+          title={products.length ? 'کالایی با این فیلتر یافت نشد' : 'کالایی از منبع مرجع دریافت نشده است'}
           description={products.length ? 'عبارت جست‌وجو یا برند را تغییر دهید.' : 'رکورد کالایی برای نمایش دریافت نشده است.'} />
       ) : (
-        <div className="overflow-x-auto" role="region" aria-label="جدول کاتالوگ و موجودی" tabIndex={0}>
+        <div className="overflow-x-auto" role="region" aria-label="جدول اطلاعات مرجع کالا و موجودی" tabIndex={0}>
           <table className="w-full min-w-(--size-620) text-right text-xs">
             <thead>
               <tr className="border-b border-border text-text-secondary">
@@ -112,7 +112,7 @@ export function InventoryTab({ state }: { state: AppState }) {
                       {(product.category || brandLabel) && <span className="mt-1 block font-normal text-text-secondary">{[product.category, brandLabel].filter(Boolean).join(' · ')}</span>}
                     </th>
                     <td className="p-3 text-text-secondary" dir="auto">{product.sku || product.code || '—'}</td>
-                    <td className="p-3">{isSample ? <Badge variant="warning">آزمایشی</Badge> : 'رکورد CRM'}</td>
+                    <td className="p-3">{isSample ? <Badge variant="warning">آزمایشی</Badge> : product.isErpMirror === true ? 'مرجع سامانه مالی' : 'منبع تأیید نشده'}</td>
                     <td className="p-3">{money(readKnownAmount(product.unitPrice ?? product.basePrice))}</td>
                     <td className="p-3" data-testid="product-tax-rate">
                       {tax === null ? 'نامشخص' : tax === 0 ? <Badge variant="success">معاف (۰٪)</Badge> : `${tax.toLocaleString('fa-IR')}٪`}
@@ -137,7 +137,7 @@ export function InventoryTab({ state }: { state: AppState }) {
         </div>
       )}
       {totalPages > 1 && (
-        <nav aria-label="صفحه‌بندی کاتالوگ" className="flex flex-wrap items-center justify-between gap-2">
+        <nav aria-label="صفحه‌بندی کالاهای مرجع" className="flex flex-wrap items-center justify-between gap-2">
           <Button size="sm" variant="outline" disabled={activePage === 1} onClick={() => setPage(activePage - 1)}>قبلی</Button>
           <span className="text-xs text-text-secondary">صفحهٔ {formatNumber(activePage)} از {formatNumber(totalPages)}</span>
           <Button size="sm" variant="outline" disabled={activePage === totalPages} onClick={() => setPage(activePage + 1)}>بعدی</Button>
@@ -243,7 +243,7 @@ export function CreditTab({ state }: { state: AppState }) {
     const customer = financeCustomers.get(payment.customerId || payment.accountId);
     return customer && canOn('payments', 'VIEW', customer);
   }) : [];
-  const cheques = state.cheques?.filter(cheque => financeCustomers.has(cheque.customerId));
+  const cheques = state.cheques?.filter(cheque => financeCustomers.has(cheque.customerId ?? ''));
 
   const ledger = useDataQuery(
     provider => canViewFinance ? provider.getDetailSubsidiaryBalances({ role:'RECEIVABLE' }) : Promise.resolve(null),
@@ -367,7 +367,7 @@ export function CreditTab({ state }: { state: AppState }) {
         </table>
         {!customers.length && <p className="p-3 text-xs text-text-secondary">مشتری قابل مشاهده‌ای وجود ندارد.</p>}
       </div>
-      <p className="mt-3 text-caption text-text-secondary">سررسید از ماندهٔ دفتری و فاکتورهای معتبر تخمین زده می‌شود. تخصیص‌های CRM فقط برای بررسی نمونه‌های دریافت استفاده می‌شوند.</p>
+      <p className="mt-3 text-caption text-text-secondary">سررسید از ماندهٔ دفتری و فاکتورهای معتبر تخمین زده می‌شود. تخصیص‌های سامانهٔ ارتباط با مشتری فقط برای بررسی نمونه‌های دریافت استفاده می‌شوند.</p>
     </Card>
   );
 }

@@ -36,9 +36,12 @@ assert.doesNotMatch(customers, /متصل به سامانه مالی|اتصال �
 assert.match(customers, /selectable renderDetail/);
 assert.match(customers, /canOn\('accounts', 'VIEW'/);
 assert.match(customers, /searchSuggestions/);
-assert.match(customers, /invoice\.balance/);
+assert.match(customers, /resolveCustomerBalanceView\(detailBalances, account\)/);
+assert.doesNotMatch(customers, /invoice\.balance/, 'customer receivable view must use scoped ledger evidence, not invoice mirror balances');
 const modal = read('src/components/ui/Modal.tsx');
-assert.match(modal, /key === 'Escape'/);
+assert.match(modal, /useOverlayDialog\(isOpen, modalRef, requestClose\)/);
+const overlay = read('src/hooks/useOverlayDialog.ts');
+assert.match(overlay, /event.key === 'Escape'[\s\S]*?closeRef.current\(\)/);
 assert.match(modal, /z-\(--z-modal\)/);
 assert.match(read('src/theme/colors.css'), /--z-modal: 100;/);
 assert.match(modal, /safe-area-inset-bottom/);

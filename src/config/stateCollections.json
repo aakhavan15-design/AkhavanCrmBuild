@@ -6,6 +6,18 @@
       "read": "authenticated",
       "write": "settings.manage"
     },
+    "erpProductReference": {
+      "read": "authenticated",
+      "write": "erp.mirror.import"
+    },
+    "erpStockMovements": {
+      "read": "erp.inventory.quantity.view",
+      "write": "erp.mirror.import"
+    },
+    "erpProductCosts": {
+      "read": "erp.product.purchase_cost.view",
+      "write": "erp.mirror.import"
+    },
     "people": {
       "read": "authenticated",
       "write": "users.manage"
@@ -136,8 +148,11 @@
         "ownerId": "users"
       }
     },
+    "productCosts": {
+      "profile": "erpProductCosts"
+    },
     "externalProducts": {
-      "profile": "reference"
+      "profile": "erpProductReference"
     },
     "tasks": {
       "profile": "collab",
@@ -418,7 +433,7 @@
       }
     },
     "stockMovements": {
-      "profile": "internal",
+      "profile": "erpStockMovements",
       "refs": {
         "productId": "externalProducts"
       }

@@ -1,4 +1,4 @@
-import type { AppState, SalaryProfile, AdvanceRequest, SalesTarget, CommissionPlan } from '../types.ts';
+import type { AppState, Invoice, PaymentAllocation, CreditNote, SalaryProfile, AdvanceRequest, SalesTarget, CommissionPlan } from '../types.ts';
 
 export function generateSeedData(options: { includeDemo?: boolean } = {}): AppState {
   const defaultCustomers = [
@@ -509,6 +509,8 @@ export function generateSeedData(options: { includeDemo?: boolean } = {}): AppSt
       {
         id: 'camp-base-1',
         name: 'جشنواره توزیع روغن و برنج بهاره',
+        ownerId: '',
+        createdAt: todayStr,
         status: 'ACTIVE',
         description: '۳ درصد تخفیف نقدی برای سفارشات حجمی بالاتر از ۵۰ میلیون ریال',
         targetAudience: 'فروشگاه‌های زنجیره‌ای و هایپرمارکت‌ها',
@@ -736,7 +738,7 @@ export function generateSeedData(options: { includeDemo?: boolean } = {}): AppSt
  * - فقط با درخواست صریح (دکمه + تأیید) یا در محیط توسعه فراخوانی شود.
  * ===================================================================== */
 export const DEMO_PREFIX = 'demo-';
-export const isDemoId = (id: Record<string, unknown>) => typeof id === 'string' && id.startsWith(DEMO_PREFIX);
+export const isDemoId = (id: unknown): id is string => typeof id === 'string' && id.startsWith(DEMO_PREFIX);
 
 function mulberry32(seed: number) {
   return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -780,6 +782,22 @@ const SUPPLIERS = ['شرکت پخش گلستان', 'صنایع غذایی ماه
 const EXPENSE_CATS: [string, string, number, number][] = [['اجاره انبار', 'ثابت', 140000000, 140000000], ['سوخت و حمل‌ونقل', 'عملیاتی', 50000000, 110000000], ['تعمیر و نگهداری خودرو', 'عملیاتی', 20000000, 90000000], ['تبلیغات و بازاریابی', 'بازاریابی', 30000000, 110000000], ['قبوض و انرژی', 'ثابت', 25000000, 60000000], ['بسته‌بندی و ملزومات', 'عملیاتی', 15000000, 70000000]];
 
 /** افزودن داده آزمایشی به draft؛ مقدار برگشتی گزارش شمارش‌هاست. فقط رکوردهای جدید با پیشوند demo- افزوده می‌شوند. */
+export function appendDemoRows(draft: AppState, key: string, rows: readonly object[]): number {
+  const values: unknown = draft[key] ?? [];
+  if (!Array.isArray(values)) throw new Error(`Invalid demo collection: ${key}`);
+  const ids = new Set(values.map(row => row?.id));
+  const pending = [];
+  for (const row of rows) {
+    if (!('id' in row) || !isDemoId(row.id)) throw new Error(`Invalid demo record in ${key}`);
+    if (ids.has(row.id)) continue;
+    ids.add(row.id);
+    pending.push(row);
+  }
+  values.push(...pending);
+  draft[key] = values;
+  return pending.length;
+}
+
 export function applyDemoSeed(draft: AppState, now: Date = new Date()): DemoSeedReport {
   const r = mulberry32(14050725);
   const rnd = (a: number, b: number) => a + Math.floor(r() * (b - a + 1));
@@ -789,10 +807,10 @@ export function applyDemoSeed(draft: AppState, now: Date = new Date()): DemoSeed
   const ymd = (offset: number) => day(offset).toISOString().split('T')[0];
   const created: Record<string, number> = {}; let skipped = 0;
 
-  const add = (key: string, rows: Array<Record<string, unknown>>) => {
-    const list: Array<Record<string, unknown>> = ((draft as Record<string, unknown>)[key] ||= []);
-    const ids = new Set(list.map(x => x.id));
-    rows.forEach(row => { if (ids.has(row.id)) { skipped++; return; } list.push(row); ids.add(row.id); created[key] = (created[key] || 0) + 1; });
+  const add = (key: string, rows: readonly object[]) => {
+    const added = appendDemoRows(draft, key, rows);
+    skipped += rows.length - added;
+    if (added) created[key] = (created[key] || 0) + added;
   };
   const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
 
@@ -859,7 +877,7 @@ export function applyDemoSeed(draft: AppState, now: Date = new Date()): DemoSeed
   add('quotes', quotes);
 
   /* --- فاکتور، پرداخت، چک دریافتی و تخصیص (روابط معتبر) --- */
-  const invoices: Array<Record<string, unknown>> = [], payments: Array<Record<string, unknown>> = [], cheques: Array<Record<string, unknown>> = [], allocs: Array<Record<string, unknown>> = [];
+  const invoices: Invoice[] = [], payments: Array<Record<string, unknown>> = [], cheques: Array<Record<string, unknown>> = [], allocs: Array<Record<string, unknown>> = [];
   quotes.filter(q => q.status === 'ACCEPTED' || q.status === 'APPROVED').forEach((q, i) => {
     const age = Math.max(3, Math.round((now.getTime() - new Date(q.createdAt).getTime()) / 86400000) - 2);
     const dueOff = -age + pick([21, 30, 45, 60]);
@@ -889,15 +907,15 @@ export function applyDemoSeed(draft: AppState, now: Date = new Date()): DemoSeed
 
   // Normalize the generated finance graph on every run. Only demo-prefixed rows
   // are touched; this also upgrades older local demo data without mutating real rows.
-  const allDemoInvoices: Array<Record<string, unknown>> = ((draft as Record<string, unknown>).invoices || []).filter((row: Record<string, unknown>) => isDemoId(row.id));
-  const allDemoPayments: Array<Record<string, unknown>> = ((draft as Record<string, unknown>).payments || []).filter((row: Record<string, unknown>) => isDemoId(row.id));
+  const allDemoInvoices = (draft.invoices ?? []).filter(row => isDemoId(row.id));
+  const allDemoPayments = (draft.payments ?? []).filter(row => isDemoId(row.id));
   const demoInvoiceById = new Map(allDemoInvoices.map(row => [row.id, row]));
   const demoPaymentById = new Map(allDemoPayments.map(row => [row.id, row]));
   const usedByPayment = new Map<string,number>();
   const usedByInvoice = new Map<string,number>();
-  const validDemoAllocations: Array<Record<string, unknown>> = [];
+  const validDemoAllocations: PaymentAllocation[] = [];
   const seenAllocationIds = new Set<string>();
-  for (const allocation of (((draft as Record<string, unknown>).paymentAllocations || []) as Record<string, unknown>[]).filter(row => isDemoId(row.id))) {
+  for (const allocation of (draft.paymentAllocations ?? []).filter(row => isDemoId(row.id))) {
     const invoice = demoInvoiceById.get(allocation.invoiceId);
     const payment = demoPaymentById.get(allocation.paymentId);
     const value = Number(allocation.amount);
@@ -911,8 +929,8 @@ export function applyDemoSeed(draft: AppState, now: Date = new Date()): DemoSeed
     usedByInvoice.set(invoice.id, invoiceUsed);
     validDemoAllocations.push({ ...allocation, source: 'LOCAL_TEST' });
   }
-  (draft as Record<string, unknown>).paymentAllocations = [
-    ...(((draft as Record<string, unknown>).paymentAllocations || []) as Record<string, unknown>[]).filter(row => !isDemoId(row.id)),
+  draft.paymentAllocations = [
+    ...(draft.paymentAllocations ?? []).filter(row => !isDemoId(row.id)),
     ...validDemoAllocations,
   ];
   for (const invoice of allDemoInvoices) {
@@ -1017,7 +1035,7 @@ export function applyDemoSeed(draft: AppState, now: Date = new Date()): DemoSeed
     const assigned = demoOrders.filter((_, index) => index % 12 === i);
     return { id: `${DEMO_PREFIX}dispatch-${i + 1}`, planNumber: `DP-DEMO-${i + 1}`, name: ['مسیر مرکز', 'مسیر شمال', 'مسیر جنوب'][i % 3] + ` ${i + 1}`, vehicleLabel: `خودروی آزمایشی ${i + 1}`, capacityKg: [1200, 1600, 2000][i % 3], plannedWeightKg: assigned.every(o => Number.isFinite(o.weightKg)) ? sum(assigned.map(o => o.weightKg)) : null, zone: ['CENTER', 'NORTH', 'SOUTH'][i % 3], orderIds: assigned.map(o => o.id), status: i === 0 ? 'IN_TRANSIT' : 'DRAFT', source: 'LOCAL_TEST', createdBy: staff[i % staff.length].id, createdAt: iso(-i) };
   });
-  demoOrders.forEach((order: Record<string, unknown>) => { const plan = demoDispatchPlans.find(p => p.orderIds.includes(order.id)); if (plan) order.dispatchPlanId = plan.id; });
+  demoOrders.forEach((order) => { const plan = demoDispatchPlans.find(p => p.orderIds.includes(order.id)); if (plan) Object.assign(order, { dispatchPlanId: plan.id }); });
   add('salesOrders', demoOrders);
   add('dispatchPlans', demoDispatchPlans);
   add('commercialPolicies', [
@@ -1284,13 +1302,14 @@ export function applyDemoSeed(draft: AppState, now: Date = new Date()): DemoSeed
 
   // Credit notes are linked to the same demo invoice/customer graph and are
   // capped at the remaining amount. New IDs upgrade earlier malformed demo notes.
-  const existingValidDemoCredits = (((draft as Record<string, unknown>).creditNotes || []) as Record<string, unknown>[]).filter((credit: Record<string, unknown>) =>
-    isDemoId(credit.id) && credit.sourceType === 'ERP_MIRROR' && credit.externalCreditNoteId && credit.sourceSystemCode &&
-    credit.invoiceId && demoInvoiceById.has(credit.invoiceId) && Number(credit.amount) > 0 && ['POSTED','APPROVED'].includes(String(credit.status).toUpperCase()) && !credit.isVoided
-  );
+  const linkedDemoCredit = (credit: CreditNote): credit is CreditNote & { invoiceId: string } =>
+    isDemoId(credit.id) && credit.sourceType === 'ERP_MIRROR' && !!credit.externalCreditNoteId && !!credit.sourceSystemCode &&
+    typeof credit.invoiceId === 'string' && demoInvoiceById.has(credit.invoiceId) && Number(credit.amount) > 0 &&
+    ['POSTED', 'APPROVED'].includes(String(credit.status).toUpperCase()) && !credit.isVoided;
+  const existingValidDemoCredits = (draft.creditNotes ?? []).filter(linkedDemoCredit);
   const creditedByInvoice = new Map<string,number>();
   for (const credit of existingValidDemoCredits) creditedByInvoice.set(credit.invoiceId, (creditedByInvoice.get(credit.invoiceId) || 0) + Number(credit.amount));
-  const demoCreditNotes = allDemoInvoices.filter((invoice: Record<string, unknown>, index: number) => index % 9 === 0 && Number(invoice.balance) > 0 && !creditedByInvoice.has(invoice.id)).slice(0, 12).map((invoice: Record<string, unknown>, index: number) => {
+  const demoCreditNotes = allDemoInvoices.filter((invoice, index) => index % 9 === 0 && Number(invoice.balance) > 0 && !creditedByInvoice.has(invoice.id)).slice(0, 12).map((invoice, index) => {
     const maximum = Math.max(1, Math.floor(Number(invoice.balance) * 0.25));
     const amount = Math.max(1, Math.min(Number(invoice.balance), Math.floor(maximum * (0.2 + (index % 5) * 0.1))));
     return {
@@ -1311,13 +1330,11 @@ export function applyDemoSeed(draft: AppState, now: Date = new Date()): DemoSeed
     };
   });
   add('creditNotes', demoCreditNotes);
-  const allValidDemoCredits = (((draft as Record<string, unknown>).creditNotes || []) as Record<string, unknown>[]).filter((credit: Record<string, unknown>) =>
-    isDemoId(credit.id) && credit.sourceType === 'ERP_MIRROR' && credit.externalCreditNoteId && credit.sourceSystemCode &&
-    credit.invoiceId && demoInvoiceById.has(credit.invoiceId) && Number(credit.amount) > 0 && ['POSTED','APPROVED'].includes(String(credit.status).toUpperCase()) && !credit.isVoided
-  );
+  const allValidDemoCredits = (draft.creditNotes ?? []).filter(linkedDemoCredit);
   const finalCreditByInvoice = new Map<string,number>();
   for (const credit of allValidDemoCredits) {
     const invoice = demoInvoiceById.get(credit.invoiceId);
+    if (!invoice) continue;
     const already = finalCreditByInvoice.get(credit.invoiceId) || 0;
     const available = Math.max(0, Number(invoice.totalAmount || 0) - (usedByInvoice.get(invoice.id) || 0) - already);
     const accepted = Math.min(available, Number(credit.amount) || 0);

@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { uuid } from './taskRequestContract.mjs';
 import { quoteDecisionBasis } from '../src/lib/quoteDecisionBasis.mjs';
 
+import { readableQuote } from './quoteReferenceFields.mjs';
+
 const transitions = {
   REQUEST_APPROVAL: { from:['DRAFT'], to:'PENDING_APPROVAL', grant:'quotes.create', needsLines:true },
   APPROVE: { from:['DRAFT','PENDING_APPROVAL'], to:'APPROVED', grant:'quotes.approve', needsLines:true },
@@ -17,26 +19,27 @@ export function quoteDecisionInput(body) {
 }
 
 export function createQuoteDecisions({sql,run}) {
-  return (auth,id,input) => run(auth,async tx => {
+  return (auth,id,input,access = {cost:false,sales:false}) => run(auth,async tx => {
     const rule=transitions[input.action];
     const request=()=>new sql.Request(tx).input('tenant',sql.UniqueIdentifier,auth.tenantId)
       .input('actor',sql.UniqueIdentifier,auth.userId).input('id',sql.NVarChar(200),id);
     const existing=(await request().input('grant',sql.NVarChar(120),rule.grant).query(`
-      SELECT q.JsonDoc FROM sync.EntityStore q WITH(UPDLOCK,HOLDLOCK)
+      SELECT q.JsonDoc,CONVERT(varchar(20),q.Version) AS recordVersion FROM sync.EntityStore q WITH(UPDLOCK,HOLDLOCK)
       WHERE q.TenantId=@tenant AND q.CollectionName=N'quotes' AND q.EntityId=@id AND q.IsDeleted=0
         AND EXISTS(SELECT 1 FROM security.fn_EntitySalesDocumentScope(q.TenantId,N'quotes',N'quotes.view',q.JsonDoc))
         AND EXISTS(SELECT 1 FROM security.fn_EntitySalesDocumentScope(q.TenantId,N'quotes',@grant,q.JsonDoc));`)).recordset[0];
     if (!existing) return { status:404,message:'این پیش‌فاکتور برای این اقدام در دسترس نیست.' };
     const quote=JSON.parse(existing.JsonDoc);
+    const view = () => readableQuote(quote, access, existing.recordVersion);
     const fingerprint=createHash('sha256').update(JSON.stringify(input)).digest('hex');
     const prior=(await request().input('command',sql.NVarChar(100),input.commandId).query(`
       SELECT a.ActorUserId AS actor,JSON_VALUE(a.DetailsJson,'$.fingerprint') AS fingerprint
       FROM security.AuditEvent a WHERE a.TenantId=@tenant AND a.EntityType=N'QUOTE' AND a.EntityId=@id
         AND a.EventType=N'QUOTE_DECISION' AND a.CorrelationId=@command;`)).recordset[0];
     if (prior) return prior.actor?.toLowerCase()===auth.userId.toLowerCase() && prior.fingerprint===fingerprint
-      ? {quote,replayed:true} : {status:409,message:'این شناسهٔ تصمیم قبلاً استفاده شده است.'};
+      ? {quote:view(),replayed:true} : {status:409,message:'این شناسهٔ تصمیم قبلاً استفاده شده است.'};
     if ((quote.updatedAt ?? quote.createdAt)!==input.expectedAt || !rule.from.includes(quote.status)
-      || await quoteDecisionBasis(quote)!==input.expectedBasis) {
+      || await quoteDecisionBasis(view())!==input.expectedBasis) {
       return {status:409,message:'پیش‌فاکتور تغییر کرده است. نسخهٔ تازه را دریافت کنید.'};
     }
     if (rule.needsLines && (!Array.isArray(quote.lines) || !quote.lines.length)) {
@@ -74,6 +77,6 @@ export function createQuoteDecisions({sql,run}) {
             (SELECT @notification AS id,N'اقدام فروش نیازمند پیگیری' AS title,N'پیشنهادهای قابل مشاهده را در میز مذاکره بررسی کنید.' AS message,
               N'INFO' AS type,CONVERT(bit,0) AS [read],CONVERT(varchar(33),SYSUTCDATETIME(),126)+'Z' AS createdAt,
               N'quotes' AS linkTab,CONVERT(varchar(36),@recipient) AS recipientId FOR JSON PATH,WITHOUT_ARRAY_WRAPPER),@actor;`);
-    return {quote,replayed:false};
+    return {quote:readableQuote(quote, access, String(BigInt(existing.recordVersion) + 1n)),replayed:false};
   });
 }

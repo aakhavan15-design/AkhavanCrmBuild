@@ -1,0 +1,992 @@
+[
+ {
+  "width": 390,
+  "target": "/login",
+  "actual": "/login",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-command-name",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "document-title",
+   "html-has-lang",
+   "html-lang-valid",
+   "meta-viewport",
+   "nested-interactive",
+   "target-size"
+  ],
+  "incomplete": [],
+  "violations": [
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/nested-interactive?application=axeAPI",
+    "nodes": [
+     {
+      "target": [
+       ".hover\\:border-amber-400\\/40"
+      ],
+      "summary": "Fix any of the following:\n  Element has focusable descendants"
+     }
+    ],
+    "total": 1
+   }
+  ]
+ },
+ {
+  "width": 390,
+  "target": "/apply",
+  "actual": "/apply",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "html-has-lang",
+   "html-lang-valid",
+   "meta-viewport",
+   "nested-interactive",
+   "target-size"
+  ],
+  "incomplete": [
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 390,
+  "target": "/",
+  "actual": "/",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "html-has-lang",
+   "html-lang-valid",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 390,
+  "target": "/workspace/sales",
+  "actual": "/workspace/sales",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 390,
+  "target": "/accounts",
+  "actual": "/accounts",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-command-name",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-prohibited-attr",
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 390,
+  "target": "/quotes",
+  "actual": "/quotes",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 390,
+  "target": "/finance?tab=requests",
+  "actual": "/finance",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "duplicate-id-aria",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+    "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI",
+    "nodes": [
+     {
+      "target": [
+       ".text-warning.text-xs.gap-2 > span"
+      ],
+      "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.18 (foreground color: #d97706, background color: #feffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     },
+     {
+      "target": [
+       ".sm\\:text-lg.text-warning.mt-1"
+      ],
+      "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.18 (foreground color: #d97706, background color: #feffff, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+     }
+    ],
+    "total": 2
+   }
+  ]
+ },
+ {
+  "width": 390,
+  "target": "/operations?tab=orders",
+  "actual": "/operations",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "duplicate-id-aria",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 390,
+  "target": "/definitions?tab=sales-targets",
+  "actual": "/definitions",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "html-has-lang",
+   "html-lang-valid",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 390,
+  "target": "/groups",
+  "actual": "/groups",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "duplicate-id-aria",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [],
+  "violations": []
+ },
+ {
+  "width": 390,
+  "target": "/onboarding",
+  "actual": "/onboarding",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "duplicate-id-aria",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-prohibited-attr",
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 390,
+  "target": "/reports",
+  "actual": "/reports",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "bypass",
+   "color-contrast",
+   "document-title",
+   "duplicate-id-aria",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "link-name",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 390,
+  "target": "/settings",
+  "actual": "/settings",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 1440,
+  "target": "/login",
+  "actual": "/login",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-command-name",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "document-title",
+   "html-has-lang",
+   "html-lang-valid",
+   "meta-viewport",
+   "nested-interactive",
+   "target-size"
+  ],
+  "incomplete": [],
+  "violations": [
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+    "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/nested-interactive?application=axeAPI",
+    "nodes": [
+     {
+      "target": [
+       ".hover\\:border-amber-400\\/40"
+      ],
+      "summary": "Fix any of the following:\n  Element has focusable descendants"
+     }
+    ],
+    "total": 1
+   }
+  ]
+ },
+ {
+  "width": 1440,
+  "target": "/apply",
+  "actual": "/apply",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "html-has-lang",
+   "html-lang-valid",
+   "meta-viewport",
+   "nested-interactive",
+   "target-size"
+  ],
+  "incomplete": [
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 1440,
+  "target": "/",
+  "actual": "/",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "html-has-lang",
+   "html-lang-valid",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 1440,
+  "target": "/workspace/sales",
+  "actual": "/workspace/sales",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 1440,
+  "target": "/accounts",
+  "actual": "/accounts",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-command-name",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-prohibited-attr",
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 1440,
+  "target": "/quotes",
+  "actual": "/quotes",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 1440,
+  "target": "/finance?tab=requests",
+  "actual": "/finance",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "duplicate-id-aria",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+    "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI",
+    "nodes": [
+     {
+      "target": [
+       ".text-warning.text-xs.gap-2 > span"
+      ],
+      "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.18 (foreground color: #d97706, background color: #feffff, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+     },
+     {
+      "target": [
+       ".sm\\:text-lg.text-warning.mt-1"
+      ],
+      "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.18 (foreground color: #d97706, background color: #feffff, font size: 11.8pt (15.75px), font weight: bold). Expected contrast ratio of 4.5:1"
+     }
+    ],
+    "total": 2
+   }
+  ]
+ },
+ {
+  "width": 1440,
+  "target": "/operations?tab=orders",
+  "actual": "/operations",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "duplicate-id-aria",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 1440,
+  "target": "/definitions?tab=sales-targets",
+  "actual": "/definitions",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "html-has-lang",
+   "html-lang-valid",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 1440,
+  "target": "/groups",
+  "actual": "/groups",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "duplicate-id-aria",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [],
+  "violations": []
+ },
+ {
+  "width": 1440,
+  "target": "/onboarding",
+  "actual": "/onboarding",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "duplicate-id-aria",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-prohibited-attr",
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 1440,
+  "target": "/reports",
+  "actual": "/reports",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "bypass",
+   "color-contrast",
+   "document-title",
+   "duplicate-id-aria",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "link-name",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ },
+ {
+  "width": 1440,
+  "target": "/settings",
+  "actual": "/settings",
+  "passes": [
+   "aria-allowed-attr",
+   "aria-conditional-attr",
+   "aria-deprecated-role",
+   "aria-hidden-body",
+   "aria-hidden-focus",
+   "aria-prohibited-attr",
+   "aria-required-attr",
+   "aria-roles",
+   "aria-valid-attr-value",
+   "aria-valid-attr",
+   "avoid-inline-spacing",
+   "button-name",
+   "color-contrast",
+   "document-title",
+   "form-field-multiple-labels",
+   "html-has-lang",
+   "html-lang-valid",
+   "label",
+   "list",
+   "listitem",
+   "meta-viewport",
+   "nested-interactive",
+   "scrollable-region-focusable",
+   "select-name",
+   "target-size"
+  ],
+  "incomplete": [
+   "aria-valid-attr-value",
+   "color-contrast"
+  ],
+  "violations": []
+ }
+]

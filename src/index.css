@@ -13,6 +13,7 @@
 
 /* "inline" keeps utilities pointing at the live CSS variables, so dark mode works */
 @theme inline {
+  --breakpoint-phone-wide: 24.375rem;
   --text-nano: var(--font-size-nano);
   --text-tiny: var(--font-size-tiny);
   --text-pico: var(--font-size-pico);
@@ -1188,7 +1189,7 @@
   .crm-dialog-viewport .crm-form-actions {
     position: sticky;
     inset-block-end: 0;
-    z-index: 1;
+    z-index: var(--z-raised);
     background: var(--c-surface);
     padding-block: .5rem;
   }

@@ -25,7 +25,7 @@ export function monitorCashDiscounts(
   options: { from:string; to:string; sourceComplete:boolean; maxDiscountPercent?:number }
 ): CashDiscountResult {
   const unavailable = (reason:string):CashDiscountResult=>({status:'UNAVAILABLE',reason,source:'ERP_INVOICE'});
-  if (!options.sourceComplete) return unavailable('پوشش رسمی فاکتور، حواله و فیلد تخفیف نقدی ERP تأیید نشده است.');
+  if (!options.sourceComplete) return unavailable('پوشش رسمی فاکتور، حواله و فیلد تخفیف نقدی سامانه مالی تأیید نشده است.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(options.from) || !/^\d{4}-\d{2}-\d{2}$/.test(options.to)
     || options.from > options.to) return unavailable('دوره گزارش نامعتبر است.');
   const seen=new Map<string,CashDiscountInvoice>();

@@ -2,8 +2,8 @@
 // treasury (خزانه: cashboxes + banks + running balances), categorised expenses with accounting codes + suspicious items,
 // stock movements, and a visitor/supervisor/manager hierarchy with their own customer routes and visits.
 // Rules: ids are demo-x-*, only appends, never touches real rows, purgeDemoData() removes it (demo- prefix).
-import type { AppState } from '../types.ts';
-import { DEMO_PREFIX, generateAvatarSvg, type DemoSeedReport } from './seed.ts';
+import type { AppState, Invoice } from '../types.ts';
+import { DEMO_PREFIX, appendDemoRows, generateAvatarSvg, type DemoSeedReport } from './seed.ts';
 
 const P = `${DEMO_PREFIX}x-`;
 function prng(seed: number) {
@@ -47,10 +47,10 @@ export function applyDemoSeedExtended(draft: AppState, now: Date = new Date()): 
   const iso = (off: number, hour = 10) => { const d = day(off); d.setHours(hour, rnd(0, 59), 0, 0); return d.toISOString(); };
   const sum = (a: number[]) => a.reduce((s, x) => s + x, 0);
   const created: Record<string, number> = {}; let skipped = 0;
-  const add = (key: string, rows: Array<Record<string, unknown>>) => {
-    const list: Array<Record<string, unknown>> = ((draft as Record<string, unknown>)[key] ||= []);
-    const ids = new Set(list.map(x => x.id));
-    rows.forEach(row => { if (ids.has(row.id)) { skipped++; return; } list.push(row); ids.add(row.id); created[key] = (created[key] || 0) + 1; });
+  const add = (key: string, rows: readonly object[]) => {
+    const added = appendDemoRows(draft, key, rows);
+    skipped += rows.length - added;
+    if (added) created[key] = (created[key] || 0) + added;
   };
 
   /* ---------- 1) کاربران: ویزیتور، سرپرست، مدیرکل، خزانه، بازرگانی، انبار ---------- */
@@ -104,14 +104,16 @@ export function applyDemoSeedExtended(draft: AppState, now: Date = new Date()): 
     { id: `${P}tre-bank-1`, name: 'حساب جاری ملت', type: 'BANK', bankName: 'بانک ملت', erp: '1102-01' },
     { id: `${P}tre-bank-2`, name: 'حساب جاری ملی', type: 'BANK', bankName: 'بانک ملی', erp: '1102-02' },
     { id: `${P}tre-bank-3`, name: 'حساب جاری سامان', type: 'BANK', bankName: 'بانک سامان', erp: '1102-03' },
-  ].map(a => ({ ...a, accountNumber: a.type === 'BANK' ? String(rnd(1000000000, 9999999999)) : undefined, iban: a.type === 'BANK' ? `IR${rnd(10, 99)}${rnd(10000000, 99999999)}${rnd(10000000, 99999999)}${rnd(100000, 999999)}` : undefined, currency: 'IRR', openingBalance: 0, isActive: true, source: 'LOCAL_TEST' }));
+  ].map(a => ({ ...a, accountNumber: a.type === 'BANK' ? String(rnd(1000000000, 9999999999)) : undefined, iban: a.type === 'BANK' ? `IR${rnd(10, 99)}${rnd(10000000, 99999999)}${rnd(10000000, 99999999)}${rnd(100000, 999999)}` : undefined, currency: 'IRR', openingBalance: 0, currentBalance: 0, isActive: true, source: 'LOCAL_TEST' }));
   const banks = treasury.filter(t => t.type === 'BANK'), cashMain = treasury[0], cashPos = treasury[1];
-  const txs: Array<Record<string, unknown>> = [];
-  const tx = (o: { id: string; accountId: string; date: string; direction: 'IN' | 'OUT'; amount: number; category: string; description: string; ref?: Record<string, string> }) => { if (o.date <= ymd(0)) txs.push({ ...o, currency: 'IRR', source: 'LOCAL_TEST' }); };
+  type Transfer = { id: string; accountId: string; date: string; direction: 'IN' | 'OUT'; amount: number; category: string; description: string; ref?: Record<string, string> };
+  const txs: Array<Transfer & { currency: string; source: string; balanceAfter?: number }> = [];
+  const tx = (o: Transfer) => { if (o.date <= ymd(0)) txs.push({ ...o, currency: 'IRR', source: 'LOCAL_TEST' }); };
 
   /* ---------- 5) بازرگانی: سفارش خرید، رسید کالا، فاکتور خرید، پرداخت به تأمین‌کننده ---------- */
-  const movements: Array<Record<string, unknown>> = [];
-  const mv = (o: { id: string; productId: string; date: string; qty: number; type: 'RECEIPT' | 'SALE' | 'RETURN_IN'; ref: string }) => movements.push({ ...o, source: 'LOCAL_TEST' });
+  type Movement = { id: string; productId: string; date: string; qty: number; type: 'RECEIPT' | 'SALE' | 'RETURN_IN'; ref: string };
+  const movements: Array<Omit<Movement, 'type'> & { type: Movement['type'] | 'OPENING'; source: string }> = [];
+  const mv = (o: Movement) => movements.push({ ...o, source: 'LOCAL_TEST' });
   const pos: Array<Record<string, unknown>> = [], receipts: Array<Record<string, unknown>> = [], bills: Array<Record<string, unknown>> = [], supPays: Array<Record<string, unknown>> = [], payableCheques: Array<Record<string, unknown>> = [];
   for (let i = 0; i < 70; i++) {
     const sup = suppliers[i % suppliers.length], off = -rnd(5, 360);
@@ -141,7 +143,7 @@ export function applyDemoSeedExtended(draft: AppState, now: Date = new Date()): 
   add('purchaseRequests', Array.from({ length: 20 }, (_, i) => { const p = pick(products); return { id: `${P}pr-${i + 1}`, productId: p.id, supplierId: p.supplierId, quantity: rnd(100, 500), status: pick(['PENDING', 'APPROVED', 'ORDERED', 'REJECTED']), requestedBy: buyer.id, createdAt: iso(-rnd(1, 90)), reason: pick(['موجودی زیر حداقل', 'سفارش عمده مشتری', 'فصل پرمصرف']), source: 'LOCAL_TEST' }; }));
 
   /* ---------- 6) فروش: پیش‌فاکتور → فاکتور → وصول (روابط معتبر، ۱۲ ماه) ---------- */
-  const quotes: Array<Record<string, unknown>> = [], invoices: Array<Record<string, unknown>> = [], payments: Array<Record<string, unknown>> = [], allocs: Array<Record<string, unknown>> = [], recCheques: Array<Record<string, unknown>> = [], returns: Array<Record<string, unknown>> = [], credits: Array<Record<string, unknown>> = [], orders: Array<Record<string, unknown>> = [];
+  const quotes: Array<Record<string, unknown>> = [], invoices: Invoice[] = [], payments: Array<Record<string, unknown>> = [], allocs: Array<Record<string, unknown>> = [], recCheques: Array<Record<string, unknown>> = [], returns: Array<Record<string, unknown>> = [], credits: Array<Record<string, unknown>> = [], orders: Array<Record<string, unknown>> = [];
   const stat = ['ACCEPTED', 'ACCEPTED', 'ACCEPTED', 'ACCEPTED', 'ACCEPTED', 'APPROVED', 'SENT', 'SENT', 'DRAFT', 'REJECTED', 'PENDING_APPROVAL'];
   for (let i = 0; i < 420; i++) {
     const c = customers[(i * 7 + rnd(0, 6)) % customers.length]; const off = -rnd(2, 364);
@@ -152,10 +154,10 @@ export function applyDemoSeedExtended(draft: AppState, now: Date = new Date()): 
     if (st !== 'ACCEPTED' && st !== 'APPROVED') continue;
     const invOff = off + rnd(0, 3); if (invOff > -1) continue;
     const date = ymd(invOff); const dueDate = ymd(invOff + pick([15, 30, 45, 60]));
-    const inv: unknown = { id: `${P}inv-${invoices.length + 1}`, invoiceNumber: `INV-1405-${2000 + invoices.length}`, accountId: c.id, customerId: c.id, quoteId: q.id, ownerId: c.ownerId, date, dueDate, totalAmount: total, costAmount: cost, lines: lines.map(l => ({ ...l, id: l.id.replace('ql', 'il') })), paidAmount: 0, balance: total, status: 'UNPAID', source: 'LOCAL_TEST' };
+    const inv = { id: `${P}inv-${invoices.length + 1}`, invoiceNumber: `INV-1405-${2000 + invoices.length}`, accountId: c.id, customerId: c.id, quoteId: q.id, ownerId: c.ownerId, date, dueDate, totalAmount: total, costAmount: cost, lines: lines.map(l => ({ ...l, id: l.id.replace('ql', 'il') })), paidAmount: 0, balance: total, status: 'UNPAID', source: 'LOCAL_TEST' };
     invoices.push(inv);
     orders.push({ id: `${P}ord-${invoices.length}`, orderNumber: `SO-1405-${3000 + invoices.length}`, customerId: c.id, ownerId: c.ownerId, invoiceId: inv.id, status: 'DELIVERED', totalAmount: total, costAmount: cost, costKnown: true, lines: lines.map(l => ({ ...l })), createdAt: iso(invOff, 12), source: 'LOCAL_TEST' });
-    inv.lines.forEach((l: unknown, k: number) => mv({ id: `${P}mv-out-${invoices.length}-${k + 1}`, productId: l.productId, date, qty: -l.quantity, type: 'SALE', ref: inv.id }));
+    inv.lines.forEach((l, k) => mv({ id: `${P}mv-out-${invoices.length}-${k + 1}`, productId: l.productId, date, qty: -l.quantity, type: 'SALE', ref: inv.id }));
     const mode = r(); const behavior = c.paymentBehavior;
     const payFrac = mode < (behavior === 'GOOD' ? 0.85 : behavior === 'AVERAGE' ? 0.65 : 0.35) ? 1 : mode < 0.9 ? 0.3 + r() * 0.4 : 0;
     if (payFrac > 0) {
@@ -189,7 +191,7 @@ export function applyDemoSeedExtended(draft: AppState, now: Date = new Date()): 
   add('salesOrders', orders); add('salesReturns', returns); add('creditNotes', credits);
 
   /* ---------- 7) هزینه‌ها: ۱۲ ماه، کد حسابداری، موارد مشکوک ---------- */
-  const expenses: Array<Record<string, unknown>> = [];
+  const expenses: Array<{ id: string; title: string; amount: number; date: string; status: string; payAccountId?: string; staffId?: string; [field: string]: unknown }> = [];
   for (let m = 0; m < 12; m++) {
     EXP.forEach(([title, cat, gl, sub, lo, hi], k) => {
       const amount = rnd(lo, hi) * 1000000; const date = ymd(-30 * m - rnd(1, 22));
@@ -206,7 +208,7 @@ export function applyDemoSeedExtended(draft: AppState, now: Date = new Date()): 
   [0, 1].forEach(i => { const base = expenses.find(e => e.id === `${P}exp-${i + 2}-1`)!; suspicious.push({ ...base, id: `${P}exp-sus-dup-${i + 1}`, title: `${base.title}`, suspicious: true, suspicionCode: 'DUPLICATE', suspicionReason: 'هزینه با همان مبلغ، تاریخ و شرح قبلاً ثبت شده است', status: 'PENDING_APPROVAL' }); });
   [3, 4].forEach(i => suspicious.push({ id: `${P}exp-sus-nocode-${i}`, title: 'هزینه متفرقه بدون سند', category: 'اداری', amount: rnd(30, 90) * 1000000, date: ymd(-rnd(3, 40)), dueDate: ymd(-rnd(3, 40)), status: 'PENDING_APPROVAL', suspicious: true, suspicionCode: 'MISSING_ACCOUNT_CODE', suspicionReason: 'کد حسابداری و سند پیوست ندارد', source: 'LOCAL_TEST' }));
   add('expenses', [...expenses, ...suspicious]);
-  expenses.filter(e => e.status === 'PAID').forEach(e => tx({ id: `${P}tx-${e.id.slice(P.length)}`, accountId: e.payAccountId, date: e.date, direction: 'OUT', amount: e.amount, category: e.staffId ? 'PAYROLL' : 'EXPENSE', description: e.title, ref: { expenseId: e.id } }));
+  expenses.forEach(e => { if (e.status === 'PAID' && e.payAccountId) tx({ id: `${P}tx-${e.id.slice(P.length)}`, accountId: e.payAccountId, date: e.date, direction: 'OUT', amount: e.amount, category: e.staffId ? 'PAYROLL' : 'EXPENSE', description: e.title, ref: { expenseId: e.id } }); });
 
   /* ---------- 8) خزانه: واریز صندوق به بانک، مانده‌های جاری معتبر ---------- */
   for (let m = 0; m < 12; m++) {
@@ -216,13 +218,13 @@ export function applyDemoSeedExtended(draft: AppState, now: Date = new Date()): 
     const pos = rnd(100, 300) * 1000000; tx({ id: `${P}tx-pos-out-${m}`, accountId: cashPos.id, date: ymd(-30 * m - 3), direction: 'OUT', amount: pos, category: 'TRANSFER_OUT', description: 'تسویه POS به بانک', ref: { transferId: `${P}trp-${m}` } });
     tx({ id: `${P}tx-pos-in-${m}`, accountId: banks[0].id, date: ymd(-30 * m - 3), direction: 'IN', amount: pos, category: 'TRANSFER_IN', description: 'تسویه کارتخوان', ref: { transferId: `${P}trp-${m}` } });
   }
-  const byAcc = new Map<string, Array<Record<string, unknown>>>(); txs.forEach(t => (byAcc.get(t.accountId) || byAcc.set(t.accountId, []).get(t.accountId)!).push(t));
+  const byAcc = new Map<string, typeof txs>(); txs.forEach(t => (byAcc.get(t.accountId) || byAcc.set(t.accountId, []).get(t.accountId)!).push(t));
   treasury.forEach(a => {
     const list = (byAcc.get(a.id) || []).sort((x, y) => x.date.localeCompare(y.date) || x.id.localeCompare(y.id));
     let cum = 0, min = 0; list.forEach(t => { cum += t.direction === 'IN' ? t.amount : -t.amount; min = Math.min(min, cum); });
-    (a as Record<string, unknown>).openingBalance = Math.ceil((-min + rnd(80, 400) * 1000000) / 1000000) * 1000000;
-    let bal = (a as Record<string, unknown>).openingBalance; list.forEach(t => { bal += t.direction === 'IN' ? t.amount : -t.amount; t.balanceAfter = bal; });
-    (a as Record<string, unknown>).currentBalance = bal;
+    a.openingBalance = Math.ceil((-min + rnd(80, 400) * 1000000) / 1000000) * 1000000;
+    let bal = a.openingBalance; list.forEach(t => { bal += t.direction === 'IN' ? t.amount : -t.amount; t.balanceAfter = bal; });
+    a.currentBalance = bal;
   });
   add('treasuryAccounts', treasury); add('treasuryTransactions', txs);
   add('bankMaps', banks.map(b => ({ id: `${P}bm-${b.id.slice(-1)}`, bankName: b.bankName, accountNumber: b.accountNumber, erpAccountCode: b.erp, isActive: true })));
@@ -238,7 +240,7 @@ export function applyDemoSeedExtended(draft: AppState, now: Date = new Date()): 
   add('externalProducts', products); add('stockMovements', movements);
 
   /* ---------- 10) بروزرسانی مانده و گردش مشتریان این بسته ---------- */
-  ['customers', 'accounts'].forEach(key => ((draft as Record<string, unknown>)[key] || []).forEach((c: Record<string, unknown>) => {
+  [draft.customers ?? [], draft.accounts ?? []].forEach(list => list.forEach(c => {
     if (!c.id.startsWith(P)) return;
     const mine = invoices.filter(i => i.customerId === c.id); c.balance = sum(mine.map(i => i.balance)); c.totalRevenue = sum(mine.map(i => i.totalAmount));
   }));

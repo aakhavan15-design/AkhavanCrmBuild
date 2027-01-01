@@ -404,11 +404,11 @@ export class ClientStorageDataProvider implements DataProvider {
   async changeEmploymentStatus():Promise<{userId:string;replayed:boolean}> { throw new Error('تغییر وضعیت پرسنل به پایگاه مرکزی نیاز دارد.'); }
   async requestPersonnelAdvance():Promise<PersonnelAdvanceReceipt> { throw new Error('درخواست مساعده به پایگاه مرکزی نیاز دارد.'); }
   async decidePersonnelAdvance():Promise<{id:string;replayed:boolean}> { throw new Error('تصمیم مساعده به پایگاه مرکزی نیاز دارد.'); }
-  async getPurchaseCycle(): Promise<PurchaseCycleResult> { throw new Error('آینهٔ ERP برای گزارش چرخهٔ خرید در دسترس نیست.'); }
-  async getPurchaseProductHints(): Promise<PurchaseProductResult> { throw new Error('ردیف فاکتورهای ERP در دسترس نیست.'); }
+  async getPurchaseCycle(): Promise<PurchaseCycleResult> { throw new Error('آینهٔ سامانه مالی برای گزارش چرخهٔ خرید در دسترس نیست.'); }
+  async getPurchaseProductHints(): Promise<PurchaseProductResult> { throw new Error('ردیف فاکتورهای سامانه مالی در دسترس نیست.'); }
   async searchAccountDirectory(): Promise<null> { return null; }
   async getCollectionReceiptEvidence(): Promise<CollectionReceiptPage> {
-    throw new Error('بررسی سند ERP نیازمند اتصال به سرور است.');
+    throw new Error('بررسی سند سامانه مالی نیازمند اتصال به سرور است.');
   }
   async linkCollectionReceipt(): Promise<CollectionReceiptDocument> {
     throw new Error('ثبت مدرک وصول نیازمند اتصال به سرور است.');
@@ -469,12 +469,12 @@ export class ClientStorageDataProvider implements DataProvider {
   async getLedgerSources(): Promise<{ items: LedgerBookSource[] }> { return { items: [] }; }
 
   async getLedgerBooks(): Promise<LedgerBookPage> {
-    return { status:'UNAVAILABLE',reason:'مرور دفتر رسمی از منبع SQL Server در دسترس است.',items:[],hasMore:false };
+    return { status:'UNAVAILABLE',reason:'مرور دفتر رسمی از منبع پایگاه دادهٔ مرکزی در دسترس است.',items:[],hasMore:false };
   }
 
   async getDetailSubsidiaryBalances(options?: LedgerBalanceOptions): Promise<DetailBalancesResult> {
     if (options?.role || options?.source || options?.currency) {
-      return { status:'UNAVAILABLE',source:this.name,balances:[],reason:'ماندهٔ رسمی از دفتر گواهی‌شدهٔ SQL Server خوانده می‌شود.' };
+      return { status:'UNAVAILABLE',source:this.name,balances:[],reason:'ماندهٔ رسمی از دفتر گواهی‌شدهٔ پایگاه دادهٔ مرکزی خوانده می‌شود.' };
     }
     return buildDetailBalancesResult((this.getState() as any).journalLines, 'CLIENT_INDEXEDDB', options);
   }
@@ -623,13 +623,15 @@ export class ClientStorageDataProvider implements DataProvider {
   async updateTask(id: string, patch: Partial<Task>): Promise<Task> {
     let updated: Task | null = null;
     this.updateState(d => {
-      const idx = (d.tasks || []).findIndex(t => t.id === id);
+      if (!d.tasks) return;
+      const idx = d.tasks.findIndex(t => t.id === id);
       if (idx >= 0) {
         d.tasks[idx] = { ...d.tasks[idx], ...patch };
         updated = d.tasks[idx];
       }
     });
-    return updated!;
+    if (!updated) throw new Error('وظیفه یافت نشد.');
+    return updated;
   }
 
   async getInvoices(filter?: any, pagination?: PaginationParams): Promise<PaginatedResult<Invoice>> {
@@ -708,7 +710,7 @@ export class ClientStorageDataProvider implements DataProvider {
   }
 
   async getMoneyReport(): Promise<MoneyReport> {
-    return { status: 'UNAVAILABLE', reason: 'گزارش مالی فقط از آینهٔ مجاز ERP در سرور خوانده می‌شود.' };
+    return { status: 'UNAVAILABLE', reason: 'گزارش مالی فقط از آینهٔ مجاز سامانه مالی در سرور خوانده می‌شود.' };
   }
 
   async getMoneyEvidence(): Promise<MoneyEvidencePage> {

@@ -121,8 +121,8 @@ function CustomerRequestContext({record}: {record:TaskRequestRecord}) {
           {' '}{item.currency==='IRR'?'ریال':item.currency}</li>)}</ul></section>}
       {context.cheques.length>0 && <section><h4 className="font-bold">چک‌های دریافتی اخیر</h4>
         <ul>{context.cheques.map((item,index)=><li key={`${item.number}:${index}`}>
-          <bdi>{item.number}</bdi> · سررسید {formatAppDate(item.dueDate)} · {item.bounced?'برگشتی':item.sourceState==='OPEN'?'باز در ERP':
-            item.sourceState==='CLOSED'?'بسته در ERP':'وضعیت نامشخص'}</li>)}</ul></section>}
+          <bdi>{item.number}</bdi> · سررسید {formatAppDate(item.dueDate)} · {item.bounced?'برگشتی':item.sourceState==='OPEN'?'باز در سامانه مالی':
+            item.sourceState==='CLOSED'?'بسته در سامانه مالی':'وضعیت نامشخص'}</li>)}</ul></section>}
       {context.promises.length>0 && <section><h4 className="font-bold">وعده‌های ثبت‌شدهٔ پیگیری</h4>
         <ul>{context.promises.map((item,index)=><li key={index}>{formatAppDate(item.dueDate ?? undefined)} · {item.status==='PENDING'?'در انتظار بررسی':'سابقهٔ پیگیری'}</li>)}</ul></section>}
       {!context.finance && !context.orders.length && <p className="text-text-secondary">اطلاعات زمینه‌ای مجاز در دسترس نیست.</p>}
@@ -250,7 +250,7 @@ export function TaskRequestSheet({id,viewer,accounts,onClose,onChanged}:{
           <p className="text-caption">{req.condition.evidence || 'در انتظار شاهد و بررسی مستقل'}</p></Card>}
         {record.approval && <p className="text-caption">مرحلهٔ {formatCount(record.approval.index)} از {formatCount(record.approval.total)}
           {' · '}{formatCount(record.approval.received)} تصمیم از {formatCount(record.approval.required)} تصمیم لازم</p>}
-        {req.invoice && <p className="text-caption">فاکتور رسمی ERP <bdi>{req.invoice.number}</bdi> · {formatAppDate(req.invoice.date)}</p>}
+        {req.invoice && <p className="text-caption">فاکتور رسمی سامانه مالی <bdi>{req.invoice.number}</bdi> · {formatAppDate(req.invoice.date)}</p>}
         {record.stale && !req.invoice && <p role="status" className="rounded-xl bg-warning-soft p-2 text-caption text-warning">سفارش پس از ثبت این نسخه تغییر کرده است؛ تصمیم جدید به بازبینی نیاز دارد.</p>}
         {record.order && <details className="rounded-xl border border-border p-2">
           <summary className="min-h-11 cursor-pointer content-center font-semibold">سفارش {record.order.number} · {formatDecimalString(record.order.total)} {record.order.currency==='IRR' ? 'ریال' : record.order.currency}</summary>
@@ -276,7 +276,7 @@ export function TaskRequestSheet({id,viewer,accounts,onClose,onChanged}:{
           <ul className="divide-y divide-border text-caption">
             {(record.linkedDocuments ?? []).map(item=><li key={`${item.type}:${item.id}`} className="py-2">
               {taskDocumentLabels[item.type]} <bdi>{item.title}</bdi> · {item.type==='CHEQUE' ? 'سررسید' : 'تاریخ سند'} {formatAppDate(item.date)}
-              {item.voided && ' · ابطال‌شده در ERP'}
+              {item.voided && ' · ابطال‌شده در سامانه مالی'}
             </li>)}
           </ul>
           {(record.linkedDocuments?.length ?? 0)<req.links.filter(link=>link.type!=='ORDER').length &&

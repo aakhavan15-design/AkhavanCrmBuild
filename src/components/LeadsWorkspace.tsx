@@ -59,7 +59,7 @@ export function LeadsWorkspace({ state, updateState }: LeadsWorkspaceProps) {
 
   const visibleLeads = useMemo(
     () =>
-      activeRecords(state.leads).filter((lead: Lead) =>
+      activeRecords(state.leads).filter(lead =>
         canOn('leads', 'VIEW', {
           ownerId: lead.ownerId,
           branchId: lead.branchId,
@@ -74,11 +74,11 @@ export function LeadsWorkspace({ state, updateState }: LeadsWorkspaceProps) {
   const filteredLeads = useMemo(() => {
     let list = visibleLeads;
     if (activeStage !== 'ALL') {
-      list = list.filter((l: Lead) => l.stage === activeStage);
+      list = list.filter(l => l.stage === activeStage);
     }
     if (searchQuery.trim()) {
       list = list.filter(
-        (l: Lead) =>
+        l =>
           matchesSearch(l.companyName, searchQuery) ||
           matchesSearch(l.contactName, searchQuery) ||
           matchesSearch(l.phone, searchQuery)

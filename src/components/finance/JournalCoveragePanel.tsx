@@ -78,9 +78,9 @@ export function JournalCoveragePanel({ period, canFollowUp, focusReturns=false }
   const result = data?.requestKey===requestKey ? data.result : null;
 
   return <details open={focusReturns ? active : undefined} className="rounded-2xl border border-border bg-surface p-3" onToggle={event => setActive(event.currentTarget.open)}>
-    <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">{focusReturns ? 'مرجوعی‌های ERP و مرجع سند' : 'پوشش اسناد حسابداری و مغایرت عملیات'}</summary>
+    <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">{focusReturns ? 'مرجوعی‌های سامانه مالی و مرجع سند' : 'پوشش اسناد حسابداری و مغایرت عملیات'}</summary>
     {active && <div className="space-y-3">
-      <p className="text-caption text-text-secondary">فروش، برگشت فروش و دریافت یا پرداخت بر اساس پیوند رسمی ERP به سند گزارش می‌شوند. در دورهٔ فاقد پوشش تأییدشده، نبود پیوند فقط «سند مشاهده نشده» است.</p>
+      <p className="text-caption text-text-secondary">فروش، برگشت فروش و دریافت یا پرداخت بر اساس پیوند رسمی سامانه مالی به سند گزارش می‌شوند. در دورهٔ فاقد پوشش تأییدشده، نبود پیوند فقط «سند مشاهده نشده» است.</p>
       <div className="grid gap-2 sm:grid-cols-2">
         {!focusReturns && <SearchableSelect label="عملیات" options={options(operations,'همهٔ عملیات')} value={operation}
           onChange={value => { setOperation(value as JournalOperation | ''); setPage(1); }} />}

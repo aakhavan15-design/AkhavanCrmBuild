@@ -72,7 +72,7 @@ export function ReceivablesLifoPanel({ ledgerBalances, accounts, invoices, allow
         <RankList showAvatars limit={3} label="سه مانده بالاتر" items={rankRows}/>
         {rankRows.length>0&&<details className="border-t border-border pt-2">
           <summary className="min-h-11 py-2 cursor-pointer text-xs font-semibold text-primary">مقایسه مانده‌های کمتر و مطالبات خارج از مهلت</summary>
-          <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 phone-wide:grid-cols-2 gap-2">
             <div className="min-w-0 rounded-lg bg-canvas p-2"><h6 className="text-caption font-semibold mb-2">کمترین مانده مثبت قابل انتساب</h6>
               <RankList showAvatars limit={3} order="asc" items={rankRows} label="کمترین مانده مثبت"/>
             </div>

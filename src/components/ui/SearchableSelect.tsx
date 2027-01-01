@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Loader2, Search, X } from 'lucide-react';
+import { formatCount } from '../../lib/format';
 import { cn } from '../../lib/utils';
 import { smartSearch, highlightRanges, SMART_SEARCH_DEBOUNCE_MS } from '../../lib/smartSearch';
 
@@ -83,13 +84,14 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
   const [debounced, setDebounced] = useState('');
   useEffect(() => { const t = window.setTimeout(() => setDebounced(search), search ? Math.max(0, debounceMs) : 0); return () => window.clearTimeout(t); }, [search, debounceMs]);
+  const query = onSearch ? debounced : search;
   const matches = useMemo(() => {
-    const q = debounced.trim();
+    const q = query.trim();
     if (q && q.length < minQueryLength) return [];
     const enabled = options.filter(option => !option.disabled);
     if (!q) return enabled;
     return smartSearch(enabled, q, o => [{ text: o.label, weight: 3 }, { text: o.subLabel || '', weight: 2 }, o.keywords, o.value]).map(r => r.item);
-  }, [options, debounced, minQueryLength]);
+  }, [options, query, minQueryLength]);
   const filteredOptions = matches.slice(0, visibleLimit);
   const optionId = (index: number) => `${controlId}-option-${index}`;
   const currentIndex = Math.min(activeIndex, Math.max(0, filteredOptions.length - 1));
@@ -126,7 +128,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     if (event.key === 'Enter') {
       event.preventDefault();
       const option = filteredOptions[currentIndex];
-      if (!event.nativeEvent.isComposing && option && search === debounced && !loading) choose(option);
+      if (!event.nativeEvent.isComposing && option && search === query && !loading) choose(option);
     }
   };
 
@@ -151,13 +153,13 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               aria-activedescendant={filteredOptions.length ? optionId(currentIndex) : undefined} aria-autocomplete="list" className="crm-text-field min-w-0 flex-1 bg-transparent py-1 text-compact text-text-main outline-none placeholder:text-text-secondary" />
             {search && <button type="button" onClick={() => { setSearch(''); setVisibleLimit(maxResults); }} aria-label="پاک کردن جست‌وجو" className="rounded p-1 text-text-secondary hover:bg-canvas"><X size={13}/></button>}
           </div>
-          {debounced.trim() && !loading && <div className="px-3 pb-1 text-micro text-text-secondary" aria-live="polite">{matches.length.toLocaleString('fa-IR')} نتیجه</div>}
+          {query.trim() && !loading && <div className="px-3 pb-1 text-micro text-text-secondary" aria-live="polite">{formatCount(matches.length)} نتیجه</div>}
           <div id={`${controlId}-list`} role="listbox" className="max-h-56 overflow-y-auto overscroll-contain p-1">
             {error && <div className="px-3 py-2.5 text-center text-xs text-danger" role="alert">{error}</div>}
             {loading && filteredOptions.length === 0 && <div className="px-3 py-3 text-center text-xs text-text-secondary">در حال جست‌وجو...</div>}
             {!loading && !error && filteredOptions.length === 0 && <div className="px-3 py-3 text-center text-xs text-text-secondary">{emptyText}</div>}
             {filteredOptions.map((option, index) => <button key={option.value} id={optionId(index)} type="button" role="option" tabIndex={-1} aria-selected={option.value === value} disabled={option.disabled} onMouseEnter={() => setActiveIndex(index)} onClick={() => choose(option)} className={cn('flex w-full items-start gap-2 rounded-lg px-2.5 py-1.5 text-right transition-colors disabled:opacity-50', index === currentIndex ? 'bg-primary-soft text-primary font-bold' : 'text-text-main hover:bg-canvas')}>
-              <span className="min-w-0 flex-1"><span className="block wrap-break-word text-compact"><Highlight text={option.label} query={debounced} /></span>{option.subLabel && <span className="mt-0.5 block wrap-break-word text-micro text-text-secondary">{option.subLabel}</span>}</span>
+              <span className="min-w-0 flex-1"><span className="block wrap-break-word text-compact"><Highlight text={option.label} query={query} /></span>{option.subLabel && <span className="mt-0.5 block wrap-break-word text-micro text-text-secondary">{option.subLabel}</span>}</span>
               {option.value === value && <Check size={14} className="mt-0.5 shrink-0 text-primary"/>}
             </button>)}
           </div>

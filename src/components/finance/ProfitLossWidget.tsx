@@ -57,7 +57,7 @@ export function ProfitLossWidget({ state, height = 240 }: ProfitLossWidgetProps)
     }
     if (ledgerPnlData?.source==='CLIENT_INDEXEDDB') {
       return { status:'UNAVAILABLE' as const,source:ledgerPnlData.source,journalLines:[],coaMirror:[],
-        reason:'گزارش رسمی به آرتیکل‌های معتبر SQL Server نیاز دارد.' };
+        reason:'گزارش رسمی به آرتیکل‌های معتبر پایگاه دادهٔ مرکزی نیاز دارد.' };
     }
     return ledgerPnlData;
   }, [canSeeLedger, ledgerPnlError, ledgerPnlData]);

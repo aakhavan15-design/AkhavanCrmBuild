@@ -20,7 +20,7 @@ assert.match(design, /NOT IMPLEMENTED \/ NOT VERIFIED/);
 assert.match(settings, /ناوبری تنظیمات/);
 assert.match(settings, /سازمان و ساختار/);
 assert.match(settings, /فرایندها و هوشمندسازی/);
-assert.match(chat, /نمایش گفتگوها/);
+assert.match(chat, /aria-label="بازگشت به صندوق" onClick=\{\(\) => openConv\(null\)\}/);
 assert.doesNotMatch(chat, /role="tablist" aria-label="فیلتر گفتگوها"/);
 assert.match(landing, /میز مذاکره و قیمت‌گذاری/);
 assert.match(landing, /سفارشات سامانه مرجع/);

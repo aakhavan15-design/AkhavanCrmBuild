@@ -1,11 +1,11 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
 import { spawn } from 'child_process';
 import http from 'http';
 
-function apiServerAutoStartPlugin() {
+function apiServerAutoStartPlugin(): Plugin {
   let apiProcess: ReturnType<typeof spawn> | null = null;
   return {
     name: 'api-server-auto-start',

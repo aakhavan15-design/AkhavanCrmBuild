@@ -42,7 +42,7 @@ export function ExportMenuButton({
 
   const items = [
     { key: 'excel', label: 'اکسل', icon: FileSpreadsheet, onClick: onExportExcel },
-    { key: 'csv', label: 'CSV سازگار با اکسل', icon: FileText, onClick: onExportCsv },
+    { key: 'csv', label: 'فایل جدولی سازگار با اکسل', icon: FileText, onClick: onExportCsv },
     { key: 'print', label: 'چاپ', icon: Printer, onClick: onPrint },
   ].filter((i) => i.onClick);
 

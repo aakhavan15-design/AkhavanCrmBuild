@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
+import { ERP_REFERENCE_READS, erpReferenceAccess } from './erpProductReference.mjs';
 import { createEntityService, FileEntityDriver, MssqlEntityDriver, MemoryEntityDriver } from './entityStore.mjs';
 import { createAccountDirectory } from './accountDirectory.mjs';
 import { createErpVisitRouteReader } from './erpVisitRouteReads.mjs';
@@ -28,6 +29,7 @@ import { createPersonnelService, parseAdvanceAccounting, parseAdvanceDecision, p
 import { createPersonnelLearning, learningAction, learningCourse } from './personnelLearning.mjs';
 import { buildReportStatus } from './reportStatus.mjs';
 import { getVapidPublicKey, saveSubscription, removeSubscription, sendPushToUser, initPushModule } from './pushStore.mjs';
+import { normalizeSearchText } from '../shared/persianText.mjs';
 import { recordId } from '../src/lib/stateModel.mjs';
 import { projectLedgerBalances } from './ledgerBalances.mjs';
 import { parseJournalQuery } from './ledgerJournalQuery.mjs';
@@ -84,7 +86,9 @@ function attemptRecruitment(ip) {
 const requiredEnv = ['SQLSERVER_HOST', 'SQLSERVER_DATABASE', 'SQLSERVER_USER', 'SQLSERVER_PASSWORD', 'AUTH_TOKEN_SECRET'];
 const missingEnv = requiredEnv.filter((key) => !process.env[key]);
 const isProduction = process.env.NODE_ENV === 'production';
-const allowDemoAuth = !isProduction && missingEnv.length > 0 && process.env.DEMO_AUTH !== 'false';
+const demoEntityDriver = process.env.ENTITY_STORE_DRIVER;
+const allowDemoAuth = !isProduction && process.env.DEMO_AUTH === 'true' && missingEnv.length > 0
+  && (!demoEntityDriver || demoEntityDriver === 'file' || demoEntityDriver === 'memory');
 const authTokenSecret = process.env.AUTH_TOKEN_SECRET || (allowDemoAuth ? crypto.randomBytes(32) : null);
 const configuredEntityDriver = process.env.ENTITY_STORE_DRIVER || (allowDemoAuth ? 'file' : 'mssql');
 const invalidProductionDriver = isProduction && configuredEntityDriver !== 'mssql';
@@ -295,13 +299,16 @@ app.post('/api/v1/auth/login', async (req, res, next) => {
       return res.status(403).json({ error: { code: 'ROLE_NOT_ASSIGNED', message: 'برای این حساب کاربری نقش فعال تعریف نشده است.' }, correlationId: req.correlationId });
     }
     const first = profile[0];
-    const permissions = [...new Set(profile.filter((row) => row.PermissionCode && row.FieldAccess !== 'HIDDEN').map((row) => String(row.PermissionCode).trim().toLowerCase()))];
+    const operationGrants = profile.filter(row => row.PermissionCode && !row.FieldCode && (
+      row.FieldAccess === 'DO' || (row.FieldAccess === 'SEE' && String(row.PermissionCode).toLowerCase().endsWith('.view'))
+    ));
+    const permissions = [...new Set(operationGrants.map(row => String(row.PermissionCode).trim().toLowerCase()))];
     const fieldPermissions = {};
     for (const row of profile) {
       if (row.PermissionCode && row.FieldCode && row.FieldAccess) fieldPermissions[`${String(row.PermissionCode).toLowerCase()}.${row.FieldCode}`] = row.FieldAccess;
     }
     const scopeRank = { ORG: 0, BRANCH: 1, TERRITORY: 2, TEAM: 3, OWNER: 4 };
-    const scopes = profile.map((row) => row.ScopeCode).filter((scope) => Object.hasOwn(scopeRank, scope));
+    const scopes = operationGrants.map((row) => row.ScopeCode).filter((scope) => Object.hasOwn(scopeRank, scope));
     const visibilityScope = scopes.length ? scopes.reduce((strictest, scope) => scopeRank[scope] > scopeRank[strictest] ? scope : strictest, scopes[0]) : 'OWNER';
     const token = issueToken({ tenantId: user.TenantId, userId: user.UserId, userName: user.UserName });
     res.json({ accessToken: token, tokenType: 'Bearer', expiresIn: 3600, user: {
@@ -479,8 +486,8 @@ app.get('/api/v1/accounts', typedAccountsOnly, authenticate, requirePermission('
 // ----------------- SQL-first data layer (entity store) -----------------
 // All UI collections persist through sync.EntityStore (migration 023). Dev without SQL Server: file driver (.data/).
 const stateRegistry = JSON.parse(fs.readFileSync(new URL('../src/config/stateCollections.json', import.meta.url), 'utf8'));
-async function userHasPermission(claims, permission) {
-  return allowDemoAuth || hasSqlPermission(claims, permission);
+async function userHasPermission(claims, permission, scope) {
+  return allowDemoAuth || hasSqlPermission(claims, permission, scope);
 }
 
 async function hasSqlPermission(claims, permission, { organizationWide = false } = {}) {
@@ -511,7 +518,7 @@ const entityDriver = entityDriverKind === 'mssql'
   : entityDriverKind === 'memory'
     ? new MemoryEntityDriver()
     : new FileEntityDriver(process.env.ENTITY_STORE_FILE || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.data/entity-store.json'));
-const entities = createEntityService({ driver: entityDriver, registry: stateRegistry, hasPermission: userHasPermission, excludeFixtures: isProduction });
+const entities = createEntityService({ driver: entityDriver, registry: stateRegistry, hasPermission: userHasPermission, excludeFixtures: !allowDemoAuth });
 
 async function autoSeedEntitiesIfEmpty() {
   if (process.env.NODE_ENV === 'test' || !allowDemoAuth || entityDriverKind === 'mssql') return;
@@ -652,7 +659,10 @@ app.get('/api/v1/ledger/credit-notes', authenticate, requirePermission('finance.
   res.json(projectCreditNoteEvidence(result.recordset));
 }));
 
-app.get('/api/v1/inventory/fifo/valuation', authenticate, requirePermission('finance.view', { organizationWide: true }), wrap(async (req, res) => {
+const requireErpField = field => requirePermission(ERP_REFERENCE_READS[field], { organizationWide: true });
+
+app.get('/api/v1/inventory/fifo/valuation', authenticate, requirePermission('finance.view', { organizationWide: true }),
+  requireErpField('stock'), requireErpField('value'), wrap(async (req, res) => {
   if (entityDriverKind !== 'mssql') return bad(req, res, 503, 'FIFO_SOURCE_UNAVAILABLE', 'ارزش‌گذاری FIFO در دسترس نیست.');
   const result = await withTenantContext(req.auth, transaction => new sql.Request(transaction)
     .input('tenantId', sql.UniqueIdentifier, req.auth.tenantId)
@@ -670,7 +680,8 @@ app.get('/api/v1/inventory/fifo/valuation', authenticate, requirePermission('fin
   res.json({ status: items.length ? 'AVAILABLE' : 'EMPTY', items, hasMore: result.recordset.length > items.length });
 }));
 
-app.get('/api/v1/inventory/fifo/layers', authenticate, requirePermission('finance.view', { organizationWide: true }), wrap(async (req, res) => {
+app.get('/api/v1/inventory/fifo/layers', authenticate, requirePermission('finance.view', { organizationWide: true }),
+  requireErpField('stock'), requireErpField('value'), requireErpField('cost'), wrap(async (req, res) => {
   if (entityDriverKind !== 'mssql') return bad(req, res, 503, 'FIFO_SOURCE_UNAVAILABLE', 'ریز لایه‌های موجودی در دسترس نیست.');
   const { runId, warehouseId, after = '0', activity = 'inbound' } = req.query;
   if (!['inbound', 'withdrawals'].includes(activity) || typeof runId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(runId) ||
@@ -707,7 +718,8 @@ app.get('/api/v1/inventory/fifo/layers', authenticate, requirePermission('financ
     next: result.recordset.length > items.length ? (withdrawals ? items.at(-1).consumptionNo : items.at(-1).layerNo) : null });
 }));
 
-app.get('/api/v1/inventory/fifo/sales/:documentId/cogs', authenticate, requirePermission('finance.view', { organizationWide: true }), wrap(async (req, res) => {
+app.get('/api/v1/inventory/fifo/sales/:documentId/cogs', authenticate, requirePermission('finance.view', { organizationWide: true }),
+  requireErpField('cost'), wrap(async (req, res) => {
   if (entityDriverKind !== 'mssql') return bad(req, res, 503, 'FIFO_SOURCE_UNAVAILABLE', 'برداشت‌های ثبت‌شدهٔ سند در دسترس نیست.');
   const { documentId } = req.params;
   const { source, periodStart } = req.query;
@@ -739,6 +751,7 @@ app.get('/api/v1/inventory/fifo/sales/:documentId/cogs', authenticate, requirePe
 
 const readInvoiceFifoEvidence = createInvoiceFifoEvidence({ sql, run: withTenantContext });
 app.get('/api/v1/finance/invoices/:id/fifo', authenticate, requirePermission('finance.view', { organizationWide: true }),
+  requireErpField('cost'),
   wrap(async (req, res) => {
     if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(req.params.id)) {
       return bad(req, res, 400, 'INVALID_INVOICE', 'شناسهٔ فاکتور معتبر نیست.');
@@ -1018,6 +1031,7 @@ app.post('/api/v1/public/recruitment/applications', wrap(async (req, res) => {
   res.status(result.status).json(result.receipt);
 }));
 
+const taskRequests = createTaskRequests({sql,run:withTenantContext});
 const recruitmentReview=createRecruitmentReview({sql,run:withTenantContext,createTask:taskRequests.createInTransaction,
   eligibleInterviewer:taskRequests.eligibleInterviewer});
 app.get('/api/v1/recruitment/applications',authenticate,requireSignedSession,requirePermission('users.manage',{organizationWide:true}),
@@ -1042,7 +1056,7 @@ app.post('/api/v1/recruitment/applications/:id/actions',authenticate,requireSign
     }
   }));
 
-const searchAccountDirectory = createAccountDirectory({ sql, run: withTenantContext, excludeFixtures: isProduction });
+const searchAccountDirectory = createAccountDirectory({ sql, run: withTenantContext, excludeFixtures: !allowDemoAuth });
 app.post('/api/v1/accounts/search', authenticate, requirePermission('accounts.VIEW'), wrap(async (req, res) => {
   res.json(await searchAccountDirectory(req.auth, req.body?.query, req.body?.page));
 }));
@@ -1064,7 +1078,12 @@ app.get('/api/v1/finance/money-intelligence', authenticate, requirePermission('f
     }
     const filter = parseMoneyReportQuery(req.query);
     if (!filter) return bad(req, res, 400, 'INVALID_MONEY_FILTER', 'بازه یا فیلتر گزارش معتبر نیست.');
-    res.json(await readMoneyIntelligence(req.auth, filter));
+    const inventoryValueAllowed = await hasSqlPermission(req.auth, ERP_REFERENCE_READS.value, { organizationWide: true });
+    if (filter.mode === 'fifo' && (!inventoryValueAllowed ||
+        !await hasSqlPermission(req.auth, ERP_REFERENCE_READS.stock, { organizationWide: true }))) {
+      return bad(req, res, 403, 'FORBIDDEN', 'مجوز مشاهدهٔ مقدار و ارزش موجودی لازم است.');
+    }
+    res.json(await readMoneyIntelligence(req.auth, filter, { inventoryValueAllowed }));
   }));
 
 const readJournalCoverage = createJournalCoverageReader({ sql, run: withTenantContext });
@@ -1143,7 +1162,6 @@ app.post('/api/v1/state/bootstrap', authenticate, guardEntityDriver, wrap(async 
   res.json(result);
 }));
 
-const taskRequests = createTaskRequests({sql,run:withTenantContext});
 const taskRequestRoute = handler => wrap(async (req,res) => {
   res.set('Cache-Control','private, no-store');
   if (entityDriverKind!=='mssql') return bad(req,res,503,'REQUEST_BACKEND_REQUIRED','ثبت و پیگیری درخواست به سرور SQL نیاز دارد.');
@@ -1175,7 +1193,7 @@ app.get('/api/v1/tasks/requests/:id/files/:file',authenticate,taskRequestRoute(r
 app.post('/api/v1/tasks/requests/:id/files',authenticate,express.raw({type:'application/octet-stream',limit:'5mb'}),
   taskRequestRoute(req => taskRequests.attach(req.auth,req.params.id,req.query,req.body)));
 
-const taskWorkflowStore = createTaskWorkflowStore({ sql, run: withTenantContext, excludeFixtures: isProduction });
+const taskWorkflowStore = createTaskWorkflowStore({ sql, run: withTenantContext, excludeFixtures: !allowDemoAuth });
 app.route('/api/v1/tasks/:id/workflow').all(authenticate).get(wrap(taskWorkflowEndpoint(false))).post(wrap(taskWorkflowEndpoint(true)));
 
 function taskWorkflowEndpoint(change) {
@@ -1201,7 +1219,8 @@ app.post('/api/v1/quotes/:id/decision',authenticate,requireSignedSession,guardEn
   if (entityDriverKind!=='mssql') return bad(req,res,503,'QUOTE_DECISION_UNAVAILABLE','ثبت تصمیم فروش به پایگاه مرکزی نیاز دارد.');
   const input=quoteDecisionInput(req.body);
   if (!input || !req.params.id || req.params.id.length>200) return bad(req,res,400,'INVALID_QUOTE_DECISION','تصمیم یا نسخهٔ پیش‌فاکتور معتبر نیست.');
-  const result=await decideQuote(req.auth,req.params.id,input);
+  const access = await erpReferenceAccess(code => hasSqlPermission(req.auth, code, { organizationWide: true }));
+  const result=await decideQuote(req.auth,req.params.id,input,access);
   if (!result.quote) return bad(req,res,result.status,'QUOTE_DECISION_REJECTED',result.message);
   res.json(result);
 }));
@@ -1210,13 +1229,30 @@ app.post('/api/v1/quotes/:id/decision',authenticate,requireSignedSession,guardEn
 function mountCollectionRoutes(route, collection) {
   const policy = stateRegistry.collections[collection];
   const idOf = (rec) => recordId(rec, collection, stateRegistry);
-  const load = async (req) => ((await entities.snapshot(req.auth)).collections[collection]) || null;
+  const load = (req) => entities.snapshot(req.auth, { includeEmptyCollections: [collection] });
+  const findRecord = async (req, id) => {
+    const snap = await load(req);
+    return snap.collections[collection]?.find(item => idOf(item) === id);
+  };
+  const sendSaved = async (req, res, status, submitted) => {
+    if (collection !== 'quotes') return res.status(status).json(submitted);
+    // Review versions and confidential ERP fields are assigned/projected by the store.
+    const quote = await findRecord(req, idOf(submitted));
+    if (!quote) return bad(req, res, 409, 'SAVED_QUOTE_UNAVAILABLE', 'پیشنهاد ثبت شد. برای مشاهدهٔ نسخهٔ فعلی، فهرست را به‌روز کنید.');
+    return res.status(status).json(quote);
+  };
   app.get(`/api/v1/${route}`, authenticate, guardEntityDriver, wrap(async (req, res) => {
-    const snap = await entities.snapshot(req.auth);
+    const snap = await load(req);
     if (snap.hiddenCollections.includes(collection)) return bad(req, res, 403, 'FORBIDDEN', 'مجوز مشاهده این داده را ندارید.');
     let items = snap.collections[collection] || [];
     const search = String(req.query.search || '').trim().toLowerCase();
-    if (search) items = items.filter((rec) => JSON.stringify(rec).toLowerCase().includes(search));
+    if (search) {
+      const normalized = normalizeSearchText(search);
+      items = items.filter(record => {
+        const text = JSON.stringify(record);
+        return text.toLowerCase().includes(search) || (normalized.length > 0 && normalizeSearchText(text).includes(normalized));
+      });
+    }
     for (const [key, value] of Object.entries(req.query)) {
       if (['page', 'pageSize', 'search', 'sortBy', 'sortDirection'].includes(key) || typeof value !== 'string') continue;
       items = items.filter((rec) => String(rec?.[key] ?? '') === value);
@@ -1228,7 +1264,7 @@ function mountCollectionRoutes(route, collection) {
     res.json({ items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize, totalPages: Math.max(1, Math.ceil(items.length / pageSize)) });
   }));
   app.get(`/api/v1/${route}/:id`, authenticate, guardEntityDriver, wrap(async (req, res) => {
-    const rec = ((await load(req)) || []).find((item) => idOf(item) === req.params.id);
+    const rec = await findRecord(req, req.params.id);
     if (!rec) return bad(req, res, 404, 'NOT_FOUND', 'رکورد پیدا نشد.');
     res.json(rec);
   }));
@@ -1238,10 +1274,10 @@ function mountCollectionRoutes(route, collection) {
     if (!body[field]) body[field] = `${collection.slice(0, 3)}_${crypto.randomUUID()}`;
     const result = await entities.sync(req.auth, { upserts: { [collection]: [body] } });
     if (!result.ok || result.rejected.length) return bad(req, res, result.rejected?.[0]?.reason?.startsWith('FORBIDDEN') ? 403 : 400, result.rejected?.[0]?.reason || result.error || 'REJECTED', 'ثبت رکورد انجام نشد.');
-    res.status(201).json(body);
+    return sendSaved(req, res, 201, body);
   }));
   app.put(`/api/v1/${route}/:id`, authenticate, guardEntityDriver, wrap(async (req, res) => {
-    const current = ((await load(req)) || []).find((item) => idOf(item) === req.params.id);
+    const current = await findRecord(req, req.params.id);
     if (!current) return bad(req, res, 404, 'NOT_FOUND', 'رکورد پیدا نشد.');
     if (collection === 'tasks' && current.taskWorkflowRevision && req.body?.taskWorkflowRevision !== current.taskWorkflowRevision) {
       return bad(req, res, 409, 'TASK_VERSION_CONFLICT', 'وظیفه تغییر کرده است. نسخهٔ تازه را دریافت کنید.');
@@ -1255,7 +1291,7 @@ function mountCollectionRoutes(route, collection) {
       return bad(req, res, 409, 'TASK_WORKFLOW_REQUIRED', 'تغییر وضعیت یا نتیجه از مسیر گردش وظیفه ثبت می‌شود.');
     }
     if (!result.ok || result.rejected.length) return bad(req, res, result.rejected?.[0]?.reason?.startsWith('FORBIDDEN') ? 403 : 400, result.rejected?.[0]?.reason || result.error || 'REJECTED', 'به‌روزرسانی انجام نشد.');
-    res.json(merged);
+    return sendSaved(req, res, 200, merged);
   }));
 }
 for (const [route, collection] of [
@@ -1614,13 +1650,20 @@ if (fs.existsSync(path.join(clientBuildDirectory, 'index.html'))) {
   app.use(express.static(clientBuildDirectory, {
     index: false,
     etag: true,
-    maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0,
     setHeaders(res, filePath) {
-      if (filePath.endsWith('index.html')) res.setHeader('cache-control', 'no-store');
+      const relative = path.relative(clientBuildDirectory, filePath).split(path.sep).join('/');
+      if (['index.html', 'sw.js', 'service-worker.js', 'serviceWorker.js', 'manifest.json', 'manifest.webmanifest'].includes(relative)) {
+        res.setHeader('cache-control', 'no-cache, must-revalidate');
+      } else if (/^assets\/.+-[\w-]{8,}\.[^/]+$/.test(relative)) {
+        res.setHeader('cache-control', process.env.NODE_ENV === 'production' ? 'public, max-age=31536000, immutable' : 'no-cache');
+      } else {
+        res.setHeader('cache-control', process.env.NODE_ENV === 'production' ? 'public, max-age=3600' : 'no-cache');
+      }
     }
   }));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/') || req.path.startsWith('/health/')) return next();
+    res.setHeader('cache-control', 'no-cache, must-revalidate');
     res.sendFile(path.join(clientBuildDirectory, 'index.html'));
   });
 }

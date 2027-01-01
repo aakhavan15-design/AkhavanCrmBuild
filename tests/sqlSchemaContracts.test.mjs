@@ -6,14 +6,18 @@ const files = fs.readdirSync(dir).filter(f => /^\d{3}_.*\.sql$/.test(f)).sort();
 const nums = files.map(f => Number(f.slice(0, 3)));
 assert.deepEqual(nums, nums.map((_, i) => i + 1), 'migrations are numbered consecutively from 001');
 const tables = new Map();
+// SQL Server accepts both schema.Table and [schema].[Table] for the same object.
+const identifier = String.raw`(?:\[[A-Za-z_][\w]*\]|[A-Za-z_][\w]*)`;
+const qualified = String.raw`(${identifier}\.\s*${identifier})`;
+const tableName = name => name.replace(/[\[\]\s]/g, '').toLowerCase();
 for (const f of files) {
   const sql = fs.readFileSync(new URL(f, dir), 'utf8');
-  for (const m of sql.matchAll(/CREATE TABLE\s+([a-z]+\.[A-Za-z]+)/g)) { assert.ok(!tables.has(m[1].toLowerCase()), `table ${m[1]} created twice (${tables.get(m[1].toLowerCase())} and ${f}) — no duplicate/parallel tables`); tables.set(m[1].toLowerCase(), f); }
+  for (const m of sql.matchAll(new RegExp(String.raw`CREATE\s+TABLE\s+${qualified}\s*\(`, 'gi'))) { assert.ok(!tables.has(tableName(m[1])), `table ${m[1]} created twice (${tables.get(tableName(m[1]))} and ${f}) — no duplicate/parallel tables`); tables.set(tableName(m[1]), f); }
 }
 let fkCount = 0;
 for (const f of files) {
   const sql = fs.readFileSync(new URL(f, dir), 'utf8');
-  for (const m of sql.matchAll(/REFERENCES\s+([a-z]+\.[A-Za-z]+)\s*\(/g)) { fkCount++; assert.ok(tables.has(m[1].toLowerCase()), `${f}: FK target ${m[1]} does not exist in any migration`); }
+  for (const m of sql.matchAll(new RegExp(String.raw`\bREFERENCES\s+${qualified}\s*\(`, 'gi'))) { fkCount++; assert.ok(tables.has(tableName(m[1])), `${f}: FK target ${m[1]} does not exist in any migration`); }
 }
 assert.ok(fkCount > 100);
 const m017 = fs.readFileSync(new URL('017_canonical_model_etl_finance_coding.sql', dir), 'utf8');
@@ -31,7 +35,7 @@ for (const t of ['crm.JournalEntryMirror', 'crm.JournalLineMirror', 'crm.ChequeM
 // views referenced by 018 resolve to existing objects
 const m018 = fs.readFileSync(new URL('018_analytics_facts_dims_reports.sql', dir), 'utf8');
 for (const m of m018.matchAll(/(?:FROM|JOIN)\s+((?:crm|core|analytics|integration)\.[A-Za-z_]+)/g)) {
-  const n = m[1].toLowerCase(); const isView = /vw_|fn_/i.test(n);
+  const n = tableName(m[1]); const isView = /vw_|fn_/i.test(n);
   assert.ok(isView || tables.has(n), `018 references unknown table ${m[1]}`);
 }
 console.log(`sqlSchemaContracts OK (${files.length} migrations, ${tables.size} tables, ${fkCount} FKs)`);

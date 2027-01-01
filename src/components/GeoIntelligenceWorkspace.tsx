@@ -160,7 +160,7 @@ export function GeoIntelligenceWorkspace({ state, updateState }: Props) {
     ...routeGpsFacts.flatMap(log=>{
       const point=readCustomerGeoPoint({latitude:log.latitude,longitude:log.longitude});
       if(!point)return [];
-      return [{id:log.externalId,name:'GPS فروشنده '+log.externalSalesRepId+' · '+log.recordedAtUtc,kind:'GPS' as const,point}];
+      return [{id:log.externalId,name:'موقعیت‌یاب فروشنده '+log.externalSalesRepId+' · '+log.recordedAtUtc,kind:'GPS' as const,point}];
     }),
     ...routeVisitFacts.flatMap(visit=>{
       const point=readCustomerGeoPoint({latitude:visit.latitude,longitude:visit.longitude});
@@ -465,8 +465,9 @@ export function GeoIntelligenceWorkspace({ state, updateState }: Props) {
     if (assignee.id !== state.currentUserId && !can('tasks', 'ASSIGN')) { denied('ارجاع وظیفه وصول به کاربر دیگر'); setStatusMessage({ type: 'error', text: 'برای ارجاع به کاربر دیگر به مجوز ارجاع وظیفه نیاز دارید.' }); return; }
     if (taskWatcherId && !can('tasks', 'ASSIGN')) { denied('تعیین ناظر وظیفه'); setStatusMessage({ type: 'error', text: 'برای تعیین ناظر به مجوز ارجاع وظیفه نیاز دارید.' }); return; }
     const now = new Date().toISOString();
+    const collectionNote = zoneReceivableReconciliation.authoritative && priorityByCustomer.has(customer.id) ? ` ماندهٔ معتبر: ${priorityByCustomer.get(customer.id)!.outstandingAmount}؛ رتبهٔ وصول: ${priorityByCustomer.get(customer.id)!.rank}.` : ' رتبه‌بندی مالی معتبر در دسترس نیست.';
     const task: Record<string, unknown> = {
-      id: generateId(), title: `پیگیری وصول — ${customer.name}`, description: `ایجاد از زون «${selectedZone.name}». نتیجه مورد انتظار: بررسی مانده معتبر و ثبت نتیجه تماس/مراجعه؛ نزدیکی مکانی به‌تنهایی نتیجه موفق محسوب نمی‌شود.${zoneReceivableReconciliation.authoritative && priorityByCustomer.has(customer.id) ? ` ماندهٔ معتبر: ${priorityByCustomer.get(customer.id)!.outstandingAmount}؛ رتبهٔ وصول: ${priorityByCustomer.get(customer.id)!.rank}.` : ' رتبه‌بندی مالی معتبر در دسترس نیست.'}`,
+      id: generateId(), title: `پیگیری وصول — ${customer.name}`, description: `ایجاد از زون «${selectedZone.name}». نتیجه مورد انتظار: بررسی مانده معتبر و ثبت نتیجه تماس/مراجعه؛ نزدیکی مکانی به‌تنهایی نتیجه موفق محسوب نمی‌شود.${collectionNote}`,
       accountId: customer.id, customerId: customer.id, zoneId: selectedZone.id, taskType: 'COLLECTION', expectedOutcome: 'COLLECTION_RESULT',
       status: 'OPEN', priority: resolvedCollectionPriority(customer.id), slaStatus: 'ON_TRACK', dueDate: taskDueDate || undefined, assigneeType: 'USER', assigneeId: assignee.id,
       watcherIds: taskWatcherId ? [taskWatcherId] : [], createdAt: now, createdBy: state.currentUserId || '', source: 'GEO_ZONE',
@@ -579,17 +580,17 @@ export function GeoIntelligenceWorkspace({ state, updateState }: Props) {
   options={routeTours.map(tour=>({value:tour.externalId,
     label:tour.tourDate+' · '+tour.externalId+' · ویزیتور '+tour.salesRepExternalId}))}/>
             </label>
-            <p>{selectedRouteTour ? 'ترتیب روی پین‌های مشتری از تور رسمی ERP خوانده می‌شود؛ شروع مراجعه با شماره ۱ است.' : 'برای نمایش ترتیب رسمی و شروع مراجعه، تور تاریخ‌دار را انتخاب کنید.'}</p>
+            <p>{selectedRouteTour ? 'ترتیب روی پین‌های مشتری از تور رسمی سامانه مالی خوانده می‌شود؛ شروع مراجعه با شماره ۱ است.' : 'برای نمایش ترتیب رسمی و شروع مراجعه، تور تاریخ‌دار را انتخاب کنید.'}</p>
             <p>نقاط GPS فروشنده در تاریخ تور/امروز: {formatCount(routeGpsFacts.length)} نمونه (حداکثر ۵۰۰ نقطه روی نقشه)</p>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" disabled={!canEdit||routeZoneSuggestion?.status!=='READY'} onClick={()=>{
                 if(!routeZoneSuggestion?.geometry)return;
                 setCoordinateText(coordinatesToText(routeZoneSuggestion.geometry));
-                setChangeReason('پیشنهاد خودکار از ۸۰٪ مشتریان متراکم ERP؛ نیازمند تأیید مرز');
+                setChangeReason('پیشنهاد خودکار از ۸۰٪ مشتریان متراکم سامانه مالی؛ نیازمند تأیید مرز');
               }}>پیشنهاد مرز از ۸۰٪ مشتریان</Button>
               <span>{routeZoneSuggestion?.status==='READY' ? 'پوشش واقعی: '+formatNumber(routeZoneSuggestion.actualCoveragePercent)+'٪' : 'نقاط معتبر کافی نیست'}</span>
             </div>
-            <p>این محدوده فقط برای تحلیل است؛ عضویت مشتری و ترتیب تور ERP تغییر نمی‌کند.</p>
+            <p>این محدوده فقط برای تحلیل است؛ عضویت مشتری و ترتیب تور سامانه مالی تغییر نمی‌کند.</p>
             {routeOutliers && <p className="text-warning">مشتری خارج از مرز: {formatCount(routeOutliers.customersOutside.length)} · ویزیت خارج از مرز: {formatCount(routeOutliers.visitsOutside.length)} · مختصات نامشخص: {formatCount(routeOutliers.unknownCustomers.length+routeOutliers.unknownVisits.length)}</p>}
           </div>}
         </div>}
@@ -609,11 +610,11 @@ export function GeoIntelligenceWorkspace({ state, updateState }: Props) {
       <button type="button" aria-expanded={showErpVisitOperations}
         onClick={()=>setShowErpVisitOperations(value=>!value)}
         className="min-h-11 w-full rounded-2xl border border-border bg-canvas px-4 py-3 text-right text-sm font-bold text-primary">
-        {showErpVisitOperations?'بستن نقشه تخصصی تور و GPS':'بازکردن نقشه تخصصی تور، GPS و مرزبندی مسیر'}
+        {showErpVisitOperations?'بستن نقشه تخصصی تور و موقعیت‌یاب':'بازکردن نقشه تخصصی تور، موقعیت‌یاب و مرزبندی مسیر'}
       </button>
       {showErpVisitOperations&&<ErpVisitLiveReport canManage={canEdit && rbac.hasPermission('settings.manage')}/>}
     </div>}
-    {mode==='operations' && <div className="grid gap-4 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"><div className="rounded-2xl border border-warning/30 bg-warning-soft p-3 text-xs leading-6 text-text-main xl:col-span-2" role="status"><strong>مرجع رسمی مسیر و تور ویزیت، ERP است.</strong> تورهای تاریخ‌دار و ترتیب ایستگاه‌ها باید فقط از آینهٔ مجاز ERP خوانده شوند. اتصال خواندن تور رسمی به API/SQL هنوز تأیید نشده است؛ فهرست هندسی پایین صرفاً پیشنهاد کمکی است و هیچ تور یا مسیری در ERP ایجاد یا اصلاح نمی‌کند.</div><Card padding="lg" className="space-y-3"><h2 className="text-base font-black text-text-main">مشتریان داخل زون</h2><label className="block text-xs font-bold text-text-secondary">زون<SearchableSelect value={selectedZoneId} placeholder="انتخاب زون" onChange={value=>{
+    {mode==='operations' && <div className="grid gap-4 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"><div className="rounded-2xl border border-warning/30 bg-warning-soft p-3 text-xs leading-6 text-text-main xl:col-span-2" role="status"><strong>مرجع رسمی مسیر و تور ویزیت، سامانه مالی است.</strong> تورهای تاریخ‌دار و ترتیب ایستگاه‌ها باید فقط از آینهٔ مجاز سامانه مالی خوانده شوند. اتصال خواندن تور رسمی به API/پایگاه دادهٔ مرکزی هنوز تأیید نشده است؛ فهرست هندسی پایین صرفاً پیشنهاد کمکی است و هیچ تور یا مسیری در سامانه مالی ایجاد یا اصلاح نمی‌کند.</div><Card padding="lg" className="space-y-3"><h2 className="text-base font-black text-text-main">مشتریان داخل زون</h2><label className="block text-xs font-bold text-text-secondary">زون<SearchableSelect value={selectedZoneId} placeholder="انتخاب زون" onChange={value=>{
    const zone=zones.find(item=>item.id===value);if(zone)selectZone(zone);else setSelectedZoneId('');
   }} options={zones.map(zone=>({value:zone.id,label:zone.name+' · '+(zone.status==='ACTIVE'?'فعال':zone.status==='ARCHIVED'?'بایگانی':'پیش‌نویس')}))}/></label><div className="grid grid-cols-2 gap-3"><div className="rounded-xl border border-border bg-canvas p-3"><div className="text-xs text-text-secondary">مشتری داخل مرز</div><div className="mt-1 text-2xl font-black text-text-main">{formatCount(customersInside.length)}</div></div><div className="rounded-xl border border-border bg-canvas p-3"><div className="text-xs text-text-secondary">انتساب فعال</div><div className="mt-1 text-2xl font-black text-text-main">{selectedZoneAssignments ? formatCount(selectedZoneAssignments.length) : assignmentQuery.loading ? '…' : 'نامشخص'}</div></div></div>{routePlan && <div className="space-y-3 rounded-2xl border border-border bg-canvas p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -621,7 +622,7 @@ export function GeoIntelligenceWorkspace({ state, updateState }: Props) {
             <h3 className="text-sm font-black text-text-main">ترتیب پیشنهادی مراجعه</h3>
             <p className="mt-1 text-xs text-text-secondary">{formatCount(routePlan.orderedStops.length)} مشتری · فاصله مستقیم تخمینی {formatNumber(routePlan.totalDistanceKm)} کیلومتر</p>
           </div>
-          <Button size="sm" variant="outline" onClick={exportRouteStops} icon={<Download size={15}/>}>خروجی مسیر CSV</Button>
+          <Button size="sm" variant="outline" onClick={exportRouteStops} icon={<Download size={15}/>}>خروجی مسیر فایل جدولی</Button>
         </div>
         <p className="text-xs leading-5 text-warning">این ترتیب صرفاً برآورد فاصله هوایی میان مختصات است؛ مسیر خیابانی، زمان ترافیک یا تور رسمی ثبت‌شده نیست.</p>
         <ol className="max-h-56 space-y-1 overflow-auto" aria-label="ترتیب ایستگاه‌های پیشنهادی">

@@ -438,7 +438,7 @@ export function Customer360({ customer, state, onBack, updateState, setActiveTab
               <span role="status">{CUSTOMER_PROPOSAL_STATUS_LABEL[proposalStatus]}</span>
               {canSubmitProposal && (
                 <Button type="button" size="sm" variant="outline" disabled={isSubmittingProposal} onClick={() => void submitProposal()}>
-                  {isSubmittingProposal ? 'در حال ثبت پیشنهاد…' : 'ثبت پیشنهاد در صف ERP'}
+                  {isSubmittingProposal ? 'در حال ثبت پیشنهاد…' : 'ثبت پیشنهاد در صف سامانه مالی'}
                 </Button>
               )}
               {proposalError && <p className="w-full text-danger" role="alert">{proposalError}</p>}

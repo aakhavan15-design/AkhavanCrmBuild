@@ -8,9 +8,9 @@ export type CustomerProposalStatus = 'LOCAL_DRAFT' | 'PENDING_ERP_REVIEW' | 'ERP
 export interface CustomerProposalReceipt { proposalId: string; eventId: string }
 
 export const CUSTOMER_PROPOSAL_STATUS_LABEL: Record<CustomerProposalStatus, string> = {
-  LOCAL_DRAFT: 'پیش‌نویس محلی — هنوز به ERP ارسال نشده',
-  PENDING_ERP_REVIEW: 'در صف ارسال برای بررسی ERP',
-  ERP_CONFIRMED: 'تأییدشده در ERP',
+  LOCAL_DRAFT: 'پیش‌نویس محلی — هنوز به سامانه مالی ارسال نشده',
+  PENDING_ERP_REVIEW: 'در صف ارسال برای بررسی سامانه مالی',
+  ERP_CONFIRMED: 'تأییدشده در سامانه مالی',
 };
 
 interface ProposalSource {

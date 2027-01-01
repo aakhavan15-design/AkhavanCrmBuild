@@ -4,8 +4,8 @@
 set -e
 R=$1; C=$2; START=${START:-1}; BASE=$3; BASEDIR=$4; CUMDIR=$5; OUT=$6; SRC=${7:-.}
 mkdir -p "$OUT"; N=$START
-while ls "$OUT"/AkhavanCRM-GraphiteJade_r${R}-cp${C}_b$(printf %02d $N)* >/dev/null 2>&1; do N=$((N+1)); done
-STEM="AkhavanCRM-GraphiteJade_r${R}-cp${C}_b$(printf %02d $N)"
+while ls "$OUT"/AkhavanCRM-NeoSlateIndigo_r${R}-cp${C}_b$(printf %02d $N)* >/dev/null 2>&1; do N=$((N+1)); done
+STEM="AkhavanCRM-NeoSlateIndigo_r${R}-cp${C}_b$(printf %02d $N)"
 mkd(){ T=$(mktemp -d); cp -r "$1" $T/a; cp -r "$2" $T/b; (cd $T && git diff --no-index --no-color --no-prefix a b > "$3" || true); rm -rf $T; }
 (cd "$SRC" && zip -qr "$OUT/$STEM.zip" . -x 'node_modules/*' -x 'dist/*' -x '.git/*')
 mkd "$BASEDIR" "$SRC" "$OUT/${STEM}_vs-${BASE}.diff"

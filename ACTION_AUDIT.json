@@ -1,182 +1,182 @@
 {
-  "generatedAt": "2026-11-11T20:36:22.932Z",
+  "generatedAt": "2027-01-01T07:33:29.587Z",
   "method": "static handler scan; login submit is excluded because it is a pre-authentication credential flow",
-  "mutatingHandlers": 66,
+  "mutatingHandlers": 67,
   "guardedHandlers": 63,
-  "unguardedHandlers": 3,
+  "unguardedHandlers": 4,
   "handlers": [
-    {
-      "file": "App.tsx",
-      "handler": "handleKeyDown",
-      "line": 65,
-      "guarded": false,
-      "hookPresent": true
-    },
-    {
-      "file": "App.tsx",
-      "handler": "handleNotificationClick",
-      "line": 123,
-      "guarded": false,
-      "hookPresent": true
-    },
     {
       "file": "CalendarWorkspace.tsx",
       "handler": "handleCreateMeeting",
-      "line": 117,
+      "line": 124,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "CalendarWorkspace.tsx",
       "handler": "handleCreateDecisionTask",
-      "line": 149,
+      "line": 159,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "Customer360.tsx",
+      "handler": "submitProposal",
+      "line": 115,
+      "guarded": false,
+      "hookPresent": true
+    },
+    {
+      "file": "Customer360.tsx",
       "handler": "handleCreateNewQuote",
-      "line": 295,
+      "line": 331,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "CustomersWorkspace.tsx",
       "handler": "handleDynamicFormSubmit",
-      "line": 79,
+      "line": 130,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "EnterpriseWorkspaces.tsx",
       "handler": "handleCreateCase",
-      "line": 35,
+      "line": 34,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "EnterpriseWorkspaces.tsx",
       "handler": "handleCreateCampaign",
-      "line": 182,
+      "line": 178,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "EnterpriseWorkspaces.tsx",
       "handler": "handleEvaluateAudience",
-      "line": 213,
+      "line": 209,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "EnterpriseWorkspaces.tsx",
       "handler": "handleCreateArticle",
-      "line": 301,
+      "line": 293,
+      "guarded": true,
+      "hookPresent": true
+    },
+    {
+      "file": "FinanceWorkspace.tsx",
+      "handler": "handleCreatePaymentOrder",
+      "line": 254,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "FinanceWorkspace.tsx",
       "handler": "handleCreatePayment",
-      "line": 161,
+      "line": 289,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GeoIntelligenceWorkspace.tsx",
       "handler": "saveZone",
-      "line": 121,
+      "line": 219,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GeoIntelligenceWorkspace.tsx",
       "handler": "saveCollectionOutcome",
-      "line": 212,
+      "line": 405,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GeoIntelligenceWorkspace.tsx",
       "handler": "createBulkCollectionTasks",
-      "line": 241,
+      "line": 434,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GeoIntelligenceWorkspace.tsx",
       "handler": "createCollectionTask",
-      "line": 265,
+      "line": 458,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GeoIntelligenceWorkspace.tsx",
       "handler": "assignCustomersInZone",
-      "line": 293,
+      "line": 487,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GroupsWorkspace.tsx",
       "handler": "removeMsg",
-      "line": 204,
+      "line": 361,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GroupsWorkspace.tsx",
       "handler": "createTask",
-      "line": 208,
+      "line": 365,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GroupsWorkspace.tsx",
       "handler": "createGroup",
-      "line": 244,
+      "line": 401,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GroupsWorkspace.tsx",
       "handler": "togglePin",
-      "line": 259,
+      "line": 416,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GroupsWorkspace.tsx",
       "handler": "toggleGroupFlag",
-      "line": 260,
+      "line": 417,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GroupsWorkspace.tsx",
       "handler": "toggleReaction",
-      "line": 261,
+      "line": 418,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "GroupsWorkspace.tsx",
       "handler": "toggleMember",
-      "line": 262,
+      "line": 419,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "InternalAutomationWorkspace.tsx",
       "handler": "handleApprove",
-      "line": 149,
+      "line": 150,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "InternalAutomationWorkspace.tsx",
       "handler": "handleReject",
-      "line": 211,
+      "line": 210,
       "guarded": true,
       "hookPresent": true
     },
@@ -190,21 +190,21 @@
     {
       "file": "LeadsWorkspace.tsx",
       "handler": "handleCreateLead",
-      "line": 52,
+      "line": 90,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "LeadsWorkspace.tsx",
       "handler": "handleUpdateStage",
-      "line": 84,
+      "line": 125,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "LeadsWorkspace.tsx",
       "handler": "handleConvertLeadToAccount",
-      "line": 94,
+      "line": 135,
       "guarded": true,
       "hookPresent": true
     },
@@ -225,278 +225,292 @@
     {
       "file": "OperationsControlWorkspace.tsx",
       "handler": "handleCreateInsightTask",
-      "line": 131,
-      "guarded": true,
-      "hookPresent": true
-    },
-    {
-      "file": "OperationsControlWorkspace.tsx",
-      "handler": "createOrder",
-      "line": 271,
-      "guarded": true,
-      "hookPresent": true
-    },
-    {
-      "file": "OperationsControlWorkspace.tsx",
-      "handler": "createDispatch",
-      "line": 286,
+      "line": 126,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "OperationsSupplementalTabs.tsx",
       "handler": "submit",
-      "line": 24,
+      "line": 163,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "QuoteWizardModal.tsx",
-      "handler": "handleAddLineItem",
-      "line": 86,
-      "guarded": false,
-      "hookPresent": true
-    },
-    {
-      "file": "QuoteWizardModal.tsx",
       "handler": "handleFinishAndCreate",
-      "line": 121,
+      "line": 173,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "QuoteWizardModal.tsx",
       "handler": "handleClearDraft",
-      "line": 191,
+      "line": 295,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "QuotesWorkspace.tsx",
       "handler": "handleApplyNegotiationScenario",
-      "line": 129,
+      "line": 179,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "QuotesWorkspace.tsx",
       "handler": "handleCreateDraftQuote",
-      "line": 158,
+      "line": 208,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "QuotesWorkspace.tsx",
       "handler": "handleAddLine",
-      "line": 226,
+      "line": 275,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "QuotesWorkspace.tsx",
       "handler": "handleAddBundle",
-      "line": 268,
+      "line": 317,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "QuotesWorkspace.tsx",
       "handler": "handleRemoveLine",
-      "line": 337,
+      "line": 388,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "QuotesWorkspace.tsx",
       "handler": "handleAction",
-      "line": 359,
+      "line": 410,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "QuotesWorkspace.tsx",
       "handler": "handleConvertToInvoice",
-      "line": 483,
+      "line": 560,
       "guarded": true,
       "hookPresent": true
     },
     {
+      "file": "SalesTargetsCommissionsPanel.tsx",
+      "handler": "saveTarget",
+      "line": 93,
+      "guarded": false,
+      "hookPresent": false
+    },
+    {
+      "file": "SalesTargetsCommissionsPanel.tsx",
+      "handler": "approveTarget",
+      "line": 136,
+      "guarded": false,
+      "hookPresent": false
+    },
+    {
+      "file": "SalesTargetsCommissionsPanel.tsx",
+      "handler": "savePlan",
+      "line": 162,
+      "guarded": false,
+      "hookPresent": false
+    },
+    {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleUpdateRole",
-      "line": 143,
+      "line": 164,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleUpdateUserManager",
-      "line": 167,
+      "line": 188,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleTogglePermission",
-      "line": 186,
+      "line": 207,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleCreateRole",
-      "line": 199,
+      "line": 220,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleOrgNumber",
-      "line": 217,
+      "line": 238,
+      "guarded": true,
+      "hookPresent": true
+    },
+    {
+      "file": "SettingsWorkspace.tsx",
+      "handler": "saveChurnThreshold",
+      "line": 248,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleOrgPolicyNumber",
-      "line": 227,
+      "line": 284,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleOrgPolicyText",
-      "line": 246,
+      "line": 302,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleTenantName",
-      "line": 270,
+      "line": 325,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleSaveAutomationRule",
-      "line": 279,
+      "line": 338,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleToggleAutomationRule",
-      "line": 296,
+      "line": 369,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleCreateUser",
-      "line": 307,
+      "line": 380,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "toggleModule",
-      "line": 328,
+      "line": 401,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "toggleKillSwitch",
-      "line": 337,
+      "line": 410,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleUpdateLocale",
-      "line": 356,
+      "line": 429,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleToggleAgentActive",
-      "line": 367,
+      "line": 440,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleToggleAgentHumanApproval",
-      "line": 378,
+      "line": 451,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleToggleAgentTool",
-      "line": 389,
+      "line": 462,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleSaveAgentPrompt",
-      "line": 404,
+      "line": 477,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleToggleChannelActive",
-      "line": 422,
+      "line": 495,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "SettingsWorkspace.tsx",
       "handler": "handleSendTestMessage",
-      "line": 446,
+      "line": 519,
       "guarded": true,
       "hookPresent": true
     },
     {
       "file": "TasksWorkspace.tsx",
       "handler": "handleSaveTask",
-      "line": 161,
+      "line": 192,
       "guarded": true,
       "hookPresent": true
     }
   ],
   "unguarded": [
     {
-      "file": "App.tsx",
-      "handler": "handleKeyDown",
-      "line": 65,
+      "file": "Customer360.tsx",
+      "handler": "submitProposal",
+      "line": 115,
       "guarded": false,
       "hookPresent": true
     },
     {
-      "file": "App.tsx",
-      "handler": "handleNotificationClick",
-      "line": 123,
+      "file": "SalesTargetsCommissionsPanel.tsx",
+      "handler": "saveTarget",
+      "line": 93,
       "guarded": false,
-      "hookPresent": true
+      "hookPresent": false
     },
     {
-      "file": "QuoteWizardModal.tsx",
-      "handler": "handleAddLineItem",
-      "line": 86,
+      "file": "SalesTargetsCommissionsPanel.tsx",
+      "handler": "approveTarget",
+      "line": 136,
       "guarded": false,
-      "hookPresent": true
+      "hookPresent": false
+    },
+    {
+      "file": "SalesTargetsCommissionsPanel.tsx",
+      "handler": "savePlan",
+      "line": 162,
+      "guarded": false,
+      "hookPresent": false
     }
   ],
   "preAuthExemptions": [
     {
       "file": "LoginWorkspace.tsx",
       "handler": "submit",
-      "line": 104,
+      "line": 158,
       "reason": "pre-authentication credential flow"
     }
   ]
-}\n
+}

@@ -399,7 +399,7 @@ export function ReportsHub({ state, canViewFinance, canViewPayments, canOpenJour
           {returnReport ? (
             officialReturnReport && cutoffIso ? <JournalCoveragePanel key={state.currentUserId}
               period={{from:cutoffIso,to:today,dimension:'category'}} focusReturns canFollowUp={canFollowUpJournalCoverage} />
-              : <p role="status" className="text-xs text-text-secondary">گزارش مرجوعی به دسترسی سازمانی مالی و اسناد SQL Server نیاز دارد.</p>
+              : <p role="status" className="text-xs text-text-secondary">گزارش مرجوعی به دسترسی سازمانی مالی و اسناد پایگاه دادهٔ مرکزی نیاز دارد.</p>
           ) : specializedDestination ? (
             <section className="rounded-2xl border border-border bg-surface p-4 space-y-3" role="status">
               <h3 className="text-sm font-bold text-text-main">{activeDef.label}</h3>
@@ -631,7 +631,7 @@ function LedgerReceivablesReport({ state, accounts, canViewPayments }: {
               ? `${formatCount(allocationReview.issues.length)} مورد نیازمند بررسی`
               : 'نتیجهٔ تطبیق قطعی در دسترس نیست.'}</p>
           )}
-          <p className="mt-1">تخصیص‌های CRM فقط برای بررسی به کار می‌روند. برآورد مطالبات از دفتر کل محاسبه می‌شود.</p>
+          <p className="mt-1">تخصیص‌های سامانهٔ ارتباط با مشتری فقط برای بررسی به کار می‌روند. برآورد مطالبات از دفتر کل محاسبه می‌شود.</p>
         </div>
       )}
       <section className="rounded-xl border border-border bg-surface p-3 text-xs text-text-secondary" aria-label="شواهد اعلامیهٔ بستانکاری">

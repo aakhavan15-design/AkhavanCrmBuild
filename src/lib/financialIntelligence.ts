@@ -233,10 +233,10 @@ export function buildExpenseBudgetSection(c: Ctx, sc: ExpenseScope): ContextSect
 
 /** مانده فقط از گردش مالی: Σبدهکار − Σبستانکار سطرهای سند به‌ازای (تفصیلی × معین)؛ هرگز از فاکتور/صورتحساب (قانون اساسی §C). مثبت=بدهکار، منفی=بستانکار. */
 function ledgerBalanceFact(c: Ctx, key: string, label: string, entity: { id?: string; code?: string; detailAccountId?: string; externalDetailCode?: string } | undefined, fallbackId: string): Fact {
-  const src = 'گردش مالی (سطرهای سند حسابداری ERP)';
+  const src = 'گردش مالی (سطرهای سند حسابداری سامانه مالی)';
   const lines = arr(c, 'journalLines');
   if (c.hidden.has('journalLines')) return restricted(key, label, 'IRR');
-  if (!lines || lines.length === 0) return unavailable(c, key, label, 'IRR', src, undefined, 'گردش مالی این طرف‌حساب از ERP دریافت نشده است؛ مانده از فاکتور/صورتحساب ساخته نمی‌شود.');
+  if (!lines || lines.length === 0) return unavailable(c, key, label, 'IRR', src, undefined, 'گردش مالی این طرف‌حساب از سامانه مالی دریافت نشده است؛ مانده از فاکتور/صورتحساب ساخته نمی‌شود.');
   const keys = customerDetailKeys(entity || { id: fallbackId }); if (!keys.includes(fallbackId)) keys.push(fallbackId);
   const found = [...computeDetailSubsidiaryBalances(lines).values()].find(b => keys.includes(b.detailKey));
   if (!found) return unavailable(c, key, label, 'IRR', src, undefined, 'برای این طرف‌حساب گردش مالی ثبت نشده است.');
@@ -278,8 +278,8 @@ export function buildCustomerCreditSection(c: Ctx, accountId: string, method: 'S
     const docs = (xs: any[]) => toDocs('INVOICE', xs, i => ({ label: i.invoiceNumber, amount: bal(i), date: i.date, status: i.status }));
     facts.push(
       ledgerBalanceFact(c, 'credit.balance', 'مانده حساب مشتری (بدهکار − بستانکار)', (arr(c, 'accounts') || []).find((a: any) => a.id === accountId), accountId),
-      unavailable(c, 'credit.overdue', 'مانده سررسیدگذشته', 'IRR', 'گردش مالی', undefined, 'مانده فقط از گردش مالی می‌آید؛ تفکیک سررسید نیازمند تخصیص اسناد در ERP است و از فاکتور ساخته نمی‌شود.'),
-      unavailable(c, 'credit.notDue', 'مانده سررسیدنرسیده', 'IRR', 'گردش مالی', undefined, 'مانده فقط از گردش مالی می‌آید؛ تفکیک سررسید نیازمند تخصیص اسناد در ERP است و از فاکتور ساخته نمی‌شود.'),
+      unavailable(c, 'credit.overdue', 'مانده سررسیدگذشته', 'IRR', 'گردش مالی', undefined, 'مانده فقط از گردش مالی می‌آید؛ تفکیک سررسید نیازمند تخصیص اسناد در سامانه مالی است و از فاکتور ساخته نمی‌شود.'),
+      unavailable(c, 'credit.notDue', 'مانده سررسیدنرسیده', 'IRR', 'گردش مالی', undefined, 'مانده فقط از گردش مالی می‌آید؛ تفکیک سررسید نیازمند تخصیص اسناد در سامانه مالی است و از فاکتور ساخته نمی‌شود.'),
       avg === null ? unavailable(c, 'credit.avgDays', 'میانگین زمان وصول', 'DAYS', 'فاکتور + تخصیص پرداخت', undefined, 'فاکتور تسویه‌شده‌ای با تاریخ تسویه قابل‌اثبات موجود نیست') : fact(c, { key: 'credit.avgDays', label: `میانگین زمان وصول (${method === 'WEIGHTED' ? 'موزون بر مبلغ' : 'ساده'})`, unit: 'DAYS', value: r1(avg), source: 'فاکتور + تخصیص پرداخت', basis: `فاصله صدور تا تسویه کامل؛ فاکتور باز خارج است. ${timed.length} نمونه${excluded ? `؛ ${excluded} فاکتور تسویه‌شده بدون تاریخ تسویه قابل‌اثبات کنار گذاشته شد` : ''}. ساده=${r1(simple)} · موزون=${r1(weighted)}`, docRefs: toDocs('INVOICE', timed.map(t => t.i), i => ({ label: i.invoiceNumber, amount: total(i), date: i.date })) }, invs, excluded > 0),
       invs.length ? fact(c, { key: 'credit.settledPct', label: 'فاکتورهای تسویه‌شده', unit: 'PERCENT', value: Math.round((settled.length / invs.length) * 1000) / 10, source: 'فاکتورها', basis: `${settled.length} از ${invs.length} فاکتور`, docRefs: docs(settled) }, invs) : unavailable(c, 'credit.settledPct', 'فاکتورهای تسویه‌شده', 'PERCENT', 'فاکتورها', undefined, 'فاکتوری برای این مشتری ثبت نشده است'),
     );

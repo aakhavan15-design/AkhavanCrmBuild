@@ -19,7 +19,8 @@ for (const [name, source, cls] of [
 // Finance views are regrouped into areas (src/lib/workspaceHierarchy.ts); the in-page switcher lists only the current area's views.
 assert.match(finance, /FINANCE_AREAS/);
 assert.match(finance, /useTabParam<FinanceView>/);
-assert.match(finance, /activeArea\.views\.length > 1/);
+assert.match(finance, /<WorkspaceViewSwitcher<FinanceView>[^>]+areas=\{FINANCE_AREAS\} value=\{activeTab\}/);
+assert.match(read('../src/components/shared/WorkspaceViewSwitcher.tsx'), /siblingAreas = activeArea \? \[activeArea\] : \[\]/);
 assert.doesNotMatch(finance, /<optgroup/);
 assert.match(css, /env\(safe-area-inset-bottom/);
 assert.match(css, /\.crm-page-finance \.crm-kpi-grid/);

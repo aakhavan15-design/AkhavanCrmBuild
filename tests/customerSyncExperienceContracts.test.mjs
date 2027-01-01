@@ -30,7 +30,7 @@ assert.match(overview, /checkpoint.TenantId=connector.TenantId/);
 assert.match(overview, /b.SourceSystemCode=connector.SystemCode/);
 assert.doesNotMatch(overview, /AuthProfileKey|BaseUrl|LastErrorMessage|PayloadJson/);
 assert.match(sync, /نامشخص/);
-assert.match(sync, /تازگی منبع ERP و درصد نگاشت .* در دسترس نیست/);
+assert.match(sync, /تازگی منبع سامانه مالی و درصد نگاشت .* در دسترس نیست/);
 const dataSource = read('src/components/ui/DataSourceStatus.tsx');
 assert.match(dataSource, /if \(!onRefresh\) return/);
 assert.doesNotMatch(dataSource, /new Promise\(r => setTimeout/);

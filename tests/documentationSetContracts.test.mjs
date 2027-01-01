@@ -30,7 +30,8 @@ for (const term of [
   'دستور پرداخت', 'موتور جریمه', 'منابع انسانی و رشد کارکنان'
 ]) assert.ok(master.includes(term), `MASTER_SPEC missing approved product scope: ${term}`);
 const checklist = read('docs/CHECKLIST_FA.md');
-assert.match(checklist, /F8-11 .*چرخهٔ کامل جذب تا استخدام/);
+assert.match(checklist, /^- \[.\] F8-11 .*چرخهٔ جذب.*تشکیل پرونده.*اتصال به حساب فعال موجود/m);
+assert.match(master, /جذب تا استخدام/);
 assert.match(checklist, /F8-17 .*محرمانگی و مجوزهای HR/);
 assert.match(checklist, /F14-47 .*ZIP کامل سورس/);
 assert.doesNotMatch(checklist, /^- \[.\] F15-\d+/m, 'duplicate F15 checklist rows must be merged');

@@ -1,0 +1,121 @@
+
+> akhavan-crm@0.12.63 build
+> vite build
+
+vite v8.3.7 building client environment for production...
+transforming...
+✓ 3367 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                          3.78 kB │ gzip:   1.20 kB
+dist/assets/index-B6ewSJv2.css                         212.75 kB │ gzip:  34.08 kB
+dist/assets/minus-DE5JseBo.js                            0.10 kB │ gzip:   0.12 kB
+dist/assets/chevron-up-CMOGSWnG.js                       0.11 kB │ gzip:   0.13 kB
+dist/assets/arrow-down-iD4qAWfK.js                       0.15 kB │ gzip:   0.15 kB
+dist/assets/clock-3-CX0ova5B.js                          0.15 kB │ gzip:   0.16 kB
+dist/assets/trending-down-D5dfvRt-.js                    0.16 kB │ gzip:   0.16 kB
+dist/assets/user-CiqDG-30.js                             0.18 kB │ gzip:   0.17 kB
+dist/assets/credit-card-NBotyCjT.js                      0.19 kB │ gzip:   0.18 kB
+dist/assets/ellipsis-DpghcQax.js                         0.21 kB │ gzip:   0.15 kB
+dist/assets/recordLifecycle-XckVjw7C.js                  0.21 kB │ gzip:   0.16 kB
+dist/assets/activity-C4msf3ye.js                         0.22 kB │ gzip:   0.19 kB
+dist/assets/pen-WYyvOvP4.js                              0.22 kB │ gzip:   0.19 kB
+dist/assets/arrow-up-down-C0OigAsN.js                    0.23 kB │ gzip:   0.18 kB
+dist/assets/archive-AzhEbZtY.js                          0.24 kB │ gzip:   0.20 kB
+dist/assets/funnel-CnFnOPzD.js                           0.24 kB │ gzip:   0.20 kB
+dist/assets/map-pin-C8cCzQSi.js                          0.24 kB │ gzip:   0.21 kB
+dist/assets/events-DWru57Xb.js                           0.25 kB │ gzip:   0.22 kB
+dist/assets/pencil--VMhqRAQ.js                           0.26 kB │ gzip:   0.21 kB
+dist/assets/useDebouncedValue-BKz6UCjQ.js                0.27 kB │ gzip:   0.22 kB
+dist/assets/phone-DQIxK_7J.js                            0.31 kB │ gzip:   0.22 kB
+dist/assets/save-BJzQ5abM.js                             0.31 kB │ gzip:   0.22 kB
+dist/assets/file-text-D-OfAIYE.js                        0.32 kB │ gzip:   0.21 kB
+dist/assets/optimisticMutation-BCch6wnD.js               0.36 kB │ gzip:   0.26 kB
+dist/assets/file-spreadsheet-BYmnrFhC.js                 0.36 kB │ gzip:   0.22 kB
+dist/assets/building-2-CVF3EbDy.js                       0.37 kB │ gzip:   0.23 kB
+dist/assets/trash-2-CNm2hHJq.js                          0.55 kB │ gzip:   0.32 kB
+dist/assets/taskActivity-4CEFUudR.js                     0.58 kB │ gzip:   0.32 kB
+dist/assets/useDeepLinkCreate-Cbsc-NJd.js                0.58 kB │ gzip:   0.38 kB
+dist/assets/shopping-cart-RAAJRT8y.js                    0.59 kB │ gzip:   0.35 kB
+dist/assets/compass-D7a2BBQP.js                          0.70 kB │ gzip:   0.39 kB
+dist/assets/browserExport-BoNYIi9d.js                    0.73 kB │ gzip:   0.42 kB
+dist/assets/rolldown-runtime-BWaJ3C7D.js                 0.91 kB │ gzip:   0.51 kB
+dist/assets/collaboration-DnbzDCvX.js                    0.92 kB │ gzip:   0.55 kB
+dist/assets/pipeline-VbMV-imj.js                         0.95 kB │ gzip:   0.43 kB
+dist/assets/ProgressiveDisclosure-DXYfSfcN.js            1.03 kB │ gzip:   0.58 kB
+dist/assets/Sparkline-D_TpdnCl.js                        1.09 kB │ gzip:   0.65 kB
+dist/assets/format-DsaRhOSL.js                           1.43 kB │ gzip:   0.66 kB
+dist/assets/TrendIndicator-DVihx-w5.js                   1.53 kB │ gzip:   0.79 kB
+dist/assets/NeoHeatmapChart-xCdNQL_V.js                  1.61 kB │ gzip:   0.65 kB
+dist/assets/smartSearch-BWVz-OgO.js                      1.84 kB │ gzip:   0.98 kB
+dist/assets/BarChart-ZOyR4a6l.js                         2.20 kB │ gzip:   1.09 kB
+dist/assets/enterprise-DAgUGSa_.js                       2.25 kB │ gzip:   1.08 kB
+dist/assets/AuthService-QxVwR875.js                      2.37 kB │ gzip:   1.12 kB
+dist/assets/LoadingState-DDO78J-M.js                     2.49 kB │ gzip:   1.29 kB
+dist/assets/workspaceHierarchy-B3QpbrfY.js               2.61 kB │ gzip:   0.99 kB
+dist/assets/ChartCard-EX_Pjlol.js                        2.98 kB │ gzip:   1.38 kB
+dist/assets/cpqOrderPrefill-CNMYoCC-.js                  3.31 kB │ gzip:   1.59 kB
+dist/assets/LineChart-Dsirzcc5.js                        3.42 kB │ gzip:   1.65 kB
+dist/assets/DrilldownSheet-C3JZzddI.js                   3.73 kB │ gzip:   1.46 kB
+dist/assets/receivableReports-C3-S0Tak.js                3.93 kB │ gzip:   1.71 kB
+dist/assets/BpmnLiteFlow-BjMKFpPt.js                     4.06 kB │ gzip:   1.45 kB
+dist/assets/ActivitiesWorkspace-DXm_5Xmg.js              4.35 kB │ gzip:   1.97 kB
+dist/assets/stateModel-DSmdvDQ-.js                       4.62 kB │ gzip:   1.95 kB
+dist/assets/approvalChain-C-ub0jT5.js                    4.70 kB │ gzip:   1.78 kB
+dist/assets/reportAnalytics-CuN-2t4b.js                  4.77 kB │ gzip:   2.04 kB
+dist/assets/BottomSheet-CLHeW0K_.js                      5.39 kB │ gzip:   2.57 kB
+dist/assets/collectionEngine-DquBz5eW.js                 5.51 kB │ gzip:   2.73 kB
+dist/assets/FinancialContextPanel-BqGSCre_.js            5.52 kB │ gzip:   2.30 kB
+dist/assets/cpqEngine-iTRN5KAt.js                        5.76 kB │ gzip:   2.25 kB
+dist/assets/EmptyState-vKYATPJJ.js                       6.42 kB │ gzip:   2.69 kB
+dist/assets/ProfileWorkspace-BHbqGsMS.js                 6.78 kB │ gzip:   2.24 kB
+dist/assets/geoRoutingEngine-rLSeRmWg.js                 6.93 kB │ gzip:   2.84 kB
+dist/assets/NegotiationsWorkspace-BRdWxPLI.js            7.26 kB │ gzip:   2.99 kB
+dist/assets/secureId-Cf92wRMf.js                         8.16 kB │ gzip:   3.17 kB
+dist/assets/FifoInventoryPanel-DLz0IAm-.js               8.24 kB │ gzip:   2.72 kB
+dist/assets/rbac-DcLQOeHG.js                             8.60 kB │ gzip:   2.37 kB
+dist/assets/Button-CMsKyQma.js                           9.80 kB │ gzip:   4.30 kB
+dist/assets/LeadsWorkspace-Dd4FIbaX.js                  11.83 kB │ gzip:   3.89 kB
+dist/assets/JournalCoveragePanel-BjhAS0-r.js            12.56 kB │ gzip:   4.31 kB
+dist/assets/PurchaseCycleFollowUp-B0tiEN6V.js           13.93 kB │ gzip:   4.45 kB
+dist/assets/QuickTaskRequest-Fq24CCV5.js                15.34 kB │ gzip:   5.51 kB
+dist/assets/receivableReconciliation-Dh2BhKLC.js        15.71 kB │ gzip:   5.32 kB
+dist/assets/storage-zrOYOJCk.js                         16.25 kB │ gzip:   5.81 kB
+dist/assets/GeoZoneMapEditor-DYsKCfqj.js                16.47 kB │ gzip:   6.05 kB
+dist/assets/DashboardWorkspace-Dd4dlDh_.js              17.55 kB │ gzip:   5.24 kB
+dist/assets/CalendarWorkspace-D4R-1lNd.js               18.59 kB │ gzip:   5.86 kB
+dist/assets/InternalAutomationWorkspace-BXrUrsUF.js     19.63 kB │ gzip:   6.84 kB
+dist/assets/AuditWorkspace-DjXxsjeG.js                  20.52 kB │ gzip:   5.95 kB
+dist/assets/SyncCenterWorkspace-CZzbZka2.js             20.83 kB │ gzip:   6.23 kB
+dist/assets/erpDataQuality-Cnxn_Op9.js                  22.35 kB │ gzip:   7.33 kB
+dist/assets/EnterpriseWorkspaces-C8TdLebb.js            25.23 kB │ gzip:   7.24 kB
+dist/assets/CommandCenterWorkspace-CKKKibPy.js          32.15 kB │ gzip:   9.43 kB
+dist/assets/DataTable-ZFvurJsc.js                       34.63 kB │ gzip:  10.79 kB
+dist/assets/BaseDefinitionsWorkspace-DXoE6fW5.js        35.43 kB │ gzip:  10.17 kB
+dist/assets/chunk-6KYCQHYJ-CJEzGraZ.js                  38.91 kB │ gzip:  13.94 kB
+dist/assets/OnboardingAdminWorkspace-4xppigiT.js        38.91 kB │ gzip:  11.44 kB
+dist/assets/CashFlowPanel-D-7PKLFY.js                   42.03 kB │ gzip:  13.02 kB
+dist/assets/ReportsWorkspace-BI-iQexP.js                46.29 kB │ gzip:  14.36 kB
+dist/assets/GroupsWorkspace-qajQUJRq.js                 51.25 kB │ gzip:  15.59 kB
+dist/assets/seed-B4em1YOq.js                            59.11 kB │ gzip:  19.72 kB
+dist/assets/TasksWorkspace-CN9_iFr0.js                  60.30 kB │ gzip:  18.02 kB
+dist/assets/CustomersWorkspace-C3qvts1-.js              63.49 kB │ gzip:  17.84 kB
+dist/assets/OperationsControlWorkspace-CWtT1OZd.js      87.14 kB │ gzip:  22.59 kB
+dist/assets/ReportEnginePanels-CDJLC5oG.js              90.53 kB │ gzip:  23.26 kB
+dist/assets/dataProvider-CmWfuXA9.js                    91.57 kB │ gzip:  25.91 kB
+dist/assets/FinanceWorkspace-BAeO5L8p.js                98.39 kB │ gzip:  26.95 kB
+dist/assets/SettingsWorkspace-BxdBT5bX.js              100.68 kB │ gzip:  24.13 kB
+dist/assets/QuotesWorkspace-DvqmbZmy.js                122.50 kB │ gzip:  29.71 kB
+dist/assets/GeoIntelligenceWorkspace-B0wKxG3w.js       147.21 kB │ gzip:  38.05 kB
+dist/assets/charts-CUQ2i3ML.js                         338.43 kB │ gzip:  99.55 kB
+dist/assets/index-BAHcxKjr.js                          868.39 kB │ gzip: 257.08 kB
+dist/assets/ReportPrimitives-BNtCV1Su.js             1,147.21 kB │ gzip: 381.29 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/lib/storage.ts is dynamically imported by src/lib/dataPorts.ts but also statically imported by src/App.tsx, src/components/AtmosphereLayer.tsx, src/components/LoginWorkspace.tsx, src/components/finance/CashFlowPanel.tsx, src/components/finance/InvoiceFifoSheet.tsx, ..., dynamic import will not move module into another chunk.
+
+✓ built in 1.83s

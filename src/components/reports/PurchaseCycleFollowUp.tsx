@@ -64,7 +64,7 @@ export function PurchaseCycleFollowUp({viewer,accounts,canCreate,audience,accoun
   return <Card padding="md" className="space-y-3">
     <div>
       <h3 className="text-sm font-bold">{audience ? audienceTitles[audience] : 'چرخهٔ خرید و اولویت پیگیری'}</h3>
-      <p className="text-caption text-text-secondary">بر اساس فاکتورهای قطعیِ مشاهده‌شده در ۳۶۵ روز اخیر، به تفکیک منبع ERP. کامل بودن دریافت ویزیت و فاکتور تأیید نشده است.</p>
+      <p className="text-caption text-text-secondary">بر اساس فاکتورهای قطعیِ مشاهده‌شده در ۳۶۵ روز اخیر، به تفکیک منبع سامانه مالی. کامل بودن دریافت ویزیت و فاکتور تأیید نشده است.</p>
     </div>
     {!accountId && <form className="flex flex-wrap items-end gap-2" onSubmit={event=>{event.preventDefault();setActiveSearch(search.trim());setPage(1);}}>
       <Input label="نام مشتری" value={search} onChange={event=>setSearch(event.target.value)} maxLength={100} />
@@ -72,7 +72,7 @@ export function PurchaseCycleFollowUp({viewer,accounts,canCreate,audience,accoun
       <SearchableSelect label="نمای مشتریان" value={view} options={views} onChange={value=>{setView(value as PurchaseCycleView);setPage(1);}} />
     </form>}
     {error ? <EmptyState surface="purchase-follow-up" title="گزارش در دسترس نیست" description={error.message} compact actionLabel="تلاش دوباره" onAction={()=>void refetch()} />
-      : loading || !report ? <LoadingState label="در حال خواندن فاکتورهای ERP" /> : <>
+      : loading || !report ? <LoadingState label="در حال خواندن فاکتورهای سامانه مالی" /> : <>
         {!report.configured && <p className="text-caption text-warning">اولویت پیگیری بعد از تنظیم حداقل فاصلهٔ خرید و حداقل فروش در سیاست سازمان مشخص می‌شود.</p>}
         <p className="text-caption text-text-secondary">تاریخ مبنا {formatAppDate(report.asOf)}</p>
         {report.visitOutcomes && <details className="rounded-xl border border-border p-2">
@@ -148,8 +148,8 @@ export function PurchaseCycleFollowUp({viewer,accounts,canCreate,audience,accoun
     {selected && taskAccount && <QuickTaskRequest open viewer={viewer} accounts={[taskAccount]} onClose={()=>setSelection(null)}
       initial={{kind:'GENERAL',accountId:taskAccount.id,priority:selected.followUp===1?'HIGH':'NORMAL',
         title:(selection?.product ? `پیگیری ${selection.product.name} برای ${selected.name}` : `پیگیری چرخهٔ خرید ${selected.name}`).slice(0,160),
-        description:selection?.product ? `آخرین خرید مشاهده‌شدهٔ ${selection.product.name}: ${formatAppDate(selection.product.lastSeen)}، فاکتور ${selection.product.lastInvoiceNumber}\nمنبع ERP: ${selected.source}\nلطفاً وضعیت و نیاز مشتری به این کالا را بررسی کنید.`
-          : `آخرین خرید مشاهده‌شده: ${formatAppDate(selected.lastPurchase)}${selected.lastInvoiceNumber ? `، فاکتور ${selected.lastInvoiceNumber}` : ''}\nمنبع ERP: ${selected.source}\nلطفاً علت فاصلهٔ خرید و اقدام بعدی را در پرونده ثبت کنید.`}}
+        description:selection?.product ? `آخرین خرید مشاهده‌شدهٔ ${selection.product.name}: ${formatAppDate(selection.product.lastSeen)}، فاکتور ${selection.product.lastInvoiceNumber}\nمنبع سامانه مالی: ${selected.source}\nلطفاً وضعیت و نیاز مشتری به این کالا را بررسی کنید.`
+          : `آخرین خرید مشاهده‌شده: ${formatAppDate(selected.lastPurchase)}${selected.lastInvoiceNumber ? `، فاکتور ${selected.lastInvoiceNumber}` : ''}\nمنبع سامانه مالی: ${selected.source}\nلطفاً علت فاصلهٔ خرید و اقدام بعدی را در پرونده ثبت کنید.`}}
       onSaved={id=>navigate(`/tasks?request=${encodeURIComponent(id)}`)} />}
   </Card>;
 }

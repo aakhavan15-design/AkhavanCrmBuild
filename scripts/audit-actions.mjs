@@ -30,7 +30,7 @@ const report = {
   unguarded: un,
   preAuthExemptions
 };
-fs.writeFileSync(new URL('../ACTION_AUDIT.json', import.meta.url), JSON.stringify(report, null, 2) + '\\n');
+fs.writeFileSync(new URL('../ACTION_AUDIT.json', import.meta.url), JSON.stringify(report, null, 2) + '\n');
 if (process.argv.includes('--md')) {
   console.log('| فایل | handler | خط | guard |\n|---|---|---|---|');
   rows.sort((a, b) => a.file.localeCompare(b.file)).forEach(r => console.log(`| ${r.file} | ${r.handler} | ${r.line} | ${r.guarded ? '✅' : '❌'} |`));

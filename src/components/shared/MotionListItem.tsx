@@ -25,7 +25,7 @@ export function MotionListItem({
     className: cn('se-soft-card se-pressable se-hover-lift', className),
     onClick,
     layoutId: reduce ? undefined : layoutId,
-    transition: reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 34 },
+    transition: reduce ? { duration: 0 } : { type: 'spring' as const, stiffness: 380, damping: 34 },
   };
 
   if (Comp === 'button') {
