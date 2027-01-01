@@ -29,6 +29,7 @@ import { createPersonnelService, parseAdvanceAccounting, parseAdvanceDecision, p
 import { createPersonnelLearning, learningAction, learningCourse } from './personnelLearning.mjs';
 import { buildReportStatus } from './reportStatus.mjs';
 import { getVapidPublicKey, saveSubscription, removeSubscription, sendPushToUser, initPushModule } from './pushStore.mjs';
+import { normalizeSearchText } from '../shared/persianText.mjs';
 import { recordId } from '../src/lib/stateModel.mjs';
 import { projectLedgerBalances } from './ledgerBalances.mjs';
 import { parseJournalQuery } from './ledgerJournalQuery.mjs';
@@ -1245,7 +1246,13 @@ function mountCollectionRoutes(route, collection) {
     if (snap.hiddenCollections.includes(collection)) return bad(req, res, 403, 'FORBIDDEN', 'مجوز مشاهده این داده را ندارید.');
     let items = snap.collections[collection] || [];
     const search = String(req.query.search || '').trim().toLowerCase();
-    if (search) items = items.filter((rec) => JSON.stringify(rec).toLowerCase().includes(search));
+    if (search) {
+      const normalized = normalizeSearchText(search);
+      items = items.filter(record => {
+        const text = JSON.stringify(record);
+        return text.toLowerCase().includes(search) || (normalized.length > 0 && normalizeSearchText(text).includes(normalized));
+      });
+    }
     for (const [key, value] of Object.entries(req.query)) {
       if (['page', 'pageSize', 'search', 'sortBy', 'sortDirection'].includes(key) || typeof value !== 'string') continue;
       items = items.filter((rec) => String(rec?.[key] ?? '') === value);

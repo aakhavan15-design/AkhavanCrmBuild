@@ -29,4 +29,12 @@ test('quote POST and PUT receipts match the next authorized GET', async t => {
     assert.equal(receipt.notes, method);
     assert.notEqual(receipt.erpReviewVersion, 'old-client-version');
   }
+  const reviewName = 'علي كريمي ١٢٣';
+  const edit = await fetch(endpoint + '/' + draft.id, {
+    method: 'PUT', headers, body: JSON.stringify({ notes: reviewName }),
+  });
+  assert.equal(edit.status, 200);
+  const search = await fetch(endpoint + '?search=' + encodeURIComponent('علی کریمی ۱۲۳'), { headers });
+  assert.equal(search.status, 200);
+  assert.deepEqual((await search.json()).items.map(quote => quote.id), [draft.id]);
 });
