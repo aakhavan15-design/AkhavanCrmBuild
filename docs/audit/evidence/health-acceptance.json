@@ -1,0 +1,176 @@
+{
+  "scope": "Chromium, authenticated isolated fixture; route render and document-level horizontal overflow only",
+  "viewportChecks": [
+    {
+      "width": 320,
+      "height": 720,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 414,
+      "height": 896,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "uniqueDestinations": 106,
+      "pageErrors": 0,
+      "errorBoundaries": 0,
+      "horizontalOverflow": 0
+    }
+  ],
+  "apiScope": "Express HTTP, in-memory entity driver, independent tenant identities; SQL RLS acceptance outstanding",
+  "apiChecks": [
+    {
+      "path": "accounts",
+      "create": 201,
+      "read": 200,
+      "update": 200,
+      "persisted": true,
+      "found": true,
+      "otherTenant": 404
+    },
+    {
+      "path": "leads",
+      "create": 201,
+      "read": 200,
+      "update": 200,
+      "persisted": true,
+      "found": true,
+      "otherTenant": 404
+    },
+    {
+      "path": "opportunities",
+      "create": 201,
+      "read": 200,
+      "update": 200,
+      "persisted": true,
+      "found": true,
+      "otherTenant": 404
+    },
+    {
+      "path": "activities",
+      "create": 201,
+      "read": 200,
+      "update": 200,
+      "persisted": true,
+      "found": true,
+      "otherTenant": 404
+    },
+    {
+      "path": "tasks",
+      "create": 201,
+      "read": 200,
+      "update": 200,
+      "persisted": true,
+      "found": true,
+      "otherTenant": 404
+    },
+    {
+      "path": "cases",
+      "create": 201,
+      "read": 200,
+      "update": 200,
+      "persisted": true,
+      "found": true,
+      "otherTenant": 404
+    },
+    {
+      "path": "customer-notes",
+      "create": 201,
+      "read": 200,
+      "update": 200,
+      "persisted": true,
+      "found": true,
+      "otherTenant": 404
+    },
+    {
+      "path": "quotes",
+      "create": 201,
+      "read": 200,
+      "update": 200,
+      "persisted": true,
+      "found": true,
+      "otherTenant": 404
+    }
+  ]
+}
