@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bell, HelpCircle, MessageCircle, Menu, PanelRight, Plus, UserRound, X } from 'lucide-react';
 import { useReducedMotion, motion } from 'motion/react';
@@ -70,7 +70,8 @@ export function FloatingHeader({
   const reducedMotion = useReducedMotion();
   const routeState = location.state as Record<string, unknown> | null;
   const selected = routeState?.headerPreview;
-  const panel = selected === 'account' || selected === 'notifications' || (selected === 'chat' && canChat) ? selected : null;
+  const [dismissedEntry, setDismissedEntry] = useState<string | null>(null);
+  const panel = dismissedEntry === location.key ? null : selected === 'account' || selected === 'notifications' || (selected === 'chat' && canChat) ? selected : null;
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const firstPanel = useRef(false);
@@ -80,7 +81,15 @@ export function FloatingHeader({
   const mostRecent = [...notifications].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 4);
   const currentUrl = location.pathname + location.search + location.hash;
 
-  const close = () => { if (panel) navigate(-1); };
+  useLayoutEffect(() => {
+    setDismissedEntry(null);
+  }, [location.key]);
+  const close = useCallback(() => {
+    if (!panel) return;
+    // The browser may deliver popstate after the next paint.
+    setDismissedEntry(location.key);
+    navigate(-1);
+  }, [panel, location.key, navigate]);
   const show = (target: PreviewPanel, trigger: HTMLElement) => {
     if (panel === target) { close(); return; }
     triggerRef.current = trigger;
@@ -95,20 +104,20 @@ export function FloatingHeader({
     onOpenNotifications?.();
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!panel) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       event.preventDefault();
-      navigate(-1);
+      close();
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
     };
-  }, [navigate, panel]);
+  }, [close, panel]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (panel) {
       firstPanel.current = true;
       panelRef.current?.focus({ preventScroll: true });

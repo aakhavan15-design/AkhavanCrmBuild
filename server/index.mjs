@@ -1228,9 +1228,20 @@ app.post('/api/v1/quotes/:id/decision',authenticate,requireSignedSession,guardEn
 function mountCollectionRoutes(route, collection) {
   const policy = stateRegistry.collections[collection];
   const idOf = (rec) => recordId(rec, collection, stateRegistry);
-  const load = async (req) => ((await entities.snapshot(req.auth)).collections[collection]) || null;
+  const load = (req) => entities.snapshot(req.auth, { includeEmptyCollections: [collection] });
+  const findRecord = async (req, id) => {
+    const snap = await load(req);
+    return snap.collections[collection]?.find(item => idOf(item) === id);
+  };
+  const sendSaved = async (req, res, status, submitted) => {
+    if (collection !== 'quotes') return res.status(status).json(submitted);
+    // Review versions and confidential ERP fields are assigned/projected by the store.
+    const quote = await findRecord(req, idOf(submitted));
+    if (!quote) return bad(req, res, 409, 'SAVED_QUOTE_UNAVAILABLE', 'پیشنهاد ثبت شد. برای مشاهدهٔ نسخهٔ فعلی، فهرست را به‌روز کنید.');
+    return res.status(status).json(quote);
+  };
   app.get(`/api/v1/${route}`, authenticate, guardEntityDriver, wrap(async (req, res) => {
-    const snap = await entities.snapshot(req.auth);
+    const snap = await load(req);
     if (snap.hiddenCollections.includes(collection)) return bad(req, res, 403, 'FORBIDDEN', 'مجوز مشاهده این داده را ندارید.');
     let items = snap.collections[collection] || [];
     const search = String(req.query.search || '').trim().toLowerCase();
@@ -1246,7 +1257,7 @@ function mountCollectionRoutes(route, collection) {
     res.json({ items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize, totalPages: Math.max(1, Math.ceil(items.length / pageSize)) });
   }));
   app.get(`/api/v1/${route}/:id`, authenticate, guardEntityDriver, wrap(async (req, res) => {
-    const rec = ((await load(req)) || []).find((item) => idOf(item) === req.params.id);
+    const rec = await findRecord(req, req.params.id);
     if (!rec) return bad(req, res, 404, 'NOT_FOUND', 'رکورد پیدا نشد.');
     res.json(rec);
   }));
@@ -1256,10 +1267,10 @@ function mountCollectionRoutes(route, collection) {
     if (!body[field]) body[field] = `${collection.slice(0, 3)}_${crypto.randomUUID()}`;
     const result = await entities.sync(req.auth, { upserts: { [collection]: [body] } });
     if (!result.ok || result.rejected.length) return bad(req, res, result.rejected?.[0]?.reason?.startsWith('FORBIDDEN') ? 403 : 400, result.rejected?.[0]?.reason || result.error || 'REJECTED', 'ثبت رکورد انجام نشد.');
-    res.status(201).json(body);
+    return sendSaved(req, res, 201, body);
   }));
   app.put(`/api/v1/${route}/:id`, authenticate, guardEntityDriver, wrap(async (req, res) => {
-    const current = ((await load(req)) || []).find((item) => idOf(item) === req.params.id);
+    const current = await findRecord(req, req.params.id);
     if (!current) return bad(req, res, 404, 'NOT_FOUND', 'رکورد پیدا نشد.');
     if (collection === 'tasks' && current.taskWorkflowRevision && req.body?.taskWorkflowRevision !== current.taskWorkflowRevision) {
       return bad(req, res, 409, 'TASK_VERSION_CONFLICT', 'وظیفه تغییر کرده است. نسخهٔ تازه را دریافت کنید.');
@@ -1273,7 +1284,7 @@ function mountCollectionRoutes(route, collection) {
       return bad(req, res, 409, 'TASK_WORKFLOW_REQUIRED', 'تغییر وضعیت یا نتیجه از مسیر گردش وظیفه ثبت می‌شود.');
     }
     if (!result.ok || result.rejected.length) return bad(req, res, result.rejected?.[0]?.reason?.startsWith('FORBIDDEN') ? 403 : 400, result.rejected?.[0]?.reason || result.error || 'REJECTED', 'به‌روزرسانی انجام نشد.');
-    res.json(merged);
+    return sendSaved(req, res, 200, merged);
   }));
 }
 for (const [route, collection] of [

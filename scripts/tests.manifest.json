@@ -1,5 +1,9 @@
 [
   {
+    "file": "tests/quoteHttpReceipt.test.mjs",
+    "flags": []
+  },
+  {
     "file": "tests/quoteDecisionContracts.test.mjs",
     "flags": []
   },

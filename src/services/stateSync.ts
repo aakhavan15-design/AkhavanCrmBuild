@@ -190,6 +190,9 @@ export class StateSyncEngine {
       this.schedule(300);
       return false;
     }
+    // An explicit flush consumes the pending debounce for the same changes.
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
     this.running = true;
     const generation = this.generation;
     try {

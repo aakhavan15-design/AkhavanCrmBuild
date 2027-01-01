@@ -590,6 +590,26 @@ test('no records are sent until the first server snapshot succeeds', async () =>
   engine.stop();
 });
 
+test('a manually flushed rejection is not silently retried by the original debounce', async t => {
+  const store = fakeStore({ accounts: [] });
+  let attempts = 0;
+  const provider = {
+    getStateSnapshot: async () => ({ collections: { accounts: [] }, singletons: {}, serverVersion: 0 }),
+    syncStateChanges: async () => ({
+      ok: true, upserted: 0, deleted: 0, serverVersion: ++attempts,
+      rejected: [{ collection: 'accounts', id: 'a', reason: 'FORBIDDEN_SCOPE' }],
+    }),
+  };
+  const engine = new StateSyncEngine(store, provider, registry, { debounceMs: 5 });
+  t.after(() => engine.stop());
+  await engine.start();
+  store.setState({ state: { accounts: [{ id: 'a' }] } });
+  assert.equal(await engine.flush(), false);
+  await new Promise(resolve => setTimeout(resolve, 30));
+  assert.equal(attempts, 1);
+  assert.equal(engine.getStatus().phase, 'error');
+});
+
 test('partial server rejections remain pending and do not report a successful push', async () => {
   const service = createEntityService({
     driver: new MemoryEntityDriver(),
